@@ -9,14 +9,25 @@ const air=$('#air'),a=air.getContext('2d')
 function size(){air.width=innerWidth;air.height=innerHeight}
 size();onresize=size
 onpointermove=e=>{x=e.clientX/innerWidth-.5;y=e.clientY/innerHeight-.5}
-function wings(){
+const glyphs=[
+'M2 3L10 22L12 13L21 10Z',
+'M4 3L21 20M4 21L21 4M8 5A3 3 0 1 1 2 5A3 3 0 1 1 8 5M8 19A3 3 0 1 1 2 19A3 3 0 1 1 8 19',
+'M2 12L12 2L22 12L12 22Z M7 12H17M12 7V17',
+'M3 2V21H22M1 5H16V23',
+'M2 3H22V9M2 9V3M12 3V21M6 21H18',
+'M3 19C14 19 9 5 21 5M1 17H5V21H1ZM19 3H23V7H19Z',
+'M2 5H22V19H2ZM8 5V19M13 9L18 12L13 15Z',
+'M9 15L20 2Q24 0 22 5L12 17Q12 23 2 22Q5 20 5 17Q6 14 9 15Z'
+].map(d=>new Path2D(d))
+function drift(){
 a.clearRect(0,0,air.width,air.height)
-for(let i=0;i<49;i++){
-let p=i*7.27+t*.36,r=3+7*(1+Math.sin(i*34))/2
-a.save();a.translate(innerWidth*(.5+.49*Math.sin(p*.37+i)+x*.06),innerHeight*(.5+.44*Math.cos(p*.61)+.04*Math.sin(p*4)+y*.05))
-a.rotate(Math.sin(p)*1.7);a.scale(.18+.82*Math.abs(Math.cos(p*13)),1)
-a.fillStyle=i%3?'rgba(82,72,76,.19)':'#ffffffba'
-for(let j of [-1,1]){a.beginPath();a.ellipse(j*r*.57,-r*.3,r*.33,r*.81,j*.83,0,7);a.ellipse(j*r*.36,r*.37,r*.3,r*.52,-j*.62,0,7);a.fill()}a.restore()}}
+a.strokeStyle='rgba(46,30,67,.22)';a.lineWidth=1.6;a.lineJoin='round';a.lineCap='round'
+for(let i=0;i<24;i++){
+const phase=t*.48+i*7.3,z=.55+(i%5)*.13
+a.save();a.translate(air.width*((i*.618+.042)%1)+18*Math.sin(phase)+x*20,air.height*((i*.373+.08)%1)+24*Math.cos(phase)+y*18)
+a.rotate(.42*Math.sin(phase));a.scale(z,z);a.translate(-12,-12);a.stroke(glyphs[i%8]);a.restore()
+}}
+new IntersectionObserver(([e])=>e.target.classList.toggle('seen',e.isIntersecting),{root:view,threshold:.08}).observe($('#outro'))
 function stopPreview(b){let v=b.querySelector('video');if(v){v.pause();v.removeAttribute('src');v.load();v.remove()}}
 function stopAll(){grid.querySelectorAll('.card').forEach(stopPreview)}
 function openWork(w){
@@ -43,6 +54,12 @@ v.ontimeupdate=()=>{
 }
 v.onplaying=()=>v.classList.add('ready')
 b.firstChild.append(v);v.play().catch(()=>v.remove())}
+b.onpointermove=e=>{
+const v=b.querySelector('video'),r=b.firstChild.getBoundingClientRect()
+if(v&&v.readyState>=2&&e.clientY>r.bottom-r.height*.16&&e.clientY<r.bottom){
+v.currentTime=Math.max(0,Math.min(.999,(e.clientX-r.left)/r.width))*v.duration
+}
+}
 b.onpointerleave=()=>stopPreview(b)
 b.onclick=()=>openWork(w);grid.append(b)
 b.animate([{opacity:0,transform:'translateY(90px) rotateX(-32deg)'},{opacity:1,transform:'none'}],{duration:630,delay:60*i,fill:'backwards',easing:'cubic-bezier(.2,.75,.3,1)'})})
@@ -50,7 +67,7 @@ paint()}
 for(let f of ['All','Premium Work','Videos','Thumbnails']){
 let b=document.createElement('button');b.dataset.f=f;b.innerHTML=f+'<sup>'+items(f).length+'</sup>';b.onclick=()=>show(f);$('#filters').append(b)}
 function paint(){
-if(!modal.open){wings()
+if(!modal.open){drift()
 vel=.74*vel+.26*(view.scrollTop-prev);prev=view.scrollTop
 for(let [i,b] of [...grid.children].entries()){
 let d=b.offsetTop-view.scrollTop,h=b.offsetHeight,m=(i%2?1:-1)

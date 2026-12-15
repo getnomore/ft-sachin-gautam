@@ -10,7 +10,7 @@ eyeButton.onclick=()=>{
  <path pathLength="1" d="M235 82 C335 -8 114 49 126 102 C136 143 269 117 207 170 C135 231 25 186 143 150 Q192 136 251 128 C366 103 426 5 319 53 C239 88 207 212 316 156 L381 107 Q346 170 318 206 C266 268 234 206 351 165 Q413 143 462 144"/>
  <path pathLength="1" stroke-width="2" d="M72 215 Q174 171 429 185"/></svg>
  <div style="font:italic clamp(30px,min(8vw,9vh),78px) Georgia;letter-spacing:-.065em;color:#fff7e5">Ft Sachin Gautam</div>
- <div style="font:11px Arial;letter-spacing:.42em;margin:24px auto">Multi Talented</div></div>`
+ <div style="font:11px Arial;letter-spacing:.42em;margin:24px auto">Multi Talented<br><span style="display:block;margin-top:12px;letter-spacing:.27em;color:white">Vibe Editor</span></div></div>`
  document.body.append(layer)
  const canvas=layer.firstChild,ctx=canvas.getContext('2d'),box=layer.lastChild
  const W=canvas.width=innerWidth,H=canvas.height=innerHeight,R=Math.min(W,H),start=performance.now()
