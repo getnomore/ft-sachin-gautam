@@ -14,6 +14,13 @@ window.projects = [
     "premium2"
   ],
   [
+    "RTI — Computer Courses",
+    "Course promo · 00:28 · 60 fps",
+    "Premium Work",
+    "course",
+    "course"
+  ],
+  [
     "EgBookings — Book a Ride",
     "Brand film · 01:23",
     "Videos",
