@@ -1,0 +1,45 @@
+.logo{position:relative;display:flex;gap:.16em;align-items:center;letter-spacing:-.06em}
+.logo span{background:linear-gradient(110deg,#19171a 35%,#9c642d 46%,#ebbc79 50%,#171719 57%);background-size:320% 100%;color:transparent;background-clip:text;animation:foil 6s infinite}
+.logo sup{align-self:flex-start;animation:spin 6s cubic-bezier(.6,0,.3,1) infinite;font-size:.54em}
+.logo:after{content:"";position:absolute;bottom:-4px;left:0;width:93%;height:1px;background:linear-gradient(90deg,#211b18,#ae793e);transform-origin:left;animation:trim 6s infinite}
+@keyframes trim{0%,60%,100%{transform:scaleX(0)}28%,40%{transform:scaleX(1)}41%{transform-origin:right}61%{transform-origin:right}}
+@keyframes foil{0%{background-position:100%}45%,100%{background-position:0}}
+@keyframes spin{0%,50%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+#filters{box-shadow:0 4px 20px #2216100b;border:1px solid #fff}
+#filters button{transition:background .3s,color .3s,transform .3s}
+#filters button:hover{transform:translateY(-2px)}
+.card{border:0;padding:0 0 .9em;letter-spacing:-.025em}
+.card .art{margin-bottom:.85em;background:#111117}
+.card b{font-size:1.08em;letter-spacing:-.04em;line-height:1.25}
+.card .desc{display:block;color:#49454c;margin:4px 0 0;font-size:.92em}
+.card .arrow{bottom:1.2em;font-size:1.45em}
+.card:hover .arrow{transform:rotate(-90deg) translate(2px,2px)}
+.card:after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;border-radius:3px;background:linear-gradient(90deg,#564597 0 19%,transparent 19% 19.5%,#9d87c6 19.5% 50%,transparent 50% 50.5%,#55888c 50.5% 77%,transparent 77% 77.5%,#252631 77.5%);opacity:.38}
+.card:hover:after{opacity:1}
+.art small{transition:opacity .24s,transform .4s;box-shadow:0 2px 14px #12121735}
+.art:has(video.ready) small{opacity:0;transform:scale(.6)}
+.art video{background:radial-gradient(ellipse,#2d2740,#0b0b11);z-index:1}
+.card:hover .art video{scale:1}
+.art .monitor{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .35s;color:white;scale:1}
+.art:has(video.ready) .monitor{opacity:1}
+.monitor time,.monitor i{position:absolute;font:500 clamp(10px,.85vw,16px) Consolas,monospace;letter-spacing:.03em;left:4%;top:8%;color:#efeafb}
+.monitor i{left:auto;right:4%;color:#8ae9cf}
+.monitor .meters{position:absolute;bottom:10%;left:5%;display:flex;gap:3px;align-items:flex-end;height:24%}
+.meters s{width:4px;height:80%;background:repeating-linear-gradient(transparent 0 2px,#101018 2px 4px),linear-gradient(#ffbc79,#77dfc2 30%);transform-origin:bottom;animation:pulse .65s ease-in-out infinite alternate}
+.meters s+s{animation-delay:-.45s}
+@keyframes pulse{0%{transform:scaleY(.3)}44%{transform:scaleY(.85)}75%{transform:scaleY(.57)}100%{transform:scaleY(1)}}
+.monitor .rail{position:absolute;bottom:4%;left:4%;width:92%;height:6px;background:repeating-linear-gradient(90deg,#fff8 0 1px,transparent 1px 9px);border-bottom:1px solid #fff5}
+.rail:after{content:"";position:absolute;left:var(--p,0%);top:-7px;height:16px;width:9px;background:#ffcf80;clip-path:polygon(0 0,100% 0,100% 30%,60% 50%,60% 100%,40% 100%,40% 50%,0 30%)}
+#tools{display:flex;align-items:center;gap:5px;position:absolute;right:0;padding:5px;background:#ffffffd9;backdrop-filter:blur(15px);border-radius:15px;box-shadow:0 3px 18px #120e1d12;pointer-events:auto}
+#tools span{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#00005b;color:#9999ff;font:bold 18px Arial;transition:transform .3s;letter-spacing:-.06em}
+#tools span:hover{transform:translateY(-6px) scale(1.12)}
+#tools span:nth-child(2){background:#13093e;color:#b89aff}
+#tools span:last-child{background:white;color:black}
+footer>small{display:none}
+#eye{box-shadow:0 0 0 5px #fff5,0 3px 16px #0002;transition:background .3s,color .3s}
+#eye:hover{background:#181516;color:#ffe4ae}
+.quote{background:#18171a;border:0;padding:.85em 1.6em}
+@media(max-width:720px){#tools span{width:25px;height:25px;font-size:15px}#tools{gap:3px;padding:4px;border-radius:12px}.card b{font-size:1em}.logo{font-size:1.35em}.card .desc{font-size:.85em}}
+@media(max-width:380px){nav #projects{display:none}}
+
+#viewport{bottom:calc(54px + 3vh);mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent)}@media(max-height:500px){#viewport{bottom:47px}}

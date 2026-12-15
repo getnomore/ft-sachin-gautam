@@ -30,10 +30,17 @@ items(f).forEach((w,i)=>{
 let b=document.createElement('button');b.className='card'
 b.innerHTML='<span class="art"><img alt="" src="media/'+w[4]+'.jpg"><small>'+(w[3]?'▶':'＋')+'</small></span><b></b><span class="desc"></span><span class="arrow">↘</span>'
 if(premium(w))b.classList.add('premium');b.querySelector('b').textContent=w[0];b.querySelector('.desc').textContent=w[1]
+if(w[3])b.firstChild.insertAdjacentHTML('beforeend','<span class="monitor" aria-hidden="true"><time>00:00:00</time><i>▶ PLAY</i><span class="meters"><s></s><s></s></span><span class="rail"></span></span>')
 b.onpointerenter=e=>{
 if(!w[3]||e.pointerType==='touch'||modal.open)return
 stopAll()
 let v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.src='media/'+w[3]+'.mp4'
+v.ontimeupdate=()=>{
+ if(!v.duration)return
+ const now=v.currentTime
+ b.querySelector('time').textContent=[Math.floor(now/60),Math.floor(now%60),Math.floor((now%1)*100)].map(n=>String(n).padStart(2,'0')).join(':')
+ b.style.setProperty('--p',100*now/v.duration+'%')
+}
 v.onplaying=()=>v.classList.add('ready')
 b.firstChild.append(v);v.play().catch(()=>v.remove())}
 b.onpointerleave=()=>stopPreview(b)
@@ -57,3 +64,4 @@ $('.quote').onclick=()=>window.open('https://wa.me/919696361583','_blank','noope
 document.querySelectorAll('.contact').forEach(b=>b.onclick=()=>{stopAll();detail.innerHTML='<div class="info"><h2>Ft Sachin Gautam</h2><p><a href="https://wa.me/919696361583" target="_blank" rel="noopener">WhatsApp ↗</a></p><p><a href="tel:+919696361583">+91 9696361583</a></p><a href="mailto:newforyou9696@gmail.com">newforyou9696@gmail.com</a></div>';modal.showModal()})
 $('#close').onclick=()=>modal.close();modal.onclick=e=>{if(e.target===modal)modal.close()};modal.onclose=()=>detail.replaceChildren()
 show('All');requestAnimationFrame(frame)
+
