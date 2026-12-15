@@ -18,7 +18,7 @@ window.projects = [
     "Course promo · 00:28 · 60 fps",
     "Premium Work",
     "course",
-    "course-v6"
+    "course-en"
   ],
   [
     "Ride Booking — Book a Ride",
@@ -35,3 +35,4 @@ window.projects = [
     "promo-v6"
   ]
 ];
+
