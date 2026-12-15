@@ -1,37 +1,37 @@
 window.projects = [
   [
-    "EgBookings — Tap to Ride",
+    "Ride Booking — Tap to Ride",
     "App showcase · 00:49",
     "Premium Work",
     "premium1",
-    "premium1"
+    "premium1-v6"
   ],
   [
-    "EgBookings — Set Your Fare",
+    "Ride Booking — Set Your Fare",
     "Driver campaign · 00:48",
     "Premium Work",
     "premium2",
-    "premium2"
+    "premium2-v6"
   ],
   [
-    "RTI — Computer Courses",
+    "Education — Computer Courses",
     "Course promo · 00:28 · 60 fps",
     "Premium Work",
     "course",
-    "course"
+    "course-v6"
   ],
   [
-    "EgBookings — Book a Ride",
+    "Ride Booking — Book a Ride",
     "Brand film · 01:23",
     "Videos",
     "ride",
-    "film"
+    "film-v6"
   ],
   [
-    "EgBookings — One Ride, 3 Fares",
+    "Ride Booking — One Ride, 3 Fares",
     "Motion design · 00:48",
     "Videos",
     "rates",
-    "promo"
+    "promo-v6"
   ]
 ];
