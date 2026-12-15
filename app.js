@@ -1,8 +1,9 @@
 const $=s=>document.querySelector(s), grid=$('#grid'), view=$('#viewport'), modal=$('dialog'), detail=$('#detail')
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches, t=0, last=0,x=0,y=0,active='All',vel=0,prev=0
-const work=window.projects
+const premium=w=>w[2]==='Premium Work'
+const work=[...window.projects].sort((a,b)=>Number(premium(b))-Number(premium(a)))
 const thumbs=work.filter(w=>!w[3]).concat(work.filter(w=>w[3]).map(w=>[w[0],'Video cover','Thumbnails',null,w[4]]))
-const items=f=>f==='Thumbnails'?thumbs:work.filter(w=>f==='All'||w[3])
+const items=f=>f==='Thumbnails'?thumbs:work.filter(w=>f==='Premium Work'?premium(w):f==='All'||w[3])
 document.querySelectorAll('.wall').forEach(w=>{for(let i=0;i<4;i++)w.insertAdjacentHTML('beforeend','<i class="arch" style="left:'+[1,42,68,87][i]+'%;width:'+ [36,22,15,10][i]+'%;height:'+ [58,43,34,27][i]+'%;top:'+ [21,30,36,41][i]+'%;opacity:'+(1-i*.19)+'"></i>')})
 const air=$('#air'),a=air.getContext('2d')
 function size(){air.width=innerWidth;air.height=innerHeight}
@@ -28,7 +29,7 @@ document.querySelectorAll('#filters button').forEach(b=>b.setAttribute('aria-pre
 items(f).forEach((w,i)=>{
 let b=document.createElement('button');b.className='card'
 b.innerHTML='<span class="art"><img alt="" src="media/'+w[4]+'.jpg"><small>'+(w[3]?'▶':'＋')+'</small></span><b></b><span class="desc"></span><span class="arrow">↘</span>'
-b.querySelector('b').textContent=w[0];b.querySelector('.desc').textContent=w[1]
+if(premium(w))b.classList.add('premium');b.querySelector('b').textContent=w[0];b.querySelector('.desc').textContent=w[1]
 b.onpointerenter=e=>{
 if(!w[3]||paused||e.pointerType==='touch'||modal.open)return
 stopAll()
@@ -39,7 +40,7 @@ b.onpointerleave=()=>stopPreview(b)
 b.onclick=()=>openWork(w);grid.append(b)
 if(!paused)b.animate([{opacity:0,transform:'translateY(90px) rotateX(-32deg)'},{opacity:1,transform:'none'}],{duration:630,delay:60*i,fill:'backwards',easing:'cubic-bezier(.2,.75,.3,1)'})})
 paint()}
-for(let f of ['All','Videos','Thumbnails']){
+for(let f of ['All','Premium Work','Videos','Thumbnails']){
 let b=document.createElement('button');b.dataset.f=f;b.innerHTML=f+'<sup>'+items(f).length+'</sup>';b.onclick=()=>show(f);$('#filters').append(b)}
 function paint(){
 if(!modal.open){wings()
