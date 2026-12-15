@@ -77,8 +77,9 @@ b.style.transform='rotateX('+(-39*bend+Math.max(-12,Math.min(12,vel*.25))+y*4)+'
 function sinTime(i){return Math.sin(t+i)*.38}
 function frame(n){if(n-last>32){t+=Math.min(.07,(n-last)/1000);last=n;paint()}requestAnimationFrame(frame)}
 document.querySelectorAll('[data-home],#projects').forEach(b=>b.onclick=()=>{document.body.classList.remove('hidden');show('All')})
-$('.quote').onclick=()=>window.open('https://wa.me/919696361583','_blank','noopener')
-document.querySelectorAll('.contact').forEach(b=>b.onclick=()=>{stopAll();detail.innerHTML='<div class="info"><h2>Ft Sachin Gautam</h2><p><a href="https://wa.me/919696361583" target="_blank" rel="noopener">WhatsApp ↗</a></p><p><a href="tel:+919696361583">+91 9696361583</a></p><a href="mailto:newforyou9696@gmail.com">newforyou9696@gmail.com</a></div>';modal.showModal()})
+const inquiry = "Hi Sachin! I saw your portfolio and would love to discuss a video editing project. Are you available for a quick chat about the style, timeline and pricing?"
+$('.quote').href='https://wa.me/919696361583?text='+encodeURIComponent(inquiry)
+document.querySelectorAll('.contact').forEach(b=>b.onclick=()=>{stopAll();detail.innerHTML='<div class="info"><h2>Ft Sachin Gautam</h2><p><span id="chatLink"></span></p><p><a href="tel:+919696361583">+91 9696361583</a></p><a href="mailto:newforyou9696@gmail.com">newforyou9696@gmail.com</a></div>';$('#chatLink').replaceWith($('.quote').cloneNode(true));modal.showModal()})
 $('#close').onclick=()=>modal.close();modal.onclick=e=>{if(e.target===modal)modal.close()};modal.onclose=()=>detail.replaceChildren()
 show('All');requestAnimationFrame(frame)
 
