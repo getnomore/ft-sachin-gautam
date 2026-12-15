@@ -5,7 +5,7 @@ eyeButton.onclick=()=>{
  const layer=document.createElement('div')
  layer.id='signature'
  layer.style.cssText='position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at center,#312216,#0b090a 65%);color:#ffe2a0;display:grid;place-items:center;overflow:hidden;clip-path:circle(0% at 50% 95%)'
- layer.innerHTML=`<canvas style="position:absolute;width:100%;height:100%"></canvas><div style="position:relative;text-align:center;width:min(94vw,790px);opacity:0">
+ layer.innerHTML=`<canvas style="position:absolute;width:100%;height:100%"></canvas><img src="media/sachin.png" alt="Sachin Gautam"><div style="position:relative;text-align:center;width:min(94vw,790px);opacity:0">
  <svg viewBox="0 0 500 245" style="width:min(62vw,48vh);overflow:visible;filter:drop-shadow(0 0 12px #fcae5555)" fill="none" stroke="#ffdfa0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
  <path pathLength="1" d="M235 82 C335 -8 114 49 126 102 C136 143 269 117 207 170 C135 231 25 186 143 150 Q192 136 251 128 C366 103 426 5 319 53 C239 88 207 212 316 156 L381 107 Q346 170 318 206 C266 268 234 206 351 165 Q413 143 462 144"/>
  <path pathLength="1" stroke-width="2" d="M72 215 Q174 171 429 185"/></svg>
@@ -35,7 +35,7 @@ eyeButton.onclick=()=>{
  const h=R*.25*ease(s/.55)
  ctx.moveTo(-R*.25,0);ctx.quadraticCurveTo(0,-h,R*.25,0);ctx.quadraticCurveTo(0,h,-R*.25,0);ctx.stroke()
  ctx.beginPath();ctx.arc(0,0,R*.096*ease(s/.6),0,Math.PI*2);ctx.stroke();ctx.restore()
- box.style.opacity=clamp((s-.85)*4);box.style.transform='scale('+(.89+.13*ease((s-.8)/3))+')'
+ layer.children[1].style.clipPath='inset(0 0 '+(100*(1-ease((s-.83)/1.1)))+'% 0)';box.style.opacity=clamp((s-.85)*4);box.style.transform='scale('+(.89+.13*ease((s-.8)/3))+')'
  paths.forEach((p,i)=>{p.style.strokeDasharray='1';p.style.strokeDashoffset=1-clamp((s-.9-i*1.12)/(i?.44:1.3))})
  ;[...box.querySelectorAll('div')].forEach((el,i)=>{const k=ease((s-1.77-i*.25)/.96);el.style.opacity=k;el.style.transform='translateY('+(1-k)*34+'px)'})
  if(s>3.45&&!switched){switched=true;show('Videos')}
@@ -44,3 +44,4 @@ eyeButton.onclick=()=>{
  }
  requestAnimationFrame(step)
 }
+

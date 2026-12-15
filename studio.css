@@ -43,3 +43,15 @@ footer>small{display:none}
 @media(max-width:380px){nav #projects{display:none}}
 
 #viewport{bottom:calc(54px + 3vh);mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent)}@media(max-height:500px){#viewport{bottom:47px}}
+#signature{grid-template-columns:auto auto;justify-content:center;gap:4vw}
+#signature>img{position:relative;width:min(34vw,54vh);border-radius:12px;outline:1px solid #ffd99190;outline-offset:6px;clip-path:inset(0 0 100% 0)}
+#signature>div{width:50vw!important}
+#signature>div>div:first-of-type{font-size:min(6vw,10vh)!important}
+#signature svg{max-width:80%}
+@media(max-aspect-ratio:1/1){
+#signature{grid-template-columns:auto;align-content:center;gap:3vh}
+#signature>img{width:min(64vw,36dvh)}
+#signature>div{width:94vw!important}
+#signature svg{width:min(48vw,26dvh)!important}
+#signature>div>div:first-of-type{font-size:9vw!important}
+}
