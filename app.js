@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s), grid=$('#grid'), view=$('#viewport'), modal=$('dialog'), detail=$('#detail')
-let paused=matchMedia('(prefers-reduced-motion: reduce)').matches, t=0, last=0,x=0,y=0,active='All',vel=0,prev=0
+let t=0, last=0,x=0,y=0,active='All',vel=0,prev=0
 const premium=w=>w[2]==='Premium Work'
 const work=[...window.projects].sort((a,b)=>Number(premium(b))-Number(premium(a)))
 const thumbs=work.filter(w=>!w[3]).concat(work.filter(w=>w[3]).map(w=>[w[0],'Video cover','Thumbnails',null,w[4]]))
@@ -31,14 +31,14 @@ let b=document.createElement('button');b.className='card'
 b.innerHTML='<span class="art"><img alt="" src="media/'+w[4]+'.jpg"><small>'+(w[3]?'▶':'＋')+'</small></span><b></b><span class="desc"></span><span class="arrow">↘</span>'
 if(premium(w))b.classList.add('premium');b.querySelector('b').textContent=w[0];b.querySelector('.desc').textContent=w[1]
 b.onpointerenter=e=>{
-if(!w[3]||paused||e.pointerType==='touch'||modal.open)return
+if(!w[3]||e.pointerType==='touch'||modal.open)return
 stopAll()
 let v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.src='media/'+w[3]+'.mp4'
 v.onplaying=()=>v.classList.add('ready')
 b.firstChild.append(v);v.play().catch(()=>v.remove())}
 b.onpointerleave=()=>stopPreview(b)
 b.onclick=()=>openWork(w);grid.append(b)
-if(!paused)b.animate([{opacity:0,transform:'translateY(90px) rotateX(-32deg)'},{opacity:1,transform:'none'}],{duration:630,delay:60*i,fill:'backwards',easing:'cubic-bezier(.2,.75,.3,1)'})})
+b.animate([{opacity:0,transform:'translateY(90px) rotateX(-32deg)'},{opacity:1,transform:'none'}],{duration:630,delay:60*i,fill:'backwards',easing:'cubic-bezier(.2,.75,.3,1)'})})
 paint()}
 for(let f of ['All','Premium Work','Videos','Thumbnails']){
 let b=document.createElement('button');b.dataset.f=f;b.innerHTML=f+'<sup>'+items(f).length+'</sup>';b.onclick=()=>show(f);$('#filters').append(b)}
@@ -48,15 +48,13 @@ vel=.74*vel+.26*(view.scrollTop-prev);prev=view.scrollTop
 for(let [i,b] of [...grid.children].entries()){
 let d=b.offsetTop-view.scrollTop,h=b.offsetHeight,m=(i%2?1:-1)
 let bend=Math.min(1,Math.max(0,-d/h))
-b.style.transform=paused?'none':'rotateX('+(-39*bend+Math.max(-12,Math.min(12,vel*.25))+y*4)+'deg) rotateY('+(m*(2.6+x*6)+x*5)+'deg) rotateZ('+(m*(-.6+sinTime(i)))+'deg)'
+b.style.transform='rotateX('+(-39*bend+Math.max(-12,Math.min(12,vel*.25))+y*4)+'deg) rotateY('+(m*(2.6+x*6)+x*5)+'deg) rotateZ('+(m*(-.6+sinTime(i)))+'deg)'
 }}}
 function sinTime(i){return Math.sin(t+i)*.38}
-function frame(n){if(!paused&&n-last>32){t+=Math.min(.07,(n-last)/1000);last=n;paint()}requestAnimationFrame(frame)}
-function toggle(){ $('#motion').textContent=paused?'▷':'Ⅱ';$('#motion').setAttribute('aria-label',paused?'Play motion':'Pause motion');paint()}
-$('#motion').onclick=()=>{stopAll();paused=!paused;toggle()}
+function frame(n){if(n-last>32){t+=Math.min(.07,(n-last)/1000);last=n;paint()}requestAnimationFrame(frame)}
 $('#eye').onclick=()=>{stopAll();document.body.classList.toggle('hidden')}
 document.querySelectorAll('[data-home],#projects').forEach(b=>b.onclick=()=>{document.body.classList.remove('hidden');show('All')})
 $('.quote').onclick=()=>window.open('https://wa.me/919696361583','_blank','noopener')
 document.querySelectorAll('.contact').forEach(b=>b.onclick=()=>{stopAll();detail.innerHTML='<div class="info"><h2>Ft Sachin Gautam</h2><p><a href="https://wa.me/919696361583" target="_blank" rel="noopener">WhatsApp ↗</a></p><p><a href="tel:+919696361583">+91 9696361583</a></p><a href="mailto:newforyou9696@gmail.com">newforyou9696@gmail.com</a></div>';modal.showModal()})
 $('#close').onclick=()=>modal.close();modal.onclick=e=>{if(e.target===modal)modal.close()};modal.onclose=()=>detail.replaceChildren()
-show('All');toggle();requestAnimationFrame(frame)
+show('All');requestAnimationFrame(frame)
