@@ -38,7 +38,7 @@ eyeButton.onclick=()=>{
  layer.children[1].style.clipPath='inset(0 0 '+(100*(1-ease((s-.83)/1.1)))+'% 0)';box.style.opacity=clamp((s-.85)*4);box.style.transform='scale('+(.89+.13*ease((s-.8)/3))+')'
  paths.forEach((p,i)=>{p.style.strokeDasharray='1';p.style.strokeDashoffset=1-clamp((s-.9-i*1.12)/(i?.44:1.3))})
  ;[...box.querySelectorAll('div')].forEach((el,i)=>{const k=ease((s-1.77-i*.25)/.96);el.style.opacity=k;el.style.transform='translateY('+(1-k)*34+'px)'})
- if(s>3.45&&!switched){switched=true;show('Videos')}
+ if(s>3.45&&!switched){switched=true;show('Shorts')}
  if(s<4.3)requestAnimationFrame(step)
  else{layer.remove();document.querySelector('[data-f="Videos"]').focus({preventScroll:true})}
  }

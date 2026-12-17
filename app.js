@@ -4,7 +4,17 @@ const premium=w=>w[2]==='Premium Work'
 const rank=w=>w[3]==='social'?2:Number(premium(w))
 const work=[...window.projects].sort((a,b)=>rank(b)-rank(a))
 const thumbs=work.filter(w=>!w[3]).concat(work.filter(w=>w[3]).map(w=>[w[0],'Video cover','Thumbnails',null,w[4]]))
-const items=f=>f==='Thumbnails'?thumbs:work.filter(w=>f==='Premium Work'?premium(w):f==='All'||w[3])
+const categories={social:['Education','Social promos'],course:['Education','Course promos'],premium1:['Ride booking','App demos'],premium2:['Ride booking','Campaign ads'],ride:['Ride booking','Brand films'],rates:['Ride booking','Motion graphics']}
+const tags=w=>categories[w[3]]||w[6]||[]
+const category=$('#category')
+for(const tag of new Set(work.flatMap(tags)))category.add(new Option(tag,tag))
+const filtered=()=>work.filter(w=>!category.value||tags(w).includes(category.value))
+const items=f=>{
+const pool=filtered()
+if(f==='Thumbnails')return thumbs.filter(w=>pool.some(v=>v[4]===w[4]))
+return pool.filter(w=>f==='All'||(f==='Premium Work'?premium(w):w[3]&&(f==='Videos'||(w[5]||'Shorts')===f)))
+}
+category.onchange=()=>show(active,true)
 document.querySelectorAll('.wall').forEach(w=>{for(let i=0;i<4;i++)w.insertAdjacentHTML('beforeend','<i class="arch" style="left:'+[1,42,68,87][i]+'%;width:'+ [36,22,15,10][i]+'%;height:'+ [58,43,34,27][i]+'%;top:'+ [21,30,36,41][i]+'%;opacity:'+(1-i*.19)+'"></i>')})
 const air=$('#air'),a=air.getContext('2d')
 function size(){air.width=innerWidth;air.height=innerHeight}
@@ -35,9 +45,18 @@ function openWork(w){
 stopAll()
 detail.innerHTML=w[3]?'<video controls autoplay playsinline src="media/'+w[3]+'.mp4"></video>':'<img alt="Project thumbnail" src="media/'+w[4]+'.jpg">'
 modal.showModal()}
-function show(f){
+function show(f,keep=false){
+if(!keep)category.value=''
+if(f==='Videos')f='All'
+$('#empty')?.remove()
+
 stopAll();active=f;view.scrollTop=prev=vel=0;grid.replaceChildren()
-document.querySelectorAll('#filters button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f))
+document.querySelectorAll('#filters button').forEach(b=>{
+ b.setAttribute('aria-pressed',b.dataset.f===f)
+ b.querySelector('sup').textContent=items(b.dataset.f).length
+})
+if(!items(f).length)grid.insertAdjacentHTML('afterend','<section id="empty"><h2>'+(f==='Long-form'?'Long-form editing':'No matching projects')+'</h2><p>No samples in this selection yet.</p><button type="button">Show all work</button> <a href="pricing.html#long">See editing rates ↗</a></section>')
+if($('#empty'))$('#empty button').onclick=()=>show('All')
 items(f).forEach((w,i)=>{
 let b=document.createElement('button');b.className='card'
 b.innerHTML='<span class="art"><img alt="" src="media/'+w[4]+'.jpg"><small>'+(w[3]?'▶':'＋')+'</small></span><b></b><span class="desc"></span><span class="arrow">↘</span>'
@@ -65,8 +84,8 @@ b.onpointerleave=()=>stopPreview(b)
 b.onclick=()=>openWork(w);grid.append(b)
 b.animate([{opacity:0,transform:'translateY(90px) rotateX(-32deg)'},{opacity:1,transform:'none'}],{duration:630,delay:60*i,fill:'backwards',easing:'cubic-bezier(.2,.75,.3,1)'})})
 paint()}
-for(let f of ['All','Premium Work','Videos','Thumbnails']){
-let b=document.createElement('button');b.dataset.f=f;b.innerHTML=f+'<sup>'+items(f).length+'</sup>';b.onclick=()=>show(f);$('#filters').append(b)}
+for(let f of ['All','Shorts','Long-form','Premium Work','Thumbnails']){
+let b=document.createElement('button');b.dataset.f=f;b.innerHTML=f+'<sup>'+items(f).length+'</sup>';b.onclick=()=>show(f,true);$('#filters').append(b)}
 function paint(){
 if(!modal.open){drift()
 vel=.74*vel+.26*(view.scrollTop-prev);prev=view.scrollTop

@@ -43,12 +43,12 @@ accent.animate([{backgroundSize:'0% 3px'},{backgroundSize:'100% 3px'}],{duration
 }
 render(0)
 window.addEventListener('resize',fit)
-if(!still){
+{
 const epoch=performance.now()
 function next(){
 const elapsed=performance.now()-epoch
 render(Math.floor(elapsed/2000))
-setTimeout(next,2000-elapsed%2000)
+setTimeout(next,Math.ceil(2000-elapsed%2000)+1)
 }
 setTimeout(next,2000)
 }
