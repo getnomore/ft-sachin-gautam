@@ -55,7 +55,7 @@ document.querySelectorAll('#filters button').forEach(b=>{
  b.setAttribute('aria-pressed',b.dataset.f===f)
  b.querySelector('sup').textContent=items(b.dataset.f).length
 })
-if(!items(f).length)grid.insertAdjacentHTML('afterend','<section id="empty"><h2>'+(f==='Long-form'?'Long-form editing':'No matching projects')+'</h2><p>No samples in this selection yet.</p><button type="button">Show all work</button> <a href="pricing.html#long">See editing rates ↗</a></section>')
+if(!items(f).length)grid.insertAdjacentHTML('afterend','<section id="empty"><h2>'+(f==='Long-form'?'Long-form editing':'No matching projects')+'</h2><p>No samples in this selection yet.</p><button type="button">Show all work</button> <a href="pricing.html?v=2#long">See editing rates ↗</a></section>')
 if($('#empty'))$('#empty button').onclick=()=>show('All')
 items(f).forEach((w,i)=>{
 let b=document.createElement('button');b.className='card'
@@ -102,5 +102,6 @@ $('.quote').href='https://wa.me/919696361583?text='+encodeURIComponent(inquiry)
 document.querySelectorAll('.contact').forEach(b=>b.onclick=()=>{stopAll();detail.innerHTML='<div class="info"><h2>Ft Sachin Gautam</h2><p><span id="chatLink"></span></p><p><a href="tel:+919696361583">+91 9696361583</a></p><a href="mailto:newforyou9696@gmail.com">newforyou9696@gmail.com</a></div>';$('#chatLink').replaceWith($('.quote').cloneNode(true));modal.showModal()})
 $('#close').onclick=()=>modal.close();modal.onclick=e=>{if(e.target===modal)modal.close()};modal.onclose=()=>detail.replaceChildren()
 show('All');requestAnimationFrame(frame)
+
 
 
