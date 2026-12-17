@@ -1,4 +1,5 @@
 window.projects = [
+  ["Education — Learn in Seconds","YouTube & Instagram · 00:39 · 60 fps","Premium Work","social","social"],
   [
     "Ride Booking — Tap to Ride",
     "App showcase · 00:49",
@@ -35,4 +36,5 @@ window.projects = [
     "promo-v6"
   ]
 ];
+
 

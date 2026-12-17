@@ -1,7 +1,8 @@
 const $=s=>document.querySelector(s), grid=$('#grid'), view=$('#viewport'), modal=$('dialog'), detail=$('#detail')
 let t=0, last=0,x=0,y=0,active='All',vel=0,prev=0
 const premium=w=>w[2]==='Premium Work'
-const work=[...window.projects].sort((a,b)=>Number(premium(b))-Number(premium(a)))
+const rank=w=>w[3]==='social'?2:Number(premium(w))
+const work=[...window.projects].sort((a,b)=>rank(b)-rank(a))
 const thumbs=work.filter(w=>!w[3]).concat(work.filter(w=>w[3]).map(w=>[w[0],'Video cover','Thumbnails',null,w[4]]))
 const items=f=>f==='Thumbnails'?thumbs:work.filter(w=>f==='Premium Work'?premium(w):f==='All'||w[3])
 document.querySelectorAll('.wall').forEach(w=>{for(let i=0;i<4;i++)w.insertAdjacentHTML('beforeend','<i class="arch" style="left:'+[1,42,68,87][i]+'%;width:'+ [36,22,15,10][i]+'%;height:'+ [58,43,34,27][i]+'%;top:'+ [21,30,36,41][i]+'%;opacity:'+(1-i*.19)+'"></i>')})
@@ -40,7 +41,7 @@ document.querySelectorAll('#filters button').forEach(b=>b.setAttribute('aria-pre
 items(f).forEach((w,i)=>{
 let b=document.createElement('button');b.className='card'
 b.innerHTML='<span class="art"><img alt="" src="media/'+w[4]+'.jpg"><small>'+(w[3]?'▶':'＋')+'</small></span><b></b><span class="desc"></span><span class="arrow">↘</span>'
-if(premium(w))b.classList.add('premium');b.querySelector('b').textContent=w[0];b.querySelector('.desc').textContent=w[1]
+if(w[3]==='social')b.classList.add('featured');if(premium(w))b.classList.add('premium');b.querySelector('b').textContent=w[0];b.querySelector('.desc').textContent=w[1]
 if(w[3])b.firstChild.insertAdjacentHTML('beforeend','<span class="monitor" aria-hidden="true"><time>00:00:00</time><i>▶ PLAY</i><span class="meters"><s></s><s></s></span><span class="rail"></span></span>')
 b.onpointerenter=e=>{
 if(!w[3]||e.pointerType==='touch'||modal.open)return
@@ -82,4 +83,5 @@ $('.quote').href='https://wa.me/919696361583?text='+encodeURIComponent(inquiry)
 document.querySelectorAll('.contact').forEach(b=>b.onclick=()=>{stopAll();detail.innerHTML='<div class="info"><h2>Ft Sachin Gautam</h2><p><span id="chatLink"></span></p><p><a href="tel:+919696361583">+91 9696361583</a></p><a href="mailto:newforyou9696@gmail.com">newforyou9696@gmail.com</a></div>';$('#chatLink').replaceWith($('.quote').cloneNode(true));modal.showModal()})
 $('#close').onclick=()=>modal.close();modal.onclick=e=>{if(e.target===modal)modal.close()};modal.onclose=()=>detail.replaceChildren()
 show('All');requestAnimationFrame(frame)
+
 
