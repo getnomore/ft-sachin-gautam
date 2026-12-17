@@ -1,11 +1,10 @@
 const $=s=>document.querySelector(s), grid=$('#grid'), view=$('#viewport'), modal=$('dialog'), detail=$('#detail')
 let t=0, last=0,x=0,y=0,active='All',vel=0,prev=0
 const premium=w=>w[2]==='Premium Work'
-const rank=w=>w[3]==='social'?2:Number(premium(w))
-const work=[...window.projects].sort((a,b)=>rank(b)-rank(a))
+const rank=w=>w[7]?2:Number(premium(w))
+const work=window.projects.filter(w=>[w[4],...(w[3]?[w[3]]:[])].every(key=>/^[a-zA-Z0-9_-]{1,80}$/.test(key))).sort((a,b)=>rank(b)-rank(a))
 const thumbs=work.filter(w=>!w[3]).concat(work.filter(w=>w[3]).map(w=>[w[0],'Video cover','Thumbnails',null,w[4]]))
-const categories={social:['Education','Social promos'],course:['Education','Course promos'],premium1:['Ride booking','App demos'],premium2:['Ride booking','Campaign ads'],ride:['Ride booking','Brand films'],rates:['Ride booking','Motion graphics']}
-const tags=w=>categories[w[3]]||w[6]||[]
+const tags=w=>w[6]||[]
 const category=$('#category')
 for(const tag of new Set(work.flatMap(tags)))category.add(new Option(tag,tag))
 const filtered=()=>work.filter(w=>!category.value||tags(w).includes(category.value))
@@ -30,20 +29,68 @@ const glyphs=[
 'M2 5H22V19H2ZM8 5V19M13 9L18 12L13 15Z',
 'M9 15L20 2Q24 0 22 5L12 17Q12 23 2 22Q5 20 5 17Q6 14 9 15Z'
 ].map(d=>new Path2D(d))
+const lessMotion=matchMedia('(prefers-reduced-motion: reduce)')
+let travel=0
 function drift(){
-a.clearRect(0,0,air.width,air.height)
-a.strokeStyle='rgba(46,30,67,.22)';a.lineWidth=1.6;a.lineJoin='round';a.lineCap='round'
-for(let i=0;i<24;i++){
-const phase=t*.48+i*7.3,z=.55+(i%5)*.13
-a.save();a.translate(air.width*((i*.618+.042)%1)+18*Math.sin(phase)+x*20,air.height*((i*.373+.08)%1)+24*Math.cos(phase)+y*18)
-a.rotate(.42*Math.sin(phase));a.scale(z,z);a.translate(-12,-12);a.stroke(glyphs[i%8]);a.restore()
-}}
+ const W=air.width,H=air.height
+ const scroll=view.scrollTop
+ travel+=((lessMotion.matches?0:scroll)-travel)*.14
+ const speed=Math.min(1,Math.abs(scroll-travel)/180)
+ const tick=lessMotion.matches?0:t
+ a.clearRect(0,0,W,H)
+ a.lineJoin='round';a.lineCap='round'
+ const margin=W<721?W*.031:W*.053
+ for(let side=0;side<2;side++){
+  const cx=side?W-margin:margin
+  const direction=side?1:-1
+  const offset=travel*(side?.36:.55)
+  const gap=H/5
+  const radius=Math.min(24,margin*.78,H*.038)
+  a.save()
+  a.strokeStyle='rgba(87,64,118,.15)'
+  a.beginPath()
+  for(let j=0;j<=80;j++){
+   const y=H*j/80
+   a.lineTo(cx+Math.sin((y+offset)*.011+tick*.42)*margin*.27,y)
+  }
+  a.stroke()
+  for(let i=-1;i<=6;i++){
+   const k=i+Math.floor(offset/gap)
+   const yy=i*gap-offset%gap+gap/2
+   const phase=(yy+offset)*.011+tick*.42
+   const xx=cx+Math.sin(phase)*margin*.27
+   const id=(k*3+side+800)%8
+   a.save();a.translate(xx,yy)
+   a.rotate(Math.sin(phase)*.18+direction*speed*.34)
+   const z=radius*(1+speed*.16)
+   a.fillStyle='rgba(255,255,255,.66)'
+   a.strokeStyle='rgba(115,86,158,.25)'
+   a.beginPath();a.arc(0,0,z,0,Math.PI*2);a.fill();a.stroke()
+   a.scale(z/19,z/19);a.translate(-12,-12)
+   a.strokeStyle=side?'#365f678f':'#5b408bac';a.lineWidth=1.65
+   a.stroke(glyphs[id])
+   if(id===7||id===5){
+    a.beginPath();a.moveTo(4,23);a.quadraticCurveTo(-7,34,16,32);a.strokeStyle='#9661bf';a.lineWidth=3
+    a.setLineDash([32,32]);a.lineDashOffset=32*(.5+.5*Math.cos(tick*2+travel/70));a.stroke()
+   }
+   a.restore()
+  }
+  a.restore()
+ }
+ const fraction=scroll/Math.max(1,view.scrollHeight-H)
+ const px=margin+(W-2*margin)*fraction
+ a.fillStyle='#67439a';a.fillRect(0,H-3,px,3)
+ a.beginPath();a.moveTo(px-5,H-10);a.lineTo(px+5,H-10);a.lineTo(px,H);a.fill()
+}
 new IntersectionObserver(([e])=>e.target.classList.toggle('seen',e.isIntersecting),{root:view,threshold:.08}).observe($('#outro'))
 function stopPreview(b){let v=b.querySelector('video');if(v){v.pause();v.removeAttribute('src');v.load();v.remove()}}
 function stopAll(){grid.querySelectorAll('.card').forEach(stopPreview)}
 function openWork(w){
 stopAll()
-detail.innerHTML=w[3]?'<video controls autoplay playsinline src="media/'+w[3]+'.mp4"></video>':'<img alt="Project thumbnail" src="media/'+w[4]+'.jpg">'
+const player=document.createElement(w[3]?'video':'img')
+if(w[3]){player.controls=true;player.autoplay=true;player.playsInline=true;player.src='media/'+w[3]+'.mp4'}
+else{player.alt=w[0];player.src='media/'+w[4]+'.jpg'}
+detail.replaceChildren(player)
 modal.showModal()}
 function show(f,keep=false){
 if(!keep)category.value=''
@@ -55,12 +102,13 @@ document.querySelectorAll('#filters button').forEach(b=>{
  b.setAttribute('aria-pressed',b.dataset.f===f)
  b.querySelector('sup').textContent=items(b.dataset.f).length
 })
-if(!items(f).length)grid.insertAdjacentHTML('afterend','<section id="empty"><h2>'+(f==='Long-form'?'Long-form editing':'No matching projects')+'</h2><p>No samples in this selection yet.</p><button type="button">Show all work</button> <a href="pricing.html?v=3#long">See editing rates ↗</a></section>')
+if(!items(f).length)grid.insertAdjacentHTML('afterend','<section id="empty"><h2>'+(f==='Long-form'?'Long-form editing':'No matching projects')+'</h2><p>No samples in this selection yet.</p><button type="button">Show all work</button> <a href="pricing.html?v=17#long">See editing rates ↗</a></section>')
 if($('#empty'))$('#empty button').onclick=()=>show('All')
 items(f).forEach((w,i)=>{
 let b=document.createElement('button');b.className='card'
-b.innerHTML='<span class="art"><img alt="" src="media/'+w[4]+'.jpg"><small>'+(w[3]?'▶':'＋')+'</small></span><b></b><span class="desc"></span><span class="arrow">↘</span>'
-if(w[3]==='social')b.classList.add('featured');if(premium(w))b.classList.add('premium');b.querySelector('b').textContent=w[0];b.querySelector('.desc').textContent=w[1]
+b.innerHTML='<span class="art"><img alt=""><small>'+(w[3]?'▶':'＋')+'</small></span><b></b><span class="desc"></span><span class="arrow">↘</span>'
+b.querySelector('img').src='media/'+w[4]+'.jpg'
+if(w[7])b.classList.add('featured');if(premium(w))b.classList.add('premium');b.querySelector('b').textContent=w[0];b.querySelector('.desc').textContent=w[1]
 if(w[3])b.firstChild.insertAdjacentHTML('beforeend','<span class="monitor" aria-hidden="true"><time>00:00:00</time><i>▶ PLAY</i><span class="meters"><s></s><s></s></span><span class="rail"></span></span>')
 b.onpointerenter=e=>{
 if(!w[3]||e.pointerType==='touch'||modal.open)return
