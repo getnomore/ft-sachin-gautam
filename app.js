@@ -55,7 +55,7 @@ document.querySelectorAll('#filters button').forEach(b=>{
  b.setAttribute('aria-pressed',b.dataset.f===f)
  b.querySelector('sup').textContent=items(b.dataset.f).length
 })
-if(!items(f).length)grid.insertAdjacentHTML('afterend','<section id="empty"><h2>'+(f==='Long-form'?'Long-form editing':'No matching projects')+'</h2><p>No samples in this selection yet.</p><button type="button">Show all work</button> <a href="pricing.html?v=2#long">See editing rates ↗</a></section>')
+if(!items(f).length)grid.insertAdjacentHTML('afterend','<section id="empty"><h2>'+(f==='Long-form'?'Long-form editing':'No matching projects')+'</h2><p>No samples in this selection yet.</p><button type="button">Show all work</button> <a href="pricing.html?v=3#long">See editing rates ↗</a></section>')
 if($('#empty'))$('#empty button').onclick=()=>show('All')
 items(f).forEach((w,i)=>{
 let b=document.createElement('button');b.className='card'
@@ -90,7 +90,7 @@ function paint(){
 if(!modal.open){drift()
 vel=.74*vel+.26*(view.scrollTop-prev);prev=view.scrollTop
 for(let [i,b] of [...grid.children].entries()){
-let d=b.offsetTop-view.scrollTop,h=b.offsetHeight,m=(i%2?1:-1)
+let d=grid.offsetTop+b.offsetTop-view.scrollTop,h=b.offsetHeight,m=(i%2?1:-1)
 let bend=Math.min(1,Math.max(0,-d/h))
 b.style.transform='rotateX('+(-39*bend+Math.max(-12,Math.min(12,vel*.25))+y*4)+'deg) rotateY('+(m*(2.6+x*6)+x*5)+'deg) rotateZ('+(m*(-.6+sinTime(i)))+'deg)'
 }}}
@@ -104,4 +104,15 @@ $('#close').onclick=()=>modal.close();modal.onclick=e=>{if(e.target===modal)moda
 show('All');requestAnimationFrame(frame)
 
 
+
+
+const topbar=document.getElementById('topbar')
+let lastScroll=Math.max(0,view.scrollTop)
+view.addEventListener('scroll',()=>{
+ const current=Math.max(0,Math.min(view.scrollTop,view.scrollHeight-view.clientHeight))
+ topbar.classList.toggle('floating',current>0)
+ if(current!==lastScroll||!current)topbar.classList.toggle('away',current>lastScroll&&current>10)
+ lastScroll=current
+},{passive:true})
+topbar.addEventListener('focusin',()=>topbar.classList.remove('away'))
 

@@ -12,3 +12,8 @@ h1{margin:5px 0 16px;font-size:clamp(30px,4vw,66px)}
 @media(max-width:720px){header{width:92%;margin:12px auto}nav #projects,nav .dot{display:none}h1{margin:20px 0 13px;font-size:8vw}.controls{gap:7px}#filters button{font-size:clamp(9px,2.7vw,13px);padding:8px .46em}#category{font-size:12px;padding:7px 12px}.rates{padding:8px 10px}#grid{padding-top:18px}}
 @media(max-width:380px){.logo{font-size:15px}nav{gap:6px}#filters button{padding:8px .33em}}
 .seen .tracks span{animation:skillIn .65s ease-out backwards}.seen .tracks span:nth-child(2n){animation-delay:.25s}.seen .tracks span:nth-child(3n){animation-delay:.5s}@keyframes skillIn{from{transform:translateY(10px);opacity:0}}.tracks span:hover{background:#78578e}
+#topbar{position:sticky;top:0;z-index:8;display:flow-root;padding-bottom:10px;transition:transform .24s ease-out,background .2s}
+#topbar.floating{background:#f5f3f1f5;backdrop-filter:blur(16px);box-shadow:0 5px 16px #241b3410}
+#topbar.away{transform:translateY(calc(-100% - 20px));pointer-events:none}
+@media(prefers-reduced-motion:reduce){#topbar{transition:none}}
+#viewport{perspective:none}#grid{perspective:1100px}

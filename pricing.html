@@ -26,9 +26,9 @@ summary{cursor:pointer}
 @page{size:960px 720px;margin:0}
 @media print{*{print-color-adjust:exact}nav,footer{display:none}article{display:grid;box-shadow:none;max-width:none;border-radius:0;margin:0;animation:none;height:720px;break-after:page}article:last-child{break-after:auto}aside img{display:block}aside,section{padding:36px}section{display:flex;flex-direction:column;justify-content:center}aside{justify-content:space-evenly}}
 </style>
-<nav><a href="./?v=15">← Ft Sachin Gautam</a><div class="switch"><button>Individuals</button><button>Companies</button></div></nav>
+<nav><a href="./?v=16">← Ft Sachin Gautam</a><div class="switch"><button>Individuals</button><button>Companies</button></div></nav>
 <main></main>
-<footer><button id="back">← Prev</button><a id="pdf">Download PDF</a><button id="next">Next →</button></footer>
+<footer><button id="back">← Previous</button><a id="pdf">Download PDF</a><button id="next">Next →</button></footer>
 <script>
 const services=[
 ['Shorts & Reels','social','Social edits',[
@@ -46,6 +46,8 @@ const services=[
 const money=n=>'₹'+n.toLocaleString('en-IN'),main=document.querySelector('main'),buttons=document.querySelectorAll('.switch button')
 let company=Number(location.search.includes('companies')),page=location.hash==='#long'?2:0
 function draw(all=false){
+document.querySelector('#back').hidden=page===0
+document.querySelector('#next').hidden=page===services.length-1
 const audience=company?'Companies':'Individuals'
 buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===company))
 document.querySelector('#pdf').href=audience+'.pdf?v=2'
@@ -60,7 +62,7 @@ ${rows.map(row=>{let n=row[2+company];return `<div class="line"><div><h3>${row[0
 <a class="cta" href="https://wa.me/919696361583?text=${encodeURIComponent('Hi Sachin! I am interested in '+title+' for '+audience.toLowerCase()+'. Can we discuss the brief and delivery date?')}" target="_blank" rel="noopener">Discuss your project ↗</a><p>+91 9696361583 · newforyou9696@gmail.com</p></section></article>`).join('')
 }
 buttons.forEach((b,i)=>b.onclick=()=>{company=i;draw()})
-function turn(n){page=(page+n+3)%3;draw();scrollTo(0,0)}
+function turn(n){const target=page+n;if(target<0||target>=services.length)return;page=target;draw();scrollTo(0,0)}
 document.querySelector('#next').onclick=()=>turn(1)
 document.querySelector('#back').onclick=()=>turn(-1)
 onkeydown=e=>{if(e.key==='ArrowRight')turn(1);if(e.key==='ArrowLeft')turn(-1)}
@@ -69,4 +71,5 @@ main.ontouchstart=e=>startX=e.touches[0].clientX
 main.ontouchend=e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>80)turn(dx<0?1:-1)}
 draw()
 </script></html>
+
 
