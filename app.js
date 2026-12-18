@@ -113,7 +113,7 @@ if(w[3])b.firstChild.insertAdjacentHTML('beforeend','<span class="monitor" aria-
 b.onpointerenter=e=>{
 if(!w[3]||e.pointerType==='touch'||modal.open)return
 stopAll()
-let v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.src='media/'+w[3]+'.mp4'
+let v=document.createElement('video');if(w[3]==='verse-code')v.style.setProperty('object-fit','contain','important');v.muted=true;v.loop=true;v.playsInline=true;v.src='media/'+w[3]+'.mp4'
 v.ontimeupdate=()=>{
  if(!v.duration)return
  const now=v.currentTime

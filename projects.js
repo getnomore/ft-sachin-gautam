@@ -13,6 +13,18 @@ window.projects = [
     true
   ],
   [
+    "Shree Hari Stotram — Verse in Code",
+    "Kinetic typography · 00:58 · 60 fps",
+    "Premium Work",
+    "verse-code",
+    "verse-code",
+    "Shorts",
+    [
+      "Typography"
+    ],
+    false
+  ],
+  [
     "Ride Booking — Tap to Ride",
     "App showcase · 00:49",
     "Premium Work",
