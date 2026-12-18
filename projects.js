@@ -17,7 +17,7 @@ window.projects = [
     "Kinetic typography · 00:58 · 60 fps",
     "Premium Work",
     "verse-code",
-    "verse-code",
+    "verse-gold",
     "Shorts",
     [
       "Typography"
