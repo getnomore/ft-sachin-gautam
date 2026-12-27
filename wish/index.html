@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SAM-WISH-V5 — naam upar+clamped, song video sirf editor me, detailed flowers+adaptive quality, moving aurora background (v4: SAM wordmark + fullscreen + ghost naam; v3: intro quote + butterflies + song + short link) -->
+<!-- SAM-WISH-V6 — 3-layer mixed particles, 30 alag butterflies poori screen, quote->particles+swarm+light->flower transition (v5: naam upar+clamped, song video sirf editor me, detailed flowers+adaptive, aurora bg; v4: SAM+fullscreen+ghost naam; v3: intro+song+short link) — v5 marker tha:  naam upar+clamped, song video sirf editor me, detailed flowers+adaptive quality, moving aurora background (v4: SAM wordmark + fullscreen + ghost naam; v3: intro quote + butterflies + song + short link) -->
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
@@ -360,6 +360,50 @@ html.intro-armed .intro:not(.out){opacity:1;visibility:visible;pointer-events:au
 .intro.reduced .intro-dot,.intro.reduced .intro-orb{animation:none}
 .intro.reduced .intro-dot{opacity:.35}
 .intro.reduced .intro-tap-hint.show{animation:none;opacity:.7}
+/* ===== v6: quote -> flower transition (particles + swarm + light burst) =====
+   Layer order: intro 40 < light 41 < particle canvas 42 < DOM flies 43
+   < skip (body me move hota hai) 44 < tap-screen 45 < mute 46.
+   Three.js butterflies #gl (z2) par hain — intro bg fade hote hi dikhte hain. */
+.intro.trans{opacity:0;pointer-events:auto;
+  transition:opacity .85s ease .25s,visibility 0s linear 1.15s}
+.intro.trans-done{pointer-events:none}
+.intro.trans-fast{opacity:0;pointer-events:none;
+  transition:opacity .32s ease,visibility 0s linear .36s}
+.intro.trans .intro-eyebrow,.intro.trans .intro-for,.intro.trans .intro-ornament,
+.intro.trans .intro-from{opacity:0;transform:translateY(-14px);filter:blur(10px);
+  transition:opacity .5s ease,transform .5s ease,filter .5s ease}
+.intro.trans .intro-w{opacity:0;
+  transform:translate(var(--tx,0px),var(--ty,-26px)) scale(1.05);
+  filter:blur(15px) drop-shadow(0 8px 26px rgba(0,0,0,0));
+  transition:opacity .68s ease,transform .68s cubic-bezier(.22,1,.36,1),filter .68s ease}
+.intro.trans .intro-tap-hint{opacity:0!important;animation:none}
+.intro.reduced.out{transition:opacity .4s ease,visibility 0s linear .44s}
+.wt-light{position:fixed;left:50%;top:42%;z-index:41;width:130vmax;height:130vmax;
+  border-radius:50%;pointer-events:none;opacity:0;mix-blend-mode:screen;
+  background:radial-gradient(circle,rgba(255,255,255,.95) 0%,var(--glow-soft,rgba(244,201,93,.16)) 30%,transparent 62%);
+  transform:translate(-50%,-50%) scale(.22);will-change:transform,opacity}
+.wt-canvas{position:fixed;inset:0;z-index:42;pointer-events:none}
+.wt-flies{position:fixed;inset:0;z-index:43;pointer-events:none;overflow:hidden}
+.wt-fly{position:absolute;left:0;top:0;width:26px;height:20px;opacity:0;will-change:transform,opacity}
+.wt-fly i{position:absolute;top:1px;width:13px;height:17px;display:block;
+  background:radial-gradient(ellipse at 50% 42%,#fff 0%,var(--accent,#f4c95d) 55%,transparent 78%);
+  border-radius:70% 30% 65% 35%}
+.wt-fly .wl{left:0;transform-origin:100% 55%;animation:wtFlap .17s ease-in-out infinite alternate}
+.wt-fly .wr{right:0;transform-origin:0 55%;animation:wtFlapR .17s ease-in-out infinite alternate}
+.wt-fly .wb{left:50%;top:3px;width:3px;height:15px;margin-left:-1.5px;border-radius:3px;
+  background:rgba(28,13,18,.85)}
+.wt-fly.pale i{background:radial-gradient(ellipse at 50% 42%,#fff 0%,var(--ink,#fff8ee) 55%,transparent 78%)}
+@keyframes wtFlap{from{transform:rotate(8deg) scaleX(1)}to{transform:rotate(-14deg) scaleX(.42)}}
+@keyframes wtFlapR{from{transform:rotate(-8deg) scaleX(1)}to{transform:rotate(14deg) scaleX(.42)}}
+.wt-skip-fixed{position:fixed!important;z-index:44;opacity:1!important;transform:none!important;
+  transition:opacity .35s ease!important}
+.wt-skip-fixed.wt-skip-out{opacity:0!important;pointer-events:none!important}
+.controls,.topbar{transition:opacity .5s ease}
+body.wish-transition .controls,body.wish-transition .topbar,body.wish-transition .fs-btn{
+  opacity:0!important;pointer-events:none!important}
+@media (prefers-reduced-motion:reduce){
+  .wt-fly .wl,.wt-fly .wr{animation:none!important}}
+
 @media (prefers-reduced-motion:reduce){
   .intro-dot,.intro-orb,.intro.on .intro-tap-hint.show{animation:none!important}}
 @media (max-height:520px){
@@ -1201,18 +1245,59 @@ addEventListener("keydown",e=>{
       if (hintEl) hintEl.classList.remove("show");
     }
     function cleanup() {
+      if (run.cleaned) return;
+      run.cleaned = true;
+      run.transitioning = false;
       detach();
-      overlay.classList.remove("on", "out", "reduced");
+      overlay.classList.remove("on", "out", "reduced", "trans", "trans-fast", "trans-done");
       overlay.setAttribute("aria-hidden", "true");
       stripVisual();
       if (current === run) current = null;
     }
 
-    function dissolve() {
+    function fireDone() {
+      if (!run.done) {
+        run.done = true;
+        try { onDone(); } catch (e) { if (window.console) console.error("playIntro onDone error:", e); }
+      }
+    }
+    /* fromSkip=true (skip/tap/Esc quote ke beech me) ya reduced-motion:
+       v5 wala short dissolve, transition bilkul nahi — skip matlab seedha flower.
+       Natural end: v6 transition (particles+swarm+light), onDone bloom par. */
+    function dissolve(fromSkip) {
       if (run.dissolving || run.cancelled) return;
       run.dissolving = true;
       clearTimers();
-      /* shabd halke stagger se blur+rise+fade */
+      if (hintEl) hintEl.classList.remove("show");
+      if (!fromSkip && !reduced && window.__wishTransition) {
+        var flatWords = [];
+        wordSpans.forEach(function (spans) { spans.forEach(function (s) { flatWords.push(s); }); });
+        var nameEls = [];
+        var toNameEl = forEl ? forEl.querySelector(".intro-to-name") : null;
+        var fromNameEl = fromEl ? fromEl.querySelector("b") : null;
+        if (toNameEl) nameEls.push(toNameEl);
+        if (fromNameEl) nameEls.push(fromNameEl);
+        setProgress(300);
+        var started = false;
+        try {
+          started = window.__wishTransition.play({
+            overlay: overlay, wordEls: flatWords, nameEls: nameEls,
+            skipBtn: skipBtn, hintEl: hintEl,
+            onBloom: fireDone,
+            onCleanup: function () { run.transitioning = false; cleanup(); }
+          });
+        } catch (e) { started = false; }
+        if (started) {
+          run.transitioning = true;
+          /* safety: engine kabhi atke to bhi flower + cleanup pakka.
+             Token check isliye ki replay ke naye run ko purana timer na mare. */
+          later(function () { if (current === run) { fireDone(); cleanup(); } }, 2800);
+          return;
+        }
+      }
+      /* v5 path (skip / reduced / engine fail) — bilkul purana behaviour,
+         bas reduced par fade chhota (CSS .intro.reduced.out) + cleanup jaldi */
+      window.__bloomFromTransition = false;
       var idx = 0;
       wordSpans.forEach(function (spans) {
         spans.forEach(function (s) {
@@ -1221,21 +1306,22 @@ addEventListener("keydown",e=>{
         });
       });
       overlay.classList.add("out");
-      later(cleanup, T_DISSOLVE);
-      if (!run.done) {
-        run.done = true;
-        try { onDone(); } catch (e) { if (window.console) console.error("playIntro onDone error:", e); }
-      }
+      later(cleanup, reduced ? 480 : T_DISSOLVE);
+      fireDone();
     }
     function skip() {
+      /* transition chal raha ho to skip = transition bhi skip, turant flower */
+      if (run.transitioning && window.__wishTransition) {
+        window.__wishTransition.finish();
+        return;
+      }
       if (run.dissolving || run.cancelled || run.skipping) return;
       run.skipping = true;
       clearTimers();
       showAll();               /* bache shabd turant dikhao, phir dissolve */
       setProgress(220);
-      later(dissolve, 70);
-    }
-    function onTap(e) {
+      later(function () { dissolve(true); }, 70);
+    }    function onTap(e) {
       if (skipBtn && (e.target === skipBtn || skipBtn.contains(e.target))) return;
       if (Date.now() - run.startAt < T_TAP_ARM) return;
       skip();
@@ -1246,9 +1332,11 @@ addEventListener("keydown",e=>{
     run.cancel = function () {
       if (run.cancelled) return;
       run.cancelled = true;
+      if (window.__wishTransition) window.__wishTransition.teardown();
+      run.transitioning = false;
       clearTimers();
       detach();
-      overlay.classList.remove("on", "out", "reduced"); /* ~.5s fade-out */
+      overlay.classList.remove("on", "out", "reduced", "trans", "trans-fast", "trans-done"); /* ~.5s fade-out */
       overlay.setAttribute("aria-hidden", "true");
       if (current === run) current = null;
       /* shabd fade ke baad reset karo, taaki text achanak gayab na ho;
@@ -1273,7 +1361,7 @@ addEventListener("keydown",e=>{
       later(showAll, 60);
       later(function () { if (hintEl) hintEl.classList.add("show"); }, 500);
       setProgress(T_REDUCED_HOLD);
-      later(dissolve, T_REDUCED_HOLD);
+      later(function () { dissolve(true); }, T_REDUCED_HOLD);
     } else {
       var pace = Math.max(350, Math.min(500, Math.round(3600 / Math.max(groups.length, 1))));
       var lastAt = T_QUOTE + (groups.length - 1) * pace;
@@ -1294,6 +1382,318 @@ addEventListener("keydown",e=>{
   }
 
   window.playIntro = playIntro;
+})();
+
+/* ===== v6: quote -> flower transition engine =====
+   playIntro ke natural end par: shabd particles me ghulte hain, butterfly
+   swarm screen par sweep/swirl karta hai, soft light burst, phir bouquet
+   usi roshni me se khilta hai (onBloom = purana onDone moment, bas ~1.3s late).
+   Skip/tap/Esc transition ke beech me = finish() (turant flower).
+   Reduced-motion par engine start hi nahi hota (play() false return karta hai,
+   caller v5 wala short fade chalata hai). Variant switch isse kabhi nahi chhoota.
+   Butterflies contract: window.setButterflyMode('swarm'|'normal') -> true agar
+   handle ho gaya. 'swarm' ko ambient group khud visible karna hai (bouquet
+   hidden rahega, gate hold me hai), ~1.4-1.6s sweep/swirl bouquet ke aas-paas
+   khatm ho, entranceP=1 rahe (baad me entry-teleport na ho). 'normal' bina
+   snap ke normal flight me blend kare, baar-baar call safe ho. Function na ho
+   ya false return kare (GL abhi load nahi / fail) to DOM fallback swarm chalega. */
+window.__wishTransition = (function () {
+  "use strict";
+  /* timeline (ms, quote-end se) — kul bloom 1300 par, settle ~1900 par */
+  var T_BG_FADE = 250;    // CSS .intro.trans delay se match (sirf reference)
+  var T_SWARM = 300;      // butterfly swarm trigger
+  var T_LIGHT = 1100;     // light burst start (820ms, peak ~1410)
+  var T_BLOOM = 1300;     // onBloom -> gate.start -> bouquet bloom-in
+  var T_NORMAL = 1500;    // swarm -> normal flight blend
+  var T_PARTICLE_END = 1650;
+  var T_END = 1900;       // canvas/light/flies remove + onCleanup
+
+  var S = null; // active run state, ek time par ek hi
+
+  function later(fn, ms) { var id = setTimeout(fn, ms); if (S) S.timers.push(id); return id; }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function reducedNow() {
+    return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+  function callButterflies(mode) {
+    try {
+      if (typeof window.setButterflyMode === "function")
+        return window.setButterflyMode(mode) !== false;
+    } catch (e) { /* butterflies agent ka error transition na roke */ }
+    return false;
+  }
+  function accentRGB() {
+    var v = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+    var m = /^#([0-9a-f]{6})$/i.exec(v || "");
+    if (!m) return [244, 201, 93];
+    var n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+
+  /* ---- word particles: har shabd ke rect se canvas sparkles ---- */
+  function spawnParticles(rects, W, H) {
+    var q = (typeof window.__bloomQuality === "number") ? window.__bloomQuality : 1;
+    var cap = q >= 3 ? 170 : q === 2 ? 230 : q === 1 ? 300 : 380;
+    if (W < 520) cap = Math.min(cap, 300);
+    var totalArea = 0, i, r;
+    for (i = 0; i < rects.length; i++) totalArea += Math.max(1, rects[i].width * rects[i].height);
+    var acc = accentRGB(), parts = [];
+    for (i = 0; i < rects.length; i++) {
+      r = rects[i];
+      var n = Math.max(4, Math.round(cap * (r.width * r.height) / totalArea));
+      for (var j = 0; j < n && parts.length < cap; j++) {
+        var x = r.left + Math.random() * r.width;
+        var y = r.top + r.height * (0.18 + Math.random() * 0.64);
+        var dx = x - W / 2, dy = y - H * 0.42, d = Math.max(24, Math.hypot(dx, dy));
+        var white = Math.random() < 0.3;
+        parts.push({
+          x: x, y: y,
+          vx: (dx / d) * (14 + Math.random() * 30) + (Math.random() - 0.5) * 22,
+          vy: -18 - Math.random() * 34,
+          size: 1.1 + Math.random() * 2.3,
+          phase: Math.random() * 6.283,
+          col: white ? "255,248,238" : acc[0] + "," + acc[1] + "," + acc[2]
+        });
+      }
+    }
+    return parts;
+  }
+  function runParticles(canvas, parts, W, H, t0) {
+    var ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    var fx = W / 2, fy = H * 0.42, last = performance.now();
+    function frame(now) {
+      if (!S || S.canvas !== canvas) return; // teardown/finish ho gaya
+      var t = now - t0;
+      if (t >= T_PARTICLE_END) { ctx.clearRect(0, 0, W, H); return; }
+      var dt = clamp((now - last) / 1000, 0.001, 0.033); last = now;
+      var fadeIn = clamp(t / 160, 0, 1);
+      var fadeOut = 1 - clamp((t - 1250) / 400, 0, 1);
+      var pull = 26 + 150 * clamp((t - 650) / 600, 0, 1);   // andar ki kheench badhti hai
+      var swirl = 120 * clamp(t / 500, 0, 1) * (1 - clamp((t - 1200) / 450, 0, 1) * 0.6);
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalCompositeOperation = "lighter";
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i];
+        var dx = fx - p.x, dy = fy - p.y, d = Math.max(18, Math.hypot(dx, dy));
+        var ux = dx / d, uy = dy / d;
+        /* tangential swirl (ghadi ki disha) + focal pull + halki upar drift */
+        p.vx += (-uy * swirl + ux * pull) * dt;
+        p.vy += (ux * swirl + uy * pull - 12) * dt;
+        var damp = Math.pow(0.12, dt); /* frame-rate independent drag */
+        p.vx *= damp; p.vy *= damp;
+        p.x += p.vx * dt * 3.2; p.y += p.vy * dt * 3.2;
+        var tw = 0.55 + 0.45 * Math.sin(now / 130 + p.phase);
+        var a = fadeIn * fadeOut * tw;
+        if (a <= 0.01) continue;
+        var s = p.size * (1 - 0.45 * clamp((t - 1150) / 500, 0, 1));
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, s, 0, 6.283);
+        ctx.fillStyle = "rgba(" + p.col + "," + (a * 0.9).toFixed(3) + ")";
+        ctx.fill();
+        ctx.beginPath(); /* soft halo */
+        ctx.arc(p.x, p.y, s * 2.6, 0, 6.283);
+        ctx.fillStyle = "rgba(" + p.col + "," + (a * 0.13).toFixed(3) + ")";
+        ctx.fill();
+      }
+      S.raf = requestAnimationFrame(frame);
+    }
+    S.raf = requestAnimationFrame(frame);
+  }
+
+  /* ---- DOM fallback swarm (sirf jab Three butterflies na milein) ---- */
+  function domSwarm(W, H) {
+    var box = document.createElement("div");
+    box.className = "wt-flies"; box.setAttribute("aria-hidden", "true");
+    document.body.appendChild(box);
+    var fx = W / 2, fy = H * 0.42, N = 12;
+    for (var i = 0; i < N; i++) {
+      var fly = document.createElement("div");
+      fly.className = "wt-fly" + (i % 3 === 2 ? " pale" : "");
+      fly.innerHTML = '<i class="wl"></i><i class="wr"></i><i class="wb"></i>';
+      var sc = 0.65 + Math.random() * 0.75;
+      fly.style.width = Math.round(26 * sc) + "px";
+      fly.style.height = Math.round(20 * sc) + "px";
+      box.appendChild(fly);
+      var side = i % 2 ? 1 : -1;
+      var sx = side < 0 ? -50 : W + 50;
+      var sy = H * (0.62 + Math.random() * 0.34);
+      var ex = fx + (Math.random() - 0.5) * W * 0.52;
+      var ey = fy + (Math.random() - 0.5) * H * 0.3;
+      var frames = [], K = 6;
+      for (var k = 0; k <= K; k++) {
+        var u = k / K, e = 1 - Math.pow(1 - u, 2.2);
+        var x = sx + (ex - sx) * e;
+        var y = sy + (ey - sy) * e - Math.sin(u * Math.PI) * H * (0.16 + (i % 4) * 0.035)
+              + Math.sin(u * 9 + i * 1.7) * 16;
+        frames.push({
+          transform: "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) rotate(" +
+            (side * (18 - u * 30)).toFixed(1) + "deg)",
+          opacity: u === 0 ? 0 : u < 0.12 ? u / 0.12 : u > 0.82 ? Math.max(0, (1 - u) / 0.18) : 1,
+          offset: u
+        });
+      }
+      if (fly.animate) fly.animate(frames, {
+        duration: 1420, delay: i * 55, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards"
+      });
+    }
+    return box;
+  }
+
+  function removeVisuals() {
+    if (!S) return;
+    if (S.raf) cancelAnimationFrame(S.raf);
+    [S.canvas, S.light, S.flies].forEach(function (el) {
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+    });
+    S.canvas = S.light = S.flies = null;
+  }
+  function restoreSkip() {
+    if (!S || !S.skipBtn) return;
+    S.skipBtn.classList.remove("wt-skip-fixed", "wt-skip-out");
+    if (S.overlay && S.skipBtn.parentNode !== S.overlay) S.overlay.appendChild(S.skipBtn);
+  }
+  function endState(fireCleanup) {
+    if (!S) return;
+    var s = S; S = null;
+    s.timers.forEach(clearTimeout);
+    if (s.onVis) document.removeEventListener("visibilitychange", s.onVis);
+    document.body.classList.remove("wish-transition");
+    window.__wishTransitionActive = false;
+    /* __bloomFromTransition yahan clear hota hai — __onFlowerStart use bloom
+       ke time synchronously padh chuka hota hai, stale flag nahi bachta. */
+    window.__bloomFromTransition = false;
+    if (fireCleanup && s.onCleanup) { try { s.onCleanup(); } catch (e) {} }
+  }
+  function fireBloom() {
+    if (!S || S.bloomed) return;
+    S.bloomed = true;
+    window.__bloomFromTransition = true; /* playEntrance suppress (EDIT-5) */
+    if (S.overlay) S.overlay.classList.add("trans-done"); /* drag ab flower par */
+    if (S.skipBtn) S.skipBtn.classList.add("wt-skip-out");
+    try { S.onBloom(); } catch (e) { if (window.console) console.error("transition onBloom:", e); }
+  }
+
+  function play(opts) {
+    opts = opts || {};
+    if (reducedNow() || !opts.overlay) return false;
+    teardown(); /* purana leftover ho to saaf */
+    var W = window.innerWidth, H = window.innerHeight;
+    S = {
+      overlay: opts.overlay, skipBtn: opts.skipBtn || null,
+      onBloom: typeof opts.onBloom === "function" ? opts.onBloom : function () {},
+      onCleanup: typeof opts.onCleanup === "function" ? opts.onCleanup : function () {},
+      timers: [], raf: 0, canvas: null, light: null, flies: null,
+      bloomed: false, finished: false, onVis: null, t0: performance.now()
+    };
+    window.__wishTransitionActive = true;
+    document.body.classList.add("wish-transition");
+
+    /* shabd rects .trans class se PEHLE napo (transform abhi none hai) */
+    var rects = [], els = (opts.wordEls || []).concat(opts.nameEls || []);
+    els.forEach(function (el) {
+      if (!el) return;
+      var r = el.getBoundingClientRect();
+      if (r.width > 2 && r.height > 2) rects.push(r);
+    });
+    /* har shabd ko centre se bahar + upar scatter direction do */
+    (opts.wordEls || []).forEach(function (el, i) {
+      if (!el) return;
+      var r = el.getBoundingClientRect();
+      var dx = (r.left + r.width / 2) - W / 2;
+      el.style.setProperty("--tx", clamp(dx * 0.14, -46, 46).toFixed(1) + "px");
+      el.style.setProperty("--ty", (-22 - (i % 5) * 7) + "px");
+      el.style.transitionDelay = Math.min(i * 16, 240) + "ms";
+    });
+
+    /* skip button overlay ke bahar — overlay opacity 0 hone par bhi dikhega,
+       tap karke transition skip ho sakega. Cleanup par wapas andar. */
+    if (S.skipBtn) {
+      document.body.appendChild(S.skipBtn);
+      S.skipBtn.classList.add("wt-skip-fixed");
+      S.skipBtn.classList.remove("wt-skip-out");
+    }
+    if (opts.hintEl) opts.hintEl.classList.remove("show");
+    S.overlay.classList.add("trans"); /* bg 250ms delay se fade, shabd dissolve */
+
+    /* particle canvas */
+    var canvas = document.createElement("canvas");
+    canvas.className = "wt-canvas"; canvas.setAttribute("aria-hidden", "true");
+    var q = (typeof window.__bloomQuality === "number") ? window.__bloomQuality : 1;
+    var dpr = Math.min(window.devicePixelRatio || 1, q >= 2 ? 1.5 : 2);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    canvas.style.width = W + "px"; canvas.style.height = H + "px";
+    document.body.appendChild(canvas);
+    S.canvas = canvas;
+    var ctx0 = canvas.getContext("2d");
+    if (ctx0) ctx0.setTransform(dpr, 0, 0, dpr, 0, 0);
+    runParticles(canvas, spawnParticles(rects, W, H), W, H, S.t0);
+
+    /* tab chhup jaye to frozen particles par mat atko — seedha flower */
+    S.onVis = function () { if (document.hidden) finish(); };
+    document.addEventListener("visibilitychange", S.onVis);
+
+    later(function () { /* swarm: Three pehle, na mile to DOM fallback */
+      if (!S) return;
+      if (!callButterflies("swarm")) S.flies = domSwarm(W, H);
+    }, T_SWARM);
+    later(function () { /* soft light burst, bouquet focal (50%,42%) par */
+      if (!S) return;
+      var light = document.createElement("div");
+      light.className = "wt-light"; light.setAttribute("aria-hidden", "true");
+      document.body.appendChild(light);
+      S.light = light;
+      if (light.animate) light.animate([
+        { opacity: 0, transform: "translate(-50%,-50%) scale(.22)" },
+        { opacity: 0.78, transform: "translate(-50%,-50%) scale(1.02)", offset: 0.38 },
+        { opacity: 0, transform: "translate(-50%,-50%) scale(1.7)" }
+      ], { duration: 820, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" });
+    }, T_LIGHT);
+    later(fireBloom, T_BLOOM);
+    later(function () { callButterflies("normal"); }, T_NORMAL);
+    later(function () { /* natural end: visuals hatao, intro cleanup caller karega */
+      removeVisuals(); restoreSkip();
+      if (S && S.overlay) S.overlay.classList.remove("trans", "trans-done");
+      endState(true);
+    }, T_END);
+    return true;
+  }
+
+  /* skip/tap/Esc transition ke beech me: turant flower, koi intezaar nahi */
+  function finish() {
+    if (!S || S.finished) return;
+    S.finished = true;
+    var s = S;
+    s.timers.forEach(clearTimeout); s.timers = [];
+    if (s.raf) cancelAnimationFrame(s.raf);
+    callButterflies("normal");
+    fireBloom(); /* onBloom abhi, isi tick me */
+    if (s.overlay) { s.overlay.classList.remove("trans"); s.overlay.classList.add("trans-fast"); }
+    if (s.light && s.light.animate) s.light.animate(
+      [{ opacity: 0.5 }, { opacity: 0 }], { duration: 260, fill: "forwards" });
+    if (s.canvas) { s.canvas.style.transition = "opacity .26s ease"; s.canvas.style.opacity = "0"; }
+    if (s.flies) { s.flies.style.transition = "opacity .26s ease"; s.flies.style.opacity = "0"; }
+    later(function () {
+      removeVisuals(); restoreSkip();
+      if (s.overlay) s.overlay.classList.remove("trans-fast", "trans-done");
+      endState(true);
+    }, 420);
+  }
+
+  /* cancel/replay: bina bloom ke sab saaf (naya run khud sambhalega) */
+  function teardown() {
+    if (!S) return;
+    var s = S;
+    removeVisuals(); restoreSkip();
+    if (s.overlay) s.overlay.classList.remove("trans", "trans-fast", "trans-done");
+    callButterflies("normal");
+    endState(false);
+  }
+
+  return {
+    play: play, finish: finish, teardown: teardown,
+    get active() { return !!S; }
+  };
 })();
 
 /* ===== v3: song (YouTube), tap screen, intro orchestration, preview ===== */
@@ -2755,7 +3155,112 @@ const createAmbientSystem = (() => {
     embers:    { tex: 'dot',     size: [0.030, 0.065], opacity: 1.00, blend: 'add',    rise: 0.34,  wrap: 1, sway: 0.14, drift: 0.5, twinkle: 0.7, blink: 0, spin: 0,   pulse: 0,    wobble: 0, shrink: 1, white: 0.25, y: [-1.70, 2.00], r: [0.35, 1.90] },
     snow:      { tex: 'dot',     size: [0.030, 0.070], opacity: 0.85, blend: 'normal', rise: -0.11, wrap: 1, sway: 0.30, drift: 0.3, twinkle: 0,   blink: 0, spin: 0.3, pulse: 0,    wobble: 0, shrink: 0, white: 0.55, y: [-1.75, 2.30], r: [0.40, 2.40] },
     bubbles:   { tex: 'bubble',  size: [0.060, 0.135], opacity: 0.75, blend: 'normal', rise: 0.16,  wrap: 1, sway: 0.10, drift: 0.3, twinkle: 0,   blink: 0, spin: 0,   pulse: 0.12, wobble: 1, shrink: 0, white: 0.20, y: [-1.70, 2.20], r: [0.40, 2.20] },
+    motes:     { tex: 'orb',    size: [0.050, 0.110], opacity: 0.50, blend: 'add',    rise: 0.025, wrap: 1, sway: 0.08, drift: 0.5, twinkle: 0.25, blink: 0, spin: 0,   pulse: 0.15, wobble: 0, shrink: 0, white: 0.35, y: [-2.90, 3.10], r: [0.60, 2.60] },
   };
+
+  const PARTICLE_MIX_BY_SLUG = {
+    'rose':           [['sparkles', 84, 'accent', 'back',  0.90, 0.70, 0.85],
+                       ['hearts',   36, 'light',  'mid',   1.00, 0.80, 0.90],
+                       ['petals',   28, 'light',  'front', 0.85, 0.75, 0.80]],
+    'peony':          [['bokeh',    16, 'light',  'back',  1.00, 0.60, 1.00],
+                       ['petals',   48, 'light',  'mid',   1.00, 0.85, 0.95],
+                       ['sparkles', 72, 'accent', 'front', 0.80, 0.90, 0.80]],
+    'sunflower':      [['motes',    48, 'accent', 'back',  1.15, 0.60, 0.90],
+                       ['pollen',  120, 'accent', 'mid',   1.00, 0.70, 0.95],
+                       ['sparkles', 56, 'center', 'front', 0.85, 0.90, 0.85]],
+    'lavender':       [['motes',    64, 'accent', 'back',  1.10, 0.55, 0.85],
+                       ['fireflies',52, 'accent', 'mid',   1.00, 0.80, 1.00],
+                       ['petals',   26, 'light',  'front', 0.80, 0.70, 0.75]],
+    'tulip':          [['pollen',   64, 'accent', 'back',  1.10, 0.65, 0.85],
+                       ['sparkles', 96, 'accent', 'mid',   1.00, 1.00, 0.95],
+                       ['petals',   36, 'light',  'front', 0.85, 0.85, 0.85]],
+    'lotus':          [['motes',    64, 'light',  'back',  1.15, 0.55, 0.85],
+                       ['bubbles',  42, 'light',  'mid',   1.00, 0.70, 0.90],
+                       ['petals',   28, 'light',  'front', 0.85, 0.70, 0.80]],
+    'marigold':       [['pollen',   56, 'accent', 'back',  1.10, 0.65, 0.85],
+                       ['embers',   84, 'accent', 'mid',   1.00, 1.00, 1.00],
+                       ['sparkles', 64, 'center', 'front', 0.85, 1.00, 0.85]],
+    'orchid':         [['bokeh',    18, 'accent', 'back',  1.00, 0.60, 1.00],
+                       ['motes',    56, 'light',  'mid',   1.00, 0.60, 0.90],
+                       ['sparkles', 72, 'accent', 'front', 0.80, 0.85, 0.85]],
+    'lily':           [['motes',    56, 'accent', 'back',  1.15, 0.55, 0.85],
+                       ['pollen',  110, 'accent', 'mid',   1.00, 0.60, 0.90],
+                       ['petals',   24, 'light',  'front', 0.85, 0.65, 0.80]],
+    'cherry-blossom': [['sparkles', 64, 'accent', 'back',  0.90, 0.70, 0.85],
+                       ['petals',   52, 'light',  'mid',   1.00, 0.90, 0.95],
+                       ['hearts',   24, 'light',  'front', 0.70, 0.80, 0.80]],
+    'hibiscus':       [['embers',   48, 'accent', 'back',  1.05, 0.75, 0.85],
+                       ['sparkles', 92, 'accent', 'mid',   1.00, 1.00, 0.95],
+                       ['petals',   34, 'light',  'front', 0.85, 0.85, 0.85]],
+    'daisy':          [['motes',    48, 'accent', 'back',  1.10, 0.60, 0.85],
+                       ['pollen',  120, 'accent', 'mid',   1.00, 0.90, 0.95],
+                       ['petals',   28, 'light',  'front', 0.80, 0.85, 0.85]],
+    'dahlia':         [['bokeh',    16, 'light',  'back',  1.00, 0.60, 1.00],
+                       ['sparkles', 96, 'accent', 'mid',   1.00, 1.10, 0.95],
+                       ['petals',   36, 'light',  'front', 0.85, 0.90, 0.85]],
+    'hydrangea':      [['bokeh',    16, 'accent', 'back',  1.00, 0.60, 1.00],
+                       ['bubbles',  44, 'accent', 'mid',   1.00, 0.75, 0.90],
+                       ['motes',    64, 'light',  'front', 0.85, 0.80, 0.80]],
+    'iris':           [['stars',    88, 'accent', 'back',  0.95, 0.65, 0.90],
+                       ['motes',    48, 'light',  'mid',   1.00, 0.60, 0.85],
+                       ['sparkles', 56, 'center', 'front', 0.80, 0.90, 0.85]],
+    'jasmine':        [['motes',    64, 'accent', 'back',  1.10, 0.55, 0.85],
+                       ['fireflies',54, 'accent', 'mid',   1.00, 0.90, 1.00],
+                       ['sparkles', 56, 'light',  'front', 0.80, 0.90, 0.80]],
+    'bougainvillea':  [['pollen',   52, 'accent', 'back',  1.10, 0.70, 0.85],
+                       ['petals',   48, 'main',   'mid',   1.00, 1.00, 0.95],
+                       ['sparkles', 72, 'accent', 'front', 0.80, 1.00, 0.85]],
+    'poppy':          [['pollen',   64, 'accent', 'back',  1.10, 0.65, 0.85],
+                       ['petals',   40, 'light',  'mid',   1.00, 0.80, 0.95],
+                       ['sparkles', 56, 'accent', 'front', 0.85, 0.90, 0.85]],
+    'carnation':      [['bokeh',    20, 'light',  'back',  1.00, 0.60, 1.00],
+                       ['hearts',   36, 'light',  'mid',   0.95, 0.75, 0.90],
+                       ['sparkles', 72, 'accent', 'front', 0.80, 0.85, 0.80]],
+    'magnolia':       [['bokeh',    16, 'accent', 'back',  1.00, 0.55, 0.95],
+                       ['snow',    104, 'light',  'mid',   1.00, 0.65, 0.90],
+                       ['motes',    52, 'accent', 'front', 0.85, 0.75, 0.80]],
+    'camellia':       [['sparkles', 72, 'accent', 'back',  0.90, 0.70, 0.85],
+                       ['hearts',   34, 'light',  'mid',   0.95, 0.75, 0.90],
+                       ['petals',   32, 'light',  'front', 0.85, 0.80, 0.85]],
+    'zinnia':         [['pollen',   60, 'accent', 'back',  1.10, 0.70, 0.85],
+                       ['embers',   80, 'accent', 'mid',   1.00, 0.95, 1.00],
+                       ['sparkles', 60, 'center', 'front', 0.85, 0.95, 0.85]],
+    'aster':          [['stars',   104, 'accent', 'back',  0.95, 0.70, 0.90],
+                       ['motes',    48, 'light',  'mid',   1.00, 0.60, 0.85],
+                       ['sparkles', 64, 'accent', 'front', 0.80, 0.95, 0.85]],
+    'delphinium':     [['bokeh',    16, 'accent', 'back',  1.00, 0.60, 1.00],
+                       ['snow',    108, 'light',  'mid',   1.00, 0.70, 0.90],
+                       ['stars',    64, 'accent', 'front', 0.80, 0.85, 0.85]],
+  };
+
+  // Depth bands in ambient-group local units (group scale 0.88, camera
+  // z 7.2-9.4 / fov 42 in main). Sized phone-first (audience is mostly
+  // phone): y bands reach ~90% of screen height incl. corners (v5 ring
+  // r<=2.7, y -1.75..2.30 covered only the middle ~55% height) and xMax
+  // ~1.7x the phone half-width, so ~70% of particles are on-screen on a
+  // phone while wide desktop still gets particles out to ~45% of its
+  // half-width (aurora background fills the rest; density stays centred
+  // on the bouquet instead of being diluted across a 16:9 frame).
+  const PARTICLE_DEPTHS = {
+    back:  { z: [-2.30, -1.10], xMax: 3.4, y: [-3.20, 3.30] },
+    mid:   { z: [-0.95,  0.45], xMax: 2.9, y: [-3.00, 3.10] },
+    front: { z: [ 0.55,  1.45], xMax: 2.2, y: [-2.80, 2.90] },
+  };
+
+  // Mix for a variant: table above, else derive from the v5 single-type
+  // spec (unknown/future slugs still get 3 distinct layers).
+  function particleMixFor(variant, spec) {
+    const slug = (variant && variant.slug) || 'flower';
+    if (PARTICLE_MIX_BY_SLUG[slug]) return PARTICLE_MIX_BY_SLUG[slug];
+    const primary = PARTICLE_TYPES[spec.particles] ? spec.particles : 'sparkles';
+    const front = primary === 'sparkles' ? 'petals' : 'sparkles';
+    return [
+      ['motes', 56, 'accent', 'back', 1.10, 0.60, 0.85],
+      [primary, clampN(Math.round(spec.pCount || 90), 24, 130),
+        spec.pColor || 'accent', 'mid', 1.00, 1.00, 0.95],
+      [front, front === 'petals' ? 30 : 64, 'light', 'front', 0.85, 0.90, 0.85],
+    ];
+  }
 
   // Wing silhouette params (unit space: x 0=root→1=tip, y 0=forewing top).
   // span/chord scale the shared wing geometry; tip/hind/notch shape the
@@ -3185,22 +3690,32 @@ const createAmbientSystem = (() => {
         #include <colorspace_fragment>
       }`;
 
-    function buildParticles(variant, spec, rand) {
-      const type = PARTICLE_TYPES[spec.particles] || PARTICLE_TYPES.sparkles;
-      const count = clampN(Math.round(spec.pCount || 90), 8, 220);
-      const base = resolveColor(variant, spec.pColor, variant && variant.accent);
+    function buildParticleLayer(variant, spec, rand, layer, layerIdx) {
+      const typeName = PARTICLE_TYPES[layer[0]] ? layer[0] : 'sparkles';
+      const type = PARTICLE_TYPES[typeName];
+      const count = clampN(Math.round(layer[1] || 40), 6, 180);
+      const depth = PARTICLE_DEPTHS[type.zBack ? 'back' : layer[3]] ||
+                    PARTICLE_DEPTHS.mid;
+      const sizeMul = layer[4] || 1, speedMul = layer[5] || 1;
+      const opacityMul = layer[6] === undefined ? 1 : layer[6];
+      const base = resolveColor(variant, layer[2], variant && variant.accent);
       const white = new THREE.Color('#ffffff');
       const positions = [], colors = [], sizes = [], data = [];
       for (let i = 0; i < count; i++) {
-        const az = rand() * Math.PI * 2;
-        const r = lerpN(type.r[0], type.r[1], Math.sqrt(rand()));
-        let z = Math.sin(az) * r * 0.8;
-        if (type.zBack) z = -0.6 - rand() * 1.3;      // bokeh sits behind the bouquet
-        positions.push(Math.cos(az) * r, lerpN(type.y[0], type.y[1], rand()), z);
+        // Full-screen rectangular spread (v5 was a ring around the bouquet):
+        // centre-weighted (pow 1.25) so phone density stays high, tails
+        // still reach edges/corners, plus a 20% near-bouquet cluster so
+        // the flower sits in a halo of motes.
+        let x = rand() * 2 - 1;
+        x = Math.sign(x) * Math.pow(Math.abs(x), 1.25) * depth.xMax;
+        if (rand() < 0.20) x *= 0.45;
+        const y = lerpN(depth.y[0], depth.y[1], rand());
+        const z = lerpN(depth.z[0], depth.z[1], rand());
+        positions.push(x, y, z);
         const c = base.clone().lerp(white, rand() * type.white)
           .multiplyScalar(0.7 + rand() * 0.55);
         colors.push(c.r, c.g, c.b);
-        sizes.push(lerpN(type.size[0], type.size[1], Math.pow(rand(), 1.4)));
+        sizes.push(lerpN(type.size[0], type.size[1], Math.pow(rand(), 1.4)) * sizeMul);
         data.push(rand(), 0.65 + rand() * 0.7, rand() < 0.5 ? -1 : 1, rand());
       }
       const geo = new THREE.BufferGeometry();
@@ -3211,14 +3726,19 @@ const createAmbientSystem = (() => {
       const mat = new THREE.ShaderMaterial({
         uniforms: {
           uMap: { value: getSprite(type.tex) }, uTime: { value: 0 },
-          uScale: { value: viewportScale }, uOpacity: { value: type.opacity },
-          uSpeed: { value: spec.pSpeed || 1 }, uRise: { value: type.rise },
+          uScale: { value: viewportScale },
+          uOpacity: { value: type.opacity * opacityMul },
+          uSpeed: { value: (spec.pSpeed || 1) * speedMul },
+          uRise: { value: type.rise },
           uWrap: { value: type.wrap }, uSway: { value: type.sway },
           uDrift: { value: type.drift }, uTwinkle: { value: type.twinkle },
           uBlink: { value: type.blink }, uSpin: { value: type.spin },
           uPulse: { value: type.pulse }, uWobble: { value: type.wobble },
-          uShrink: { value: type.shrink }, uYMin: { value: type.y[0] },
-          uYRange: { value: type.y[1] - type.y[0] },
+          uShrink: { value: type.shrink },
+          // Wrap band = this layer's full-screen y band (v5 used type.y,
+          // which would teleport wrap-types back into the old narrow band).
+          uYMin: { value: depth.y[0] },
+          uYRange: { value: depth.y[1] - depth.y[0] },
         },
         vertexShader: PARTICLE_VERT, fragmentShader: PARTICLE_FRAG,
         transparent: true, depthWrite: false,
@@ -3227,9 +3747,25 @@ const createAmbientSystem = (() => {
       });
       const points = new THREE.Points(geo, mat);
       points.frustumCulled = false;
-      points.renderOrder = 11;
-      points.name = 'ambient-particles-' + spec.particles;
+      points.renderOrder = 10.6 + layerIdx * 0.4;  // back<mid<front<butterflies(12)
+      // Name MUST keep the 'ambient-particles' prefix: main applyQuality()
+      // (L4425) finds layers by it and scales drawRange per quality tier.
+      points.name = 'ambient-particles-' + typeName + '-' + layerIdx;
       return { points, mat, count };
+    }
+
+    // v6: 3 mixed layers per variant. Returns layers + all materials;
+    // particleMat (singular, first layer) is kept on the entry for any
+    // code that still reads it.
+    function buildParticles(variant, spec, rand) {
+      const mix = particleMixFor(variant, spec);
+      const layers = mix.map((layer, i) =>
+        buildParticleLayer(variant, spec, rand, layer, i));
+      return {
+        layers,
+        mats: layers.map((l) => l.mat),
+        count: layers.reduce((sum, l) => sum + l.count, 0),
+      };
     }
 
     // ---------- butterflies ----------
@@ -3432,6 +3968,636 @@ const createAmbientSystem = (() => {
       }
     }
 
+    // ---------- v6 butterfly swarm ----------
+    const BF_MAX = 30;
+    const BF_TIER_COUNTS = [30, 18, 12, 10];   // quality tier 0..3
+    const BF_TYPES = [                          // 30 slots, all directions
+      'cross-h', 'cross-h', 'cross-h', 'cross-h', 'cross-h', 'cross-h',
+      'cross-v', 'cross-v', 'cross-v', 'cross-v',
+      'diagonal', 'diagonal', 'diagonal', 'diagonal',
+      'orbit', 'orbit', 'orbit', 'orbit', 'orbit',
+      'lissajous', 'lissajous', 'lissajous', 'lissajous',
+      'hover', 'hover', 'hover',
+      'spiral', 'spiral', 'zigzag', 'zigzag',
+    ];
+    // 16 atlas tiles: [wingShape, pattern] — every shape and pattern appears.
+    const BF_TILES = [
+      ['broad', 'eyespot'], ['round', 'spots'], ['narrow', 'bands'], ['pointed', 'edge'],
+      ['longtail', 'eyespot'], ['broad', 'spots'], ['round', 'plain'], ['narrow', 'edge'],
+      ['pointed', 'bands'], ['longtail', 'spots'], ['broad', 'edge'], ['round', 'eyespot'],
+      ['narrow', 'plain'], ['pointed', 'spots'], ['longtail', 'bands'], ['broad', 'plain'],
+    ];
+    // Per-butterfly palette recipe: [inner, outer, spot] keys into the
+    // variant (colors.* / accent / petal). Same butterfly keeps its recipe
+    // + jitter across variants; only the palette underneath changes.
+    const BF_RECIPES = [
+      ['main', 'light', 'accent'], ['light', 'accent', 'center'],
+      ['accent', 'main', 'light'], ['deep', 'main', 'accent'],
+      ['main', 'accent', 'light'], ['center', 'light', 'main'],
+      ['petal', 'light', 'accent'], ['light', 'main', 'center'],
+    ];
+
+    let swarm = null;                 // built lazily by ensureSwarm()
+    let bfTier = 1;                   // safe default; applyQuality() corrects
+    let bfMode = 'normal';            // 'normal' | 'swarm'
+    let bfBlend = 0, bfBlendTarget = 0;   // 0 = free flight, 1 = gathered
+    // Visible half-extents at the z=0 plane, in ambient-group LOCAL units
+    // (group scale is 0.88, applied in initGL). Phone defaults; setViewport
+    // recomputes from real aspect/camera distance on every resize.
+    const bfView = { bx: 2.05, by: 4.05, cy: 0.20, camZ: 9.4 };
+    const bfSpec = { flap: 10, flySpeed: 1, wingSize: 1 };  // live variant spec
+
+    // Grayscale mask atlas, painted ONCE (512x512, 4x4 tiles of 128).
+    // Luminance encodes the pattern so the shader can re-tint per instance:
+    //   base gradient 0.60 (root) -> 0.85 (tip), spots/bands ~1.00,
+    //   edge/veins/outline ~0.20. Alpha = wing silhouette.
+    // Fallback: without the shader injection this still renders as a shaded
+    // wing multiplied by instanceColor (set to the outer tint) — never grey.
+    function makeWingAtlas() {
+      const S = 512, T = 128;
+      return canvasTexture(S, (ctx) => {
+        ctx.clearRect(0, 0, S, S);
+        BF_TILES.forEach(([shapeName, pattern], tile) => {
+          const shape = WING_SHAPES[shapeName] || WING_SHAPES.broad;
+          const ox = (tile % 4) * T, oy = Math.floor(tile / 4) * T;
+          ctx.save();
+          ctx.translate(ox + 7, oy + 7);          // inset: no mip bleed
+          ctx.scale((T - 14) / T, (T - 14) / T);
+          const X = (u) => u * T, Y = (v) => v * T;
+          const path = () => {
+            ctx.beginPath();
+            ctx.moveTo(X(0.03), Y(0.42));
+            ctx.bezierCurveTo(X(0.30), Y(0.03), X(shape.tip[0] - 0.28), Y(shape.tip[1] - 0.02),
+                              X(shape.tip[0]), Y(shape.tip[1]));
+            ctx.bezierCurveTo(X(Math.min(0.99, shape.tip[0] + 0.10)), Y(0.30),
+                              X(0.72), Y(0.50), X(shape.notch[0]), Y(shape.notch[1]));
+            ctx.bezierCurveTo(X(0.78), Y(0.58), X(shape.hind[0] + 0.06), Y(0.80),
+                              X(shape.hind[0]), Y(shape.hind[1]));
+            if (shape.tail) {
+              ctx.quadraticCurveTo(X(0.84), Y(0.97), X(0.90), Y(1.0));
+              ctx.quadraticCurveTo(X(0.68), Y(0.90), X(0.52), Y(0.80));
+            }
+            ctx.bezierCurveTo(X(0.34), Y(0.86), X(0.10), Y(0.74), X(0.03), Y(0.62));
+            ctx.closePath();
+          };
+          const lum = (v, a) => 'rgba(' + Math.round(v * 255) + ',' + Math.round(v * 255) +
+                                ',' + Math.round(v * 255) + ',' + (a === undefined ? 1 : a) + ')';
+          path();
+          ctx.save();
+          ctx.clip();
+          const g = ctx.createLinearGradient(0, 0, T, 0);
+          g.addColorStop(0, lum(0.60));
+          g.addColorStop(0.42, lum(0.72));
+          g.addColorStop(0.78, lum(0.80));
+          g.addColorStop(1, lum(0.85));
+          ctx.fillStyle = g; ctx.fillRect(0, 0, T, T);
+          const sheen = ctx.createRadialGradient(X(0.55), Y(0.32), 2, X(0.55), Y(0.32), T * 0.62);
+          sheen.addColorStop(0, 'rgba(255,255,255,0.12)');
+          sheen.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = sheen; ctx.fillRect(0, 0, T, T);
+          const dot = (u, v, r, fill, alpha) => {
+            ctx.globalAlpha = alpha === undefined ? 0.95 : alpha;
+            ctx.fillStyle = fill;
+            ctx.beginPath(); ctx.arc(X(u), Y(v), r * T, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 1;
+          };
+          const edgePts = [
+            [shape.tip[0] - 0.07, shape.tip[1] + 0.10], [shape.tip[0] + 0.01, 0.30],
+            [0.74, 0.46], [0.76, 0.62], [shape.hind[0] - 0.02, 0.80],
+            [0.60, 0.86], [0.42, 0.78],
+          ];
+          if (pattern === 'bands') {
+            ctx.strokeStyle = lum(1); ctx.globalAlpha = 0.85;
+            for (const [r, w] of [[0.40, 0.075], [0.62, 0.09], [0.84, 0.075]]) {
+              ctx.lineWidth = w * T;
+              ctx.beginPath(); ctx.arc(X(0.02), Y(0.52), r * T, -1.25, 1.25); ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+            edgePts.forEach(([u, v], i) => dot(u, v, 0.028 - i * 0.0015, lum(0.20), 0.8));
+          } else if (pattern === 'eyespot') {
+            const eye = (u, v, r) => {
+              dot(u, v, r, lum(1));
+              dot(u, v, r * 0.62, lum(0.20));
+              dot(u - r * 0.18, v - r * 0.18, r * 0.26, lum(1));
+            };
+            eye(0.66, 0.30, 0.125);
+            eye(0.56, 0.72, 0.075);
+            edgePts.forEach(([u, v]) => dot(u, v, 0.020, lum(1), 0.9));
+          } else if (pattern === 'edge') {
+            path();
+            ctx.strokeStyle = lum(0.20); ctx.lineWidth = 0.10 * T; ctx.globalAlpha = 0.95;
+            ctx.stroke(); ctx.globalAlpha = 1;
+            edgePts.forEach(([u, v], i) => dot(u - 0.045, v, 0.030 - i * 0.002, lum(1)));
+            dot(0.34, 0.34, 0.035, lum(1), 0.9);
+            dot(0.36, 0.68, 0.030, lum(1), 0.9);
+          } else if (pattern === 'spots') {
+            edgePts.forEach(([u, v], i) => {
+              dot(u, v, 0.040 - i * 0.003, lum(0.20), 0.85);
+              dot(u, v, 0.031 - i * 0.0025, lum(1));
+            });
+            dot(0.38, 0.30, 0.034, lum(1), 0.95);
+            dot(0.52, 0.44, 0.026, lum(1), 0.9);
+            dot(0.40, 0.66, 0.030, lum(1), 0.95);
+          } else { // plain: soft bright blush, no hard marks
+            const blush = ctx.createRadialGradient(X(0.62), Y(0.42), 1, X(0.62), Y(0.42), T * 0.4);
+            blush.addColorStop(0, 'rgba(255,255,255,0.38)');
+            blush.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = blush; ctx.fillRect(0, 0, T, T);
+          }
+          ctx.strokeStyle = lum(0.20); ctx.globalAlpha = 0.20; ctx.lineWidth = 1.2;
+          for (const [u, v] of [[shape.tip[0], shape.tip[1] + 0.04], [0.86, 0.34], [0.72, 0.52],
+                                [0.74, 0.74], [shape.hind[0], shape.hind[1] - 0.03]]) {
+            ctx.beginPath(); ctx.moveTo(X(0.05), Y(0.52));
+            ctx.quadraticCurveTo(X(0.4), Y(0.52 + (v - 0.52) * 0.4), X(u), Y(v)); ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+          ctx.restore();
+          path();
+          ctx.strokeStyle = lum(0.16, 0.92); ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.restore();
+        });
+      });
+    }
+
+    function bfWingGeometry() {
+      // Same cambered grid as getWingGeo(), lighter: 6x4 segments (48 tris).
+      const SEGX = 6, SEGZ = 4, pos = [], uv = [], idx = [];
+      for (let j = 0; j <= SEGZ; j++) {
+        const v = j / SEGZ;
+        const z = -0.58 + v * 1.03;
+        for (let i = 0; i <= SEGX; i++) {
+          const x = i / SEGX;
+          const y = 0.10 * Math.sin(Math.PI * x) - 0.16 * x * x;
+          pos.push(x, y, z - 0.18 * x);
+          uv.push(x, v);
+        }
+      }
+      for (let j = 0; j < SEGZ; j++) for (let i = 0; i < SEGX; i++) {
+        const a = j * (SEGX + 1) + i, b = a + 1, c = a + SEGX + 1, d = c + 1;
+        idx.push(a, b, c, b, d, c);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      geo.setIndex(idx);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    function bfBodyGeometry() {
+      // Capsule + head + 4 antenna segments merged by hand (one draw call).
+      const capsule = new THREE.CapsuleGeometry(0.030, 0.15, 2, 6);
+      capsule.rotateX(Math.PI / 2);               // axis -> +Z (forward)
+      const head = new THREE.SphereGeometry(0.038, 8, 6);
+      head.translate(0, 0.012, 0.125);
+      const parts = [capsule.toNonIndexed(), head.toNonIndexed()];
+      const up = new THREE.Vector3(0, 0, 1);
+      for (const side of [1, -1]) {
+        const segs = [
+          [0, 0.03, 0.14, side * 0.05, 0.10, 0.24],
+          [side * 0.05, 0.10, 0.24, side * 0.10, 0.14, 0.31],
+        ];
+        for (const [x1, y1, z1, x2, y2, z2] of segs) {
+          const dir = new THREE.Vector3(x2 - x1, y2 - y1, z2 - z1);
+          const len = dir.length();
+          const box = new THREE.BoxGeometry(0.009, 0.009, len);
+          const q = new THREE.Quaternion().setFromUnitVectors(up, dir.normalize());
+          box.applyQuaternion(q);
+          box.translate((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2);
+          parts.push(box.toNonIndexed());
+        }
+      }
+      let total = 0;
+      parts.forEach((p) => { total += p.attributes.position.count; });
+      const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3);
+      let off = 0;
+      parts.forEach((p) => {
+        pos.set(p.attributes.position.array, off * 3);
+        nor.set(p.attributes.normal.array, off * 3);
+        off += p.attributes.position.count;
+      });
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+      return geo;
+    }
+
+    function ensureSwarm() {
+      if (swarm) return swarm;
+      const rand = mulberry32(hashSeed('butterflies-v6'));
+      const atlas = makeWingAtlas();
+      const wingGeo = bfWingGeometry();
+      const tintA = new THREE.InstancedBufferAttribute(new Float32Array(BF_MAX * 2 * 3), 3);
+      const tintB = new THREE.InstancedBufferAttribute(new Float32Array(BF_MAX * 2 * 3), 3);
+      const tintC = new THREE.InstancedBufferAttribute(new Float32Array(BF_MAX * 2 * 3), 3);
+      const tileOff = new THREE.InstancedBufferAttribute(new Float32Array(BF_MAX * 2 * 2), 2);
+      wingGeo.setAttribute('aTintA', tintA);
+      wingGeo.setAttribute('aTintB', tintB);
+      wingGeo.setAttribute('aTintC', tintC);
+      wingGeo.setAttribute('aTileOff', tileOff);
+
+      const wingMat = new THREE.MeshBasicMaterial({
+        map: atlas, side: THREE.DoubleSide, transparent: true,
+        alphaTest: 0.04, depthWrite: false, opacity: 0.97,
+      });
+      wingMat.onBeforeCompile = (shader) => {
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>',
+            '#include <common>\nattribute vec3 aTintA;\nattribute vec3 aTintB;\n' +
+            'attribute vec3 aTintC;\nattribute vec2 aTileOff;\n' +
+            'varying vec3 vTintA;\nvarying vec3 vTintB;\nvarying vec3 vTintC;\nvarying vec2 vWingUv;')
+          .replace('#include <uv_vertex>',
+            '#include <uv_vertex>\n' +
+            'vTintA = aTintA; vTintB = aTintB; vTintC = aTintC; vWingUv = uv;\n' +
+            '#ifdef USE_MAP\n  vMapUv = aTileOff + uv * 0.234375;\n#endif');
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>',
+            '#include <common>\nvarying vec3 vTintA;\nvarying vec3 vTintB;\n' +
+            'varying vec3 vTintC;\nvarying vec2 vWingUv;')
+          .replace('#include <map_fragment>', [
+            'vec4 bfTex = texture2D( map, vMapUv );',
+            'float bfLum = bfTex.r;',
+            'float bfSpot = smoothstep( 0.88, 0.97, bfLum );',
+            'float bfDark = 1.0 - smoothstep( 0.18, 0.42, bfLum );',
+            'vec3 bfBase = mix( vTintA, vTintB, clamp( vWingUv.x, 0.0, 1.0 ) );',
+            'bfBase *= 0.72 + 0.38 * clamp( bfLum / 0.85, 0.0, 1.0 );',
+            'vec3 bfCol = mix( bfBase, vTintC, bfSpot * 0.92 );',
+            'bfCol = mix( bfCol, vTintA * 0.30, bfDark * 0.88 );',
+            'diffuseColor.rgb *= bfCol;',
+            'diffuseColor.a *= bfTex.a;',
+          ].join('\n'))
+          // instanceColor is only the no-shader fallback tint; with the
+          // injection above it must not multiply a second time.
+          .replace('#include <color_fragment>', '// v6: tint handled above');
+      };
+      wingMat.customProgramCacheKey = () => 'v6-butterfly-wings';
+
+      const wings = new THREE.InstancedMesh(wingGeo, wingMat, BF_MAX * 2);
+      wings.frustumCulled = false;
+      wings.renderOrder = 12;
+      wings.name = 'v6-butterfly-wings';
+      wings.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      const bodies = new THREE.InstancedMesh(
+        bfBodyGeometry(), new THREE.MeshBasicMaterial({ color: 0xffffff }), BF_MAX);
+      bodies.frustumCulled = false;
+      bodies.name = 'v6-butterfly-bodies';
+      bodies.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      const holder = new THREE.Group();
+      holder.name = 'ambient-butterflies';   // applyQuality anchor name kept
+      holder.add(wings, bodies);
+      group.add(holder);
+
+      // Build flies in type order, then stride-reorder so ANY tier prefix
+      // (first 18 / 12 / 10) still mixes types, depths and screen lanes.
+      const order = [];
+      for (let k = 0; k < BF_MAX; k++) order.push((k * 7) % BF_MAX);
+      const flies = order.map((src, i) => {
+        const type = BF_TYPES[src];
+        const tile = (src * 5 + (src >> 2)) % 16;
+        const shape = WING_SHAPES[BF_TILES[tile][0]];
+        // Depth layers repeat mid/far/mid/near: ~15 mid, 8 far, 7 near.
+        const layer = [0, -1, 0, 1][i % 4];        // -1 far, 0 mid, 1 near
+        const zBase = layer > 0 ? 1.3 + rand() * 1.0
+                    : layer < 0 ? -1.9 + rand() * 1.4
+                    : -0.3 + rand() * 1.4;
+        const scale = layer > 0 ? 1.25 + rand() * 0.30
+                    : layer < 0 ? 0.52 + rand() * 0.20
+                    : 0.80 + rand() * 0.32;
+        const golden = (src * 0.61803) % 1;        // stratified lanes/phases
+        const anchors = [];
+        for (let a = 0; a < 4; a++) {
+          anchors.push([
+            -0.85 + ((golden + a * 0.37 + rand() * 0.12) % 1) * 1.7,
+            -0.80 + ((golden * 1.7 + a * 0.43 + rand() * 0.12) % 1) * 1.6,
+          ]);
+        }
+        const side = i % 2 === 0 ? 1 : -1;
+        return {
+          type, tile, shape, layer, zBase, scale,
+          recipe: BF_RECIPES[src % BF_RECIPES.length],
+          hueJ: (rand() - 0.5) * 0.06, satJ: (rand() - 0.5) * 0.16,
+          lightJ: (rand() - 0.5) * 0.14, whiteMix: rand(),
+          phase: golden * Math.PI * 2 + rand() * 0.6,
+          dir: rand() < 0.5 ? 1 : -1,
+          lane: -0.92 + golden * 1.84,              // -1..1 across the screen
+          lane2: -0.88 + ((golden * 2.3) % 1) * 1.76,
+          period: 12 + rand() * 9,                  // traverse crossing, sec
+          speed: 0.24 + rand() * 0.26,              // orbit/lissajous rad/s
+          radiusF: 0.45 + rand() * 0.35,            // orbit radius, frac of bounds
+          centreF: [(rand() - 0.5) * 0.5, (rand() - 0.5) * 0.9],
+          bobFreq: 0.8 + rand() * 0.7,
+          flapMul: (0.78 + rand() * 0.50) * (1.18 - 0.28 * Math.min(scale, 1.5) / 1.5),
+          flapPhase: rand() * Math.PI * 2,
+          amp: 0.75 + rand() * 0.35,
+          anchors, anchorPeriod: 2.4 + rand() * 1.2,
+          stagger: (i / BF_MAX) * 0.40,
+          entrySide: side, entryYF: -0.62 + rand() * 0.55,
+          swarmAngle: golden * Math.PI * 2,
+          swarmRadius: 0.85 + (i % 5) * 0.24 + rand() * 0.15,
+          swarmY: (rand() - 0.5) * 0.9,
+          prevPos: new THREE.Vector3(), prevDir: new THREE.Vector3(0, 0, 1),
+          roll: 0, snap: true, hover: 0, shown: false,
+        };
+      });
+
+      // Tile UV offsets (flipY: canvas row 0 is v=0.75..1). Gutter 4/512,
+      // sampled span 0.234375 = 120/512, matches the shader constant.
+      const gut = 4 / 512;
+      flies.forEach((fly, i) => {
+        const col = fly.tile % 4, row = Math.floor(fly.tile / 4);
+        const u = col / 4 + gut, v = 1 - (row + 1) / 4 + gut;
+        for (const k of [0, 1]) tileOff.setXY(i * 2 + k, u, v);
+      });
+      tileOff.needsUpdate = true;
+
+      swarm = { holder, wings, bodies, flies, atlas, wingGeo, wingMat,
+                tintA, tintB, tintC, visible: 0 };
+      return swarm;
+    }
+
+    // Variant switch = rewrite tints only. Instant; no repaint/rebuild.
+    function setButterflyVariant(variant, spec) {
+      const s = ensureSwarm();
+      bfSpec.flap = spec.flap || 10;
+      bfSpec.flySpeed = spec.flySpeed || 1;
+      bfSpec.wingSize = spec.wingSize || 1;
+      const hsl = {};
+      s.flies.forEach((fly, i) => {
+        const a = resolveColor(variant, fly.recipe[0]);
+        const b = resolveColor(variant, fly.recipe[1]);
+        const c = resolveColor(variant, fly.recipe[2]);
+        const tintA = a.clone().lerp(b, 0.25);
+        // White-flower guard (lily/daisy/jasmine/magnolia): most of the
+        // swarm leans toward accent/center so wings never wash out to
+        // plain white/grey (verified on lily screenshot).
+        tintA.getHSL(hsl);
+        if (hsl.l > 0.85 && fly.whiteMix < 0.80) {
+          tintA.lerp(resolveColor(variant, fly.whiteMix < 0.30 ? 'center' : 'accent'), 0.50);
+        }
+        tintA.offsetHSL(fly.hueJ, fly.satJ, fly.lightJ);
+        const tintB = b.clone().lerp(new THREE.Color('#ffffff'), 0.10);
+        tintB.getHSL(hsl);
+        if (hsl.l > 0.93) tintB.lerp(resolveColor(variant, 'accent'), 0.35);
+        tintB.offsetHSL(fly.hueJ * 0.6, fly.satJ * 0.6, fly.lightJ * 0.6);
+        const tintC = c.clone().offsetHSL(-fly.hueJ, 0, fly.lightJ * 0.5);
+        for (const k of [0, 1]) {
+          s.tintA.setXYZ(i * 2 + k, tintA.r, tintA.g, tintA.b);
+          s.tintB.setXYZ(i * 2 + k, tintB.r, tintB.g, tintB.b);
+          s.tintC.setXYZ(i * 2 + k, tintC.r, tintC.g, tintC.b);
+          s.wings.setColorAt(i * 2 + k, tintB);   // no-shader fallback tint
+        }
+        s.bodies.setColorAt(i, tintA.clone().multiplyScalar(0.30));
+        fly.snap = true;
+      });
+      s.tintA.needsUpdate = s.tintB.needsUpdate = s.tintC.needsUpdate = true;
+      if (s.wings.instanceColor) s.wings.instanceColor.needsUpdate = true;
+      if (s.bodies.instanceColor) s.bodies.instanceColor.needsUpdate = true;
+    }
+
+    function setButterflyTier(tier) {
+      bfTier = clampN(Math.round(tier) || 0, 0, 3);
+    }
+    function bfEffectiveCount() {
+      const n = BF_TIER_COUNTS[bfTier];
+      return reduced ? Math.min(n, 12) : n;   // static scene: less clutter
+    }
+
+    // Transition hook. 'swarm' gathers into a swirling ring around the
+    // bouquet; 'normal' (alias 'disperse') releases back to free flight.
+    // With progress p (0..1) the caller scrubs the blend directly; without
+    // it the blend animates over ~1.1 s inside updateSwarm().
+    function setButterflyMode(mode, progress) {
+      const swarmMode = mode === 'swarm';
+      bfMode = swarmMode ? 'swarm' : 'normal';
+      if (swarmMode) { entranceP = 1; entrancePlaying = false; }
+      if (typeof progress === 'number' && Number.isFinite(progress)) {
+        const p = clampN(progress, 0, 1);
+        bfBlend = bfBlendTarget = swarmMode ? p : 1 - p;
+      } else {
+        bfBlendTarget = swarmMode ? 1 : 0;
+      }
+      return bfBlend;
+    }
+
+    // Parametric full-screen flight. Lanes/anchors are fractions of the
+    // visible bounds, scaled by depth factor df so near flies (big) and far
+    // flies (small) cover the same screen area. Traverse types wrap beyond
+    // the screen edge (margin 0.6) so the teleport is never seen.
+    const _bfPos = new THREE.Vector3();
+    function bfFlightPos(fly, t, out) {
+      const z = fly.zBase + Math.sin(t * 0.16 + fly.phase * 2) * 0.30;
+      const df = (bfView.camZ - z * 0.88) / bfView.camZ;
+      const bx = bfView.bx * df, by = bfView.by * df, cy = bfView.cy;
+      const w = bfSpec.flySpeed;
+      fly.hover = 0;
+      switch (fly.type) {
+        case 'cross-h': {
+          const range = bx + 0.6;
+          const u = ((fly.phase / 6.2832 + fly.dir * t * w / fly.period) % 1 + 1) % 1;
+          out.set(-range + u * range * 2,
+                  cy + fly.lane * by * 0.92 + Math.sin(t * fly.bobFreq + fly.phase) * 0.22,
+                  z);
+          break;
+        }
+        case 'cross-v': {
+          const range = by + 0.6;
+          const u = ((fly.phase / 6.2832 + fly.dir * t * w / (fly.period * 1.25)) % 1 + 1) % 1;
+          out.set(fly.lane * bx * 0.92 + Math.sin(t * 0.7 + fly.phase) * 0.20,
+                  cy - range + u * range * 2, z);
+          break;
+        }
+        case 'diagonal': {
+          const rx = bx + 0.6, ry = by + 0.6;
+          const u = ((fly.phase / 6.2832 + t * w / fly.period) % 1 + 1) % 1;
+          out.set(fly.dir * (-rx + u * rx * 2),
+                  cy + (fly.lane2 > 0 ? 1 : -1) * (-ry + u * ry * 2) * 0.94
+                     + Math.sin(t * fly.bobFreq + fly.phase) * 0.15, z);
+          break;
+        }
+        case 'zigzag': {
+          const range = bx + 0.6;
+          const u = ((fly.phase / 6.2832 + fly.dir * t * w / fly.period) % 1 + 1) % 1;
+          const tri = Math.asin(Math.sin(t * 1.9 * w + fly.phase * 3)) * 2 / Math.PI;
+          out.set(-range + u * range * 2,
+                  cy + fly.lane * by * 0.80 + tri * 0.42, z);
+          break;
+        }
+        case 'orbit': {
+          const a = fly.phase + fly.dir * t * fly.speed * w;
+          out.set(fly.centreF[0] * bx + Math.cos(a) * bx * fly.radiusF,
+                  cy + fly.centreF[1] * by * 0.7 + Math.sin(a) * by * fly.radiusF * 0.72
+                     + Math.sin(t * fly.bobFreq + fly.phase) * 0.12, z);
+          break;
+        }
+        case 'spiral': {
+          const a = fly.phase + fly.dir * t * fly.speed * 1.25 * w;
+          const r = 0.30 + 0.62 * (0.5 + 0.5 * Math.sin(t * 0.21 * w + fly.phase * 2));
+          out.set(Math.cos(a) * bx * r,
+                  cy + Math.sin(a) * by * r * 0.78, z);
+          break;
+        }
+        case 'lissajous': {
+          const a = fly.phase + t * fly.speed * 1.5 * w;
+          out.set(Math.sin(a) * bx * 0.94,
+                  cy + Math.sin(a * 1.618 + fly.phase) * by * 0.88, z);
+          break;
+        }
+        default: { // hover: dart between full-screen anchors, hover between
+          const cycle = t * w / fly.anchorPeriod + fly.phase;
+          const idx = Math.floor(cycle) % 4;
+          const frac = cycle - Math.floor(cycle);
+          const from = fly.anchors[idx], to = fly.anchors[(idx + 1) % 4];
+          const move = smooth01(0.68, 1.0, frac);
+          fly.hover = 1 - move;
+          out.set(lerpN(from[0], to[0], move) * bx,
+                  cy + lerpN(from[1], to[1], move) * by
+                     + Math.sin(move * Math.PI) * 0.25
+                     + Math.sin(t * 2.3 + fly.phase * 5) * 0.04 * fly.hover,
+                  z);
+        }
+      }
+      return out;
+    }
+
+    const _bfVel = new THREE.Vector3(), _bfDir = new THREE.Vector3();
+    const _bfEuler = new THREE.Euler(), _bfQuat = new THREE.Quaternion();
+    const _bfRoot = new THREE.Matrix4(), _bfWing = new THREE.Matrix4();
+    const _bfRot = new THREE.Matrix4(), _bfScale = new THREE.Matrix4();
+    const _bfOne = new THREE.Vector3(1, 1, 1);
+
+    function updateSwarm(t, dt) {
+      const s = ensureSwarm();
+      if (bfBlend !== bfBlendTarget && dt > 0) {
+        const step = dt / 1.1;
+        bfBlend += clampN(bfBlendTarget - bfBlend, -step, step);
+      }
+      const blendE = bfBlend * bfBlend * (3 - 2 * bfBlend);
+      const count = bfEffectiveCount();
+      if (count !== s.visible) {
+        s.visible = count;
+        s.wings.count = count * 2;
+        s.bodies.count = count;
+        s.flies.forEach((fly, i) => { if (i < count && !fly.shown) fly.snap = true; });
+      }
+      for (let i = 0; i < count; i++) {
+        const fly = s.flies[i];
+        fly.shown = true;
+        bfFlightPos(fly, t, _bfPos);
+        // entrance: flutter in from low off-screen sides, staggered
+        const e = reduced ? 1
+          : easeOutCubic(clampN((entranceP * 1.35 - fly.stagger) / 0.65, 0, 1));
+        if (e < 1) {
+          _bfPos.x = lerpN(fly.entrySide * (bfView.bx + 0.9), _bfPos.x, e);
+          _bfPos.y = lerpN(bfView.cy + fly.entryYF * bfView.by, _bfPos.y, e)
+                   + Math.sin(e * Math.PI) * 0.38;
+        }
+        // swarm gather: swirling ring around the bouquet, blended in
+        if (blendE > 0) {
+          const a = fly.swarmAngle + t * (0.55 + 0.35 / fly.swarmRadius) * fly.dir;
+          _bfVel.set(Math.cos(a) * fly.swarmRadius,
+                     0.30 + fly.swarmY + Math.sin(t * 1.3 + fly.phase) * 0.22,
+                     0.55 + Math.sin(a) * fly.swarmRadius * 0.55);
+          _bfPos.lerp(_bfVel, blendE);
+        }
+
+        // Heading from actual velocity (works for every path + entrance +
+        // swarm blend), banked by turn rate. Wrap teleports keep the old
+        // heading — traverse direction is the same on re-entry.
+        const teleported = _bfPos.distanceToSquared(fly.prevPos) > 1.0;
+        if (fly.snap || dt <= 0 || teleported) {
+          if (fly.snap || dt <= 0) {
+            bfFlightPos(fly, t + 0.05, _bfVel).sub(_bfPos);
+            if (_bfVel.lengthSq() > 1e-6 && _bfVel.lengthSq() < 0.25) {
+              fly.prevDir.copy(_bfVel.normalize());
+            }
+            const yaw0 = Math.atan2(fly.prevDir.x, fly.prevDir.z);
+            fly.quat = fly.quat || new THREE.Quaternion();
+            fly.quat.setFromEuler(_bfEuler.set(0, yaw0, 0, 'YXZ'));
+            fly.snap = false;
+          }
+          fly.prevPos.copy(_bfPos);
+        } else {
+          _bfVel.copy(_bfPos).sub(fly.prevPos).divideScalar(dt);
+          fly.prevPos.copy(_bfPos);
+          const speed = _bfVel.length();
+          if (speed > 0.03) {
+            _bfDir.copy(_bfVel).divideScalar(speed);
+            const turn = (fly.prevDir.z * _bfDir.x - fly.prevDir.x * _bfDir.z) /
+                         Math.max(dt, 0.008);
+            const rollTarget = clampN(-turn * 0.16, -0.75, 0.75);
+            fly.roll = lerpN(fly.roll, rollTarget, 1 - Math.exp(-dt * 5));
+            fly.prevDir.lerp(_bfDir, 1 - Math.exp(-dt * 7)).normalize();
+            const yaw = Math.atan2(fly.prevDir.x, fly.prevDir.z);
+            const pitch = -Math.asin(clampN(fly.prevDir.y, -1, 1)) * 0.75;
+            _bfQuat.setFromEuler(_bfEuler.set(pitch, yaw, fly.roll, 'YXZ'));
+            fly.quat = fly.quat || new THREE.Quaternion();
+            fly.quat.slerp(_bfQuat, 1 - Math.exp(-dt * 6.5));
+          }
+        }
+        fly.quat = fly.quat || new THREE.Quaternion();
+
+        // Flap shaping: glide moments on circling/crossing styles, fast
+        // small beats while hovering, harder beats on entrance + swarm.
+        let flapFreq = clampN(bfSpec.flap * fly.flapMul, 5.5, 16);
+        let amp = fly.amp, dihedral = 0.12;
+        if (fly.type === 'orbit' || fly.type === 'spiral' ||
+            fly.type === 'lissajous' || fly.type === 'cross-h') {
+          const glide = smooth01(0.78, 0.96, 0.5 + 0.5 * Math.sin(t * 0.19 + fly.phase * 3));
+          amp *= 1 - 0.75 * glide;
+          dihedral += 0.38 * glide;
+          flapFreq *= 1 - 0.5 * glide;
+        }
+        if (fly.hover > 0) {
+          flapFreq *= 1 + 0.55 * fly.hover;
+          amp *= 1 - 0.45 * fly.hover;
+          dihedral += 0.15 * fly.hover;
+        }
+        if (e < 1) { flapFreq *= 1.35 - 0.35 * e; amp *= 1.12; }
+        flapFreq *= 1 + 0.35 * blendE;
+        let angle;
+        if (reduced) {
+          angle = 0.42;
+        } else {
+          fly.flapPhase += dt * flapFreq;
+          angle = dihedral + Math.sin(fly.flapPhase) * amp;
+        }
+
+        const span = 0.20 * bfSpec.wingSize * fly.shape.span * fly.scale;
+        const chord = 0.20 * bfSpec.wingSize * fly.shape.chord * fly.scale;
+        _bfRoot.compose(_bfPos, fly.quat, _bfOne);
+        _bfWing.copy(_bfRoot)
+          .multiply(_bfRot.makeRotationZ(angle))
+          .multiply(_bfScale.makeScale(span, span * 2.6, chord));
+        s.wings.setMatrixAt(i * 2, _bfWing);
+        _bfWing.copy(_bfRoot)
+          .multiply(_bfRot.makeRotationZ(-angle))
+          .multiply(_bfScale.makeScale(-span, span * 2.6, chord));
+        s.wings.setMatrixAt(i * 2 + 1, _bfWing);
+        // Body geometry is v5-sized (span base was 0.34 there, 0.20 here),
+        // so scale it down or bodies look as long as the wings.
+        const bodyScale = fly.scale * 0.62;
+        _bfWing.compose(_bfPos, fly.quat,
+                        _bfVel.set(bodyScale, bodyScale, bodyScale));
+        s.bodies.setMatrixAt(i, _bfWing);
+      }
+      s.wings.instanceMatrix.needsUpdate = true;
+      s.bodies.instanceMatrix.needsUpdate = true;
+    }
+
+    function disposeSwarm() {
+      if (!swarm) return;
+      if (swarm.holder.parent) swarm.holder.parent.remove(swarm.holder);
+      swarm.wings.dispose();
+      swarm.bodies.dispose();
+      swarm.wingGeo.dispose();
+      swarm.bodies.geometry.dispose();
+      swarm.wingMat.dispose();
+      swarm.bodies.material.dispose();
+      swarm.atlas.dispose();
+      swarm = null;
+    }
+
     // ---------- build one variant's ambient group (cached) ----------
     function buildVariant(variant) {
       const slug = (variant && variant.slug) || 'flower';
@@ -3456,16 +4622,14 @@ const createAmbientSystem = (() => {
       holder.add(glow);
 
       const particles = buildParticles(variant, spec, rand);
-      holder.add(particles.points);
-      const butterflies = buildButterflies(variant, spec, rand);
-      holder.add(butterflies.holder);
+      particles.layers.forEach((layer) => holder.add(layer.points));
 
       group.add(holder);
       const entry = {
         slug, spec, holder, glow, glowMat,
         glowBaseOpacity: glowMat.opacity,
-        particleMat: particles.mat, particleCount: particles.count,
-        flies: butterflies.flies, wingTex: butterflies.wingTex,
+        particleMats: particles.mats, particleMat: particles.mats[0],
+        particleCount: particles.count,
         theme: themeFor(variant),
       };
       cache.set(slug, entry);
@@ -3479,8 +4643,8 @@ const createAmbientSystem = (() => {
       if (current && current !== entry) current.holder.visible = false;
       current = entry;
       entry.holder.visible = true;
-      entry.particleMat.uniforms.uScale.value = viewportScale;
-      entry.flies.forEach((fly) => { fly.snap = true; });
+      entry.particleMats.forEach((m) => { m.uniforms.uScale.value = viewportScale; });
+      setButterflyVariant(variant, entry.spec);
       const wantEntrance = setOpts.entrance !== undefined ? !!setOpts.entrance : true;
       if (wantEntrance && !reduced) { entranceP = 0; entrancePlaying = true; }
       else { entranceP = 1; entrancePlaying = false; }
@@ -3502,10 +4666,10 @@ const createAmbientSystem = (() => {
       // at a fixed phase, butterflies perched mid-glide. update() is cheap
       // and safe to call every frame regardless.
       const time = reduced ? 12.0 : clock;
-      current.particleMat.uniforms.uTime.value = time;
+      current.particleMats.forEach((m) => { m.uniforms.uTime.value = time; });
       current.glowMat.opacity = reduced ? current.glowBaseOpacity
         : current.glowBaseOpacity * (0.92 + 0.08 * Math.sin(clock * 1.4));
-      updateButterflies(current, time, reduced ? 0 : step);
+      updateSwarm(time, reduced ? 0 : step);
     }
 
     function setEntrance(p) {                 // scrub manually (intro sync)
@@ -3516,19 +4680,27 @@ const createAmbientSystem = (() => {
     function playEntrance() {
       if (reduced) { entranceP = 1; entrancePlaying = false; return; }
       entranceP = 0; entrancePlaying = true;
-      if (current) current.flies.forEach((fly) => { fly.snap = true; });
+      if (swarm) swarm.flies.forEach((fly) => { fly.snap = true; });
     }
-    function setViewport(heightPx, fovDeg) {
+    function setViewport(heightPx, fovDeg, aspect, camZ) {
       if (!heightPx) return;
       const fov = fovDeg || 42;
       viewportScale = heightPx / (2 * Math.tan((fov * Math.PI / 180) / 2));
-      cache.forEach((entry) => { entry.particleMat.uniforms.uScale.value = viewportScale; });
+      if (aspect && camZ) {   // 0.88 = ambient.group scale in initGL
+        const halfH = Math.tan((fov * Math.PI / 180) / 2) * camZ;
+        bfView.bx = halfH * aspect / 0.88;
+        bfView.by = halfH / 0.88;
+        bfView.camZ = camZ;
+      }
+      cache.forEach((entry) => {
+        entry.particleMats.forEach((m) => { m.uniforms.uScale.value = viewportScale; });
+      });
     }
     function setReducedMotion(value) {
       reduced = !!value;
       if (reduced) { entranceP = 1; entrancePlaying = false; }
       if (current) {
-        current.flies.forEach((fly) => { fly.snap = true; });
+        if (swarm) swarm.flies.forEach((fly) => { fly.snap = true; });
         update(clock, 0);
       }
     }
@@ -3559,6 +4731,7 @@ const createAmbientSystem = (() => {
     }
     function dispose() {
       disposed = true;
+      disposeSwarm();
       if (group.parent) group.parent.remove(group);
       cache.forEach((entry) => {
         entry.holder.traverse((obj) => {
@@ -3585,7 +4758,9 @@ const createAmbientSystem = (() => {
     return {
       group, setVariant, update, setEntrance, playEntrance,
       setViewport, setReducedMotion, prebuild, prebuildIdle,
-      themeFor, dispose,
+      themeFor, dispose, setButterflyMode, setButterflyTier,
+      get butterflyCount() { return swarm ? swarm.visible : 0; },
+      get butterflyMode() { return bfMode; },
       get currentSlug() { return current ? current.slug : null; },
       get builtCount() { return cache.size; },
       get reducedMotion() { return reduced; },
@@ -4332,6 +5507,7 @@ let bloomT=1,burstT=1,rafId=0,lastT=performance.now(),glOK=false;
 const clockStart=performance.now();
 
 function showVariant(i){
+  if(window.__wishTransitionActive)return; /* v6 transition ke beech switch nahi */
   state.v=(i+VARIANTS.length)%VARIANTS.length;
   const v=VARIANTS[state.v];
   applyTheme(v);renderText();
@@ -4392,8 +5568,8 @@ function pumpPrebuild(){
    isliye 24 prebuilt variants + instant switch dono safe hain. */
 const QUALITY=[
   {dpr:1.75,density:1.00,particles:1.00,flies:1.00},
-  {dpr:1.50,density:0.90,particles:0.70,flies:0.75},
-  {dpr:1.25,density:0.78,particles:0.45,flies:0.50},
+  {dpr:1.50,density:0.90,particles:0.70,flies:0.60},
+  {dpr:1.25,density:0.78,particles:0.45,flies:0.40},
   {dpr:1.00,density:0.64,particles:0.25,flies:0.34},
 ];
 let qualityTier=(()=>{                       // shuruaati tier device se andaza
@@ -4424,13 +5600,10 @@ function applyQuality(tier){
   if(scene)scene.traverse(o=>{
     if(o.isPoints&&o.name&&o.name.indexOf('ambient-particles')===0){
       const n=o.geometry.attributes.position.count;
-      o.geometry.setDrawRange(0,Math.round(n*QUALITY[qualityTier].particles));
-    }
-    if(o.name==='ambient-butterflies'){
-      const keep=Math.max(1,Math.round(o.children.length*QUALITY[qualityTier].flies));
-      o.children.forEach((c,i)=>{c.visible=i<keep;});
+      o.geometry.setDrawRange(0,Math.max(Math.min(4,n),Math.round(n*QUALITY[qualityTier].particles)));
     }
   });
+  if(ambient&&ambient.setButterflyTier)ambient.setButterflyTier(qualityTier);
   window.__bloomQuality=qualityTier;
   document.dispatchEvent(new CustomEvent('v5-quality',{detail:{tier:qualityTier,...QUALITY[qualityTier]}}));
 }
@@ -4471,6 +5644,10 @@ async function initGL(){
   kit=createFlowerKit(THREE);
   ambient=createAmbientSystem(THREE,kit,{reducedMotion:reduced});
   ambient.group.scale.setScalar(0.88);
+  if(ambient.setButterflyMode)window.setButterflyMode=m=>{
+    if(m==="swarm")ambient.group.visible=true; /* bouquet phir bhi hidden (gate hold) */
+    return ambient.setButterflyMode(m);
+  };
   scene.add(ambient.group);
   drag=createDragController(stageEl,{
     isUIEventTarget:e=>!!(e.target&&e.target.closest&&e.target.closest("button,input,textarea,.sheet,.controls a")),
@@ -4487,7 +5664,11 @@ async function initGL(){
   window.__onFlowerStart=()=>{
     if(current)current.visible=true;
     bloomT=0;burstT=0;
-    if(ambient){ambient.group.visible=true;ambient.playEntrance();}
+    if(ambient){ambient.group.visible=true;
+      /* v6 transition se aaye hain to swarm pehle se ud raha hai —
+         playEntrance() use entry point par teleport kar dega, isliye skip.
+         Skip/reduced/editor path par flag false hai, purana entrance chalega. */
+      if(!window.__bloomFromTransition)ambient.playEntrance();}
     document.body.classList.add("ready");
   };
   window.__onFlowerHold=()=>{
@@ -4499,7 +5680,7 @@ async function initGL(){
   rafId=requestAnimationFrame(loop);
   window.__bloom={state,get rotation(){return drag?drag.state.rotY:0},get glOK(){return glOK},
     get built(){return bouquets.filter(Boolean).length},get ambientBuilt(){return ambient?ambient.builtCount:0},get song(){return state.song},
-    get quality(){return qualityTier},get counts(){return current?current.userData.counts:null},
+    get quality(){return qualityTier},get butterflies(){return ambient?ambient.butterflyCount:0},get butterflyMode(){return ambient?ambient.butterflyMode:null},get counts(){return current?current.userData.counts:null},
     get tris(){return current?current.userData.tris:null}};
   window.__setQuality=applyQuality;
 }
@@ -4511,7 +5692,7 @@ function resize(){
   camera.position.z=camera.aspect<0.62?9.4:(camera.aspect<1?8.4:7.2);
   camera.updateProjectionMatrix();
   if(kit&&kit.setViewport)kit.setViewport(renderer.domElement.height,camera.fov);
-  if(ambient)ambient.setViewport(renderer.domElement.height,camera.fov);
+  if(ambient)ambient.setViewport(renderer.domElement.height,camera.fov,camera.aspect,camera.position.z);
 }
 function loop(now){
   rafId=requestAnimationFrame(loop);

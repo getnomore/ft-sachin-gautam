@@ -1,9 +1,21 @@
-# SAM — Happy New Year Wish Website (v5)
+# SAM — Happy New Year Wish Website (v6)
 
 Phone-first wish website: **24 code-made glowing 3D flower variants** (Three.js,
 koi stock photo nahi). Animated heart + chhota stylish **SAM** wordmark brand hai.
 Phool ke background me bada ghost text paane wale ka naam hota hai — v5 me
 naam upar rehta hai aur drag kitna bhi ghumao, screen se bahar nahi jata.
+
+## v6 me naya (27 Dec 2026)
+- **20-30 butterflies, sab alag:** poori screen me alag-alag angle/direction me
+  udti hain — har ek ka rang, pattern, size aur flap-speed alag. Kamzor phone
+  par count khud ghat jata hai (30 -> 18 -> 12 -> 10) taaki smooth rahe.
+- **Mixed particles:** har flower me 2-3 particle types ek saath (sparkles,
+  petals, hearts, bokeh, pollen, motes, stars…) alag depth layers me,
+  poori screen par.
+- **Transition:** quote ke words khatam hone par seedha phool nahi aata —
+  words particles me ghulte hain, butterflies ka jhund ghumta hai, soft
+  roshni ka burst hota hai, phir phool usi me se khilta hai. Skip dabane par
+  seedha phool (transition bhi skip). Preview me bhi yahi transition dikhta hai.
 
 ## v5 me naya (27 Dec 2026)
 - **Song video sirf editor me:** banate waqt video dikhta hai ("Sirf editor me
@@ -28,8 +40,9 @@ Share → Add to Home Screen se full screen milega.
    tap karte hi chuna hua YouTube song part bajta hai.
 2. Phir **full-screen quote animation** — words ek-ek karke cinematic style me
    aate hain, padhne ke baad dissolve hote hain.
-3. Phir **3D phool bloom** hota hai, har flower ke apne butterflies aur visuals
-   (hearts, girti pankhudiyan, fireflies, bokeh, pollen, stars aadi).
+3. Phir **transition** — words particles bante hain, butterfly swarm + roshni,
+   aur usi me se **3D phool bloom** hota hai (20-30 alag butterflies, mixed
+   particles har flower ke hisaab se).
 4. Phool ko finger se drag karke ghumao — drag karte waqt saara text chhup
    jata hai, sirf paane wale aur bhejne wale ka naam dikhta hai.
 
