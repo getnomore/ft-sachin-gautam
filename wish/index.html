@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SAM-WISH-V7 — Birthday mode (10 detailed cakes, cake cut -> gift box photo, confetti/balloon transition, occasion selector, o=b short link) + v6:  — 3-layer mixed particles, 30 alag butterflies poori screen, quote->particles+swarm+light->flower transition (v5: naam upar+clamped, song video sirf editor me, detailed flowers+adaptive, aurora bg; v4: SAM+fullscreen+ghost naam; v3: intro+song+short link) — v5 marker tha:  naam upar+clamped, song video sirf editor me, detailed flowers+adaptive quality, moving aurora background (v4: SAM wordmark + fullscreen + ghost naam; v3: intro quote + butterflies + song + short link) -->
+<!-- SAM-WISH-V8 — Photo gift fix (link-embed primary, CORS host hataaya) + v7 Birthday mode (10 detailed cakes, cake cut -> gift box photo, confetti/balloon transition, occasion selector, o=b short link) + v6:  — 3-layer mixed particles, 30 alag butterflies poori screen, quote->particles+swarm+light->flower transition (v5: naam upar+clamped, song video sirf editor me, detailed flowers+adaptive, aurora bg; v4: SAM+fullscreen+ghost naam; v3: intro+song+short link) — v5 marker tha:  naam upar+clamped, song video sirf editor me, detailed flowers+adaptive quality, moving aurora background (v4: SAM wordmark + fullscreen + ghost naam; v3: intro quote + butterflies + song + short link) -->
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
@@ -961,7 +961,7 @@ if((p.has('to')||p.has('t')||p.has('msg')||p.has('m')||p.get('o')==='b')&&!p.has
       autocomplete="off" aria-label="Photo ke neeche likhne wali line">
 
     <p class="bd-status" id="bdPhotoStatus" aria-live="polite"></p>
-    <p class="bd-privacy">Dhyaan do: photo ek free public host par upload hogi — wish ka link jiske paas hoga, woh photo dekh sakega, aur upload ke baad delete ka option nahi hota. Private photo mat lagao. Photo na lagao to bhi birthday wish poori chalegi, gift me card khulega.</p>
+    <p class="bd-privacy">Photo kahin upload nahi hoti — woh chhoti hokar wish ke link ke andar hi jati hai, isliye link thoda lamba hoga par photo pakki khulegi. Link jiske paas hoga, wohi photo dekh sakega. Photo na lagao to bhi birthday wish poori chalegi, gift me card khulega.</p>
   </div>
 </div>
 
@@ -1918,12 +1918,24 @@ function occasionFromParams(params) {
    coordinator apne host ke base se URL banaye (photoHostBase). */
 function encodePhotoParam(state) {
   if (state.photoId) return String(state.photoId).slice(0, 80);
-  if (state.photoUrl) return String(state.photoUrl).replace(/^https?:\/\//, "").slice(0, 300);
+  if (state.photoUrl) {
+    var u = String(state.photoUrl);
+    var m = u.match(/^data:image\/(webp|jpeg);base64,(.+)$/);
+    if (m) return (m[1] === "webp" ? "dw." : "dj.") +
+      m[2].replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    return u.replace(/^https?:\/\//, "").slice(0, 300);
+  }
   return "";
 }
 function parsePhotoParam(raw, photoHostBase) {
   if (!raw) return { photoId: "", photoUrl: "" };
-  const v = String(raw).slice(0, 300);
+  const v = String(raw).slice(0, 40000);
+  const dm = v.match(/^d([wj])\.([A-Za-z0-9_-]+)$/);
+  if (dm) {
+    let b64 = dm[2].replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    return { photoId: "", photoUrl: "data:image/" + (dm[1] === "w" ? "webp" : "jpeg") + ";base64," + b64 };
+  }
   if (/^https?:\/\//.test(v)) return { photoId: "", photoUrl: v };
   /* "/" hai aur pehla hissa host jaisa hai (dot wala) => bina-scheme URL.
      Bina "/" wali value hamesha bare id hai — "abc123.jpg" ka .jpg host
@@ -2825,7 +2837,7 @@ function makeBalloonField(THREE, palette, count, opts) {
     });
   }
 
-  async function compressPhoto(file, maxDim, quality) {
+  async function compressPhoto(file, maxDim, quality, format) {
     maxDim = maxDim || 900; quality = quality == null ? 0.82 : quality;
     if (!file || !/^image\//.test(file.type || '')) throw new Error('Ye photo file nahi hai');
     if (file.size > 25 * 1024 * 1024) throw new Error('Photo bahut badi hai (25 MB se zyada)');
@@ -2841,9 +2853,11 @@ function makeBalloonField(THREE, palette, count, opts) {
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(src, 0, 0, w, h);
     if (src.close) src.close();
-    var blob = await new Promise(function (res) { canvas.toBlob(res, 'image/jpeg', quality); });
+    var mime = format === 'webp' ? 'image/webp' : 'image/jpeg';
+    var dataUrl = canvas.toDataURL(mime, quality);
+    if (dataUrl.indexOf('data:' + mime) !== 0) { mime = 'image/jpeg'; dataUrl = canvas.toDataURL(mime, quality); }
+    var blob = await new Promise(function (res) { canvas.toBlob(res, mime, quality); });
     if (!blob) throw new Error('Photo compress nahi hui');
-    var dataUrl = canvas.toDataURL('image/jpeg', quality);
     return { blob: blob, dataUrl: dataUrl, width: w, height: h };
   }
 
@@ -2852,15 +2866,22 @@ function makeBalloonField(THREE, palette, count, opts) {
      browsers mangle very long links). Usually only very simple images fit;
      returns null otherwise — caller then sends the wish bina photo. */
   async function makeEmbeddablePhoto(file, maxChars) {
-    maxChars = maxChars || 1800;
-    var tries = [[360, 0.55], [280, 0.5], [220, 0.45], [170, 0.4], [130, 0.38]];
+    /* v8: yehi PRIMARY rasta hai. Catbox jaise host browser se CORS
+       block hote hain (27 Dec test: catbox response par
+       Access-Control-Allow-Origin hi nahi), isliye photo link ke
+       andar jati hai. 440px WebP ~8-11k chars — polaroid ke liye
+       kaafi saaf, aur photo khulna pakka. */
+    maxChars = maxChars || 12000;
+    var tries = [[440, 0.62], [400, 0.58], [360, 0.55], [320, 0.5], [280, 0.45], [240, 0.42]];
+    var best = null;
     for (var i = 0; i < tries.length; i++) {
       try {
-        var r = await compressPhoto(file, tries[i][0], tries[i][1]);
+        var r = await compressPhoto(file, tries[i][0], tries[i][1], 'webp');
+        if (!best || r.dataUrl.length < best.length) best = r.dataUrl;
         if (r.dataUrl.length <= maxChars) return r.dataUrl;
-      } catch (e) { return null; }
+      } catch (e) { return best; }
     }
-    return null;
+    return best; /* sabse chhota wala — link lamba hoga par photo aayegi */
   }
 
   /* ---------------- anonymous photo upload ----------------
@@ -2962,25 +2983,20 @@ function makeBalloonField(THREE, palette, count, opts) {
   /* Full editor flow helper: compress -> upload -> embed fallback.
      Returns {photoUrl} OR {photoDataUrl} OR {photoUrl:null, warning}. */
   async function prepareGiftPhoto(file, onProgress) {
-    var small = await compressPhoto(file, 900, 0.82);
-    try {
-      var up = await uploadPhotoGift(small.blob, onProgress);
-      return { photoUrl: up.url, host: up.host, expiresNote: up.expiresNote, preview: small.dataUrl };
-    } catch (e) {
-      var embedded = await makeEmbeddablePhoto(file);
-      if (embedded) {
-        return {
-          photoDataUrl: embedded, host: 'link',
-          expiresNote: 'Photo link ke andar hi hai — kahin upload nahi hui. Link jiske paas hai, wahi dekh sakega.',
-          preview: embedded,
-          warning: 'Upload nahi hua, isliye chhoti si photo link ke andar daal di hai. Quality kam hogi aur link lamba hoga.'
-        };
-      }
+    if (onProgress) onProgress('link', 0, 1);
+    var embedded = await makeEmbeddablePhoto(file);
+    if (embedded) {
       return {
-        photoUrl: null, host: null, preview: small.dataUrl,
-        warning: 'Photo upload nahi ho payi aur link me bhi fit nahi hui. Wish bina photo ke bhej sakte ho — gift box me birthday card dikhega.'
+        photoDataUrl: embedded, host: 'link', preview: embedded,
+        expiresNote: 'Photo link ke andar hai — kahin upload nahi hui, link jiske paas hai wohi dekh sakega.',
+        warning: 'Photo jud gayi ✓ Link thoda lamba hoga kyunki photo link ke andar hi hai — par photo pakki khulegi.'
       };
     }
+    var small = await compressPhoto(file, 360, 0.55);
+    return {
+      photoUrl: null, host: null, preview: small.dataUrl,
+      warning: 'Ye photo link me fit nahi ho payi. Dusri photo try karo, ya wish bina photo ke bhejo — gift me card khulega.'
+    };
   }
 
   /* ---------------- confetti + balloons ---------------- */
@@ -3116,7 +3132,15 @@ function makeBalloonField(THREE, palette, count, opts) {
       img.className = 'bd-polaroid-img';
       img.alt = opts.caption || 'Birthday photo';
       img.referrerPolicy = 'no-referrer';
-      img.onerror = function () { pol.replaceWith(buildCard()); };
+      var retried = false;
+      img.onerror = function () {
+        if (!retried && /^https:/.test(opts.photoUrl)) {
+          retried = true;
+          img.src = opts.photoUrl + (opts.photoUrl.indexOf('?') > -1 ? '&' : '?') + 'r=1';
+          return;
+        }
+        pol.replaceWith(buildCard());
+      };
       img.src = opts.photoUrl;
       pol.appendChild(img);
       var cap = el('figcaption', 'bd-polaroid-cap', opts.caption || 'Happy Birthday! 🎉');
@@ -3242,7 +3266,7 @@ const _occ=occasionFromParams(params);
 const _photo=_occ==="bd"?parsePhotoParam(params.get("p"),PHOTO_HOST_BASE):{photoId:"",photoUrl:""};
 /* p= validation: sirf jaane-pehchane image hosts ya chhota embedded jpeg */
 if(_photo.photoUrl&&!/^https:\/\/(files\.catbox\.moe|litter\.catbox\.moe|0x0\.st|tmpfiles\.org)\//.test(_photo.photoUrl)
-   &&!/^data:image\/jpeg;base64,/.test(_photo.photoUrl)){_photo.photoUrl="";_photo.photoId="";}
+   &&!/^data:image\/(jpeg|webp);base64,/.test(_photo.photoUrl)){_photo.photoUrl="";_photo.photoId="";}
 const state={
   occasion:_occ,
   v:_occ==="ny"?parseVariantParam(params.get("v")):0,
@@ -3480,14 +3504,14 @@ $("bdPhotoInput").addEventListener("change",async e=>{
   st.textContent="Photo taiyaar ho rahi hai…";
   state.photoPending=true;
   try{
-    const r=await prepareGiftPhoto(file,(host)=>{st.textContent="Photo upload ho rahi hai ("+host+")…";});
+    const r=await prepareGiftPhoto(file,(host)=>{st.textContent="Photo link ke liye taiyaar ho rahi hai…";});
     if(r.preview)$("bdPhotoPreview").src=r.preview;
     $("bdPreviewRow").hidden=false;
     if(r.photoUrl){state.photoUrl=r.photoUrl;state.photoId="";
       st.className="bd-status ok";
       st.textContent="Photo lag gayi ✓ "+(r.expiresNote||"Link ke saath jayegi.");}
     else if(r.photoDataUrl){state.photoUrl=r.photoDataUrl;state.photoId="";
-      st.className="bd-status warn";st.textContent=r.warning||"Photo link ke andar jayegi — link lamba hoga.";}
+      st.className="bd-status ok";st.textContent=r.warning||"Photo jud gayi ✓";}
     else{state.photoUrl="";state.photoId="";
       st.className="bd-status warn";
       st.textContent=(r.warning||"Photo upload nahi ho payi.")+" Wish bina photo ke bhej sakte ho, gift me card khulega.";}
@@ -3532,6 +3556,7 @@ async function copyLink(){
 $("copyBtn").addEventListener("click",copyLink);
 $("waBtn").addEventListener("click",()=>{if(state.photoPending){toast("Photo abhi upload ho rahi hai — ek pal ruko");return;}window.open("https://wa.me/?text="+encodeURIComponent(shareText()),"_blank");});
 $("shareBtn").addEventListener("click",async()=>{
+  if(state.photoPending){toast("Photo abhi taiyaar ho rahi hai — ek pal ruko");return;}
   if(navigator.share){
     try{await navigator.share({title:occTexts().shareTitle,text:shareText(),url:shareURL()});return}
     catch(e){if(e.name==="AbortError")return}
