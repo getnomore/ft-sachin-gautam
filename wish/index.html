@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- bloom.2027 v2 — real-time 3D interactive flower bouquet (Three.js), drag to rotate -->
+<!-- bloom.2027 v3 — intro quote animation + per-variant butterflies/visuals + heart logo + YouTube song + short share link -->
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
@@ -181,7 +181,219 @@ label.fl{display:block;font-size:10.5px;font-weight:600;letter-spacing:.26em;tex
   .rise{opacity:1;transform:none;animation:none!important}
   .sheet,.sheet-bg,.hideable,.names-chip{transition:none}
 }
+.intro{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;overflow:hidden;touch-action:none;cursor:pointer;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+  padding:calc(28px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom));
+  background:radial-gradient(120% 90% at 50% 38%,var(--bg,#2a0710) 0%,var(--bg2,#16060c) 78%);
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .5s var(--ease,cubic-bezier(.22,1,.36,1)),visibility 0s linear .5s}
+.intro::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(90% 75% at 50% 45%,transparent 52%,rgba(0,0,0,.55) 100%)}
+.intro.on{opacity:1;visibility:visible;pointer-events:auto;
+  transition:opacity .5s var(--ease,cubic-bezier(.22,1,.36,1))}
+html.intro-armed .intro:not(.out){opacity:1;visibility:visible;pointer-events:auto}
+.intro.out{opacity:0;pointer-events:none;
+  transition:opacity .85s ease .08s,visibility 0s linear .98s}
+
+.intro-particles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.intro-orb{position:absolute;border-radius:50%;background:var(--accent,#f4c95d);
+  filter:blur(42px);opacity:.16;pointer-events:none;
+  animation:introOrb 9s ease-in-out infinite alternate;will-change:transform}
+@keyframes introOrb{from{transform:translate(0,0) scale(1)}to{transform:translate(26px,-34px) scale(1.14)}}
+.intro-dot{position:absolute;border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,var(--accent,#f4c95d) 0%,transparent 70%);
+  animation:introFloat var(--dur,7s) ease-in-out var(--del,0s) infinite alternate;
+  will-change:transform,opacity}
+@keyframes introFloat{
+  from{transform:translate3d(0,12px,0) scale(.85);opacity:var(--o,.5)}
+  to{transform:translate3d(var(--dx,14px),-28px,0) scale(1.15);opacity:calc(var(--o,.5)*.32)}}
+
+.intro-progress{position:absolute;top:0;left:0;right:0;height:2px;z-index:2;
+  background:rgba(255,248,238,.10);opacity:0;transition:opacity .4s ease}
+.intro.on .intro-progress{opacity:1}
+.intro.out .intro-progress{opacity:0}
+.intro-progress i{display:block;height:100%;transform:scaleX(0);transform-origin:0 50%;
+  background:linear-gradient(90deg,var(--accent,#f4c95d),#fff,var(--accent,#f4c95d))}
+
+.intro-inner{position:relative;z-index:1;width:100%;max-width:min(640px,92vw);
+  display:flex;flex-direction:column;align-items:center}
+.intro-eyebrow,.intro-for,.intro-ornament,.intro-from{
+  opacity:0;transform:translateY(14px);filter:blur(8px);
+  transition:opacity .8s var(--ease,cubic-bezier(.22,1,.36,1)),
+             transform .8s var(--ease,cubic-bezier(.22,1,.36,1)),
+             filter .8s var(--ease,cubic-bezier(.22,1,.36,1))}
+.intro-eyebrow.in,.intro-for.in,.intro-ornament.in,.intro-from.in{
+  opacity:1;transform:none;filter:blur(0)}
+.intro.out .intro-eyebrow,.intro.out .intro-for,.intro.out .intro-ornament,.intro.out .intro-from{
+  opacity:0;transform:translateY(-16px);filter:blur(10px);
+  transition:opacity .7s ease,transform .7s ease,filter .7s ease}
+
+.intro-eyebrow{font-size:10.5px;font-weight:600;letter-spacing:.42em;text-transform:uppercase;
+  color:var(--ink60,rgba(255,248,238,.62));margin-bottom:16px;padding-left:.42em}
+.intro-for{font-family:"Playfair Display","Noto Serif Devanagari",Georgia,serif;
+  font-size:clamp(19px,5.4vw,26px);line-height:1.35;color:var(--ink80,rgba(255,248,238,.84));
+  max-width:100%;overflow-wrap:break-word}
+.intro-for .intro-to-name{font-style:italic;font-weight:600;font-size:1.2em;color:var(--accent,#f4c95d)}
+.intro-ornament{display:flex;align-items:center;gap:10px;margin:20px 0 24px}
+.intro-ornament::before,.intro-ornament::after{content:"";width:46px;height:1px}
+.intro-ornament::before{background:linear-gradient(90deg,transparent,var(--accent,#f4c95d))}
+.intro-ornament::after{background:linear-gradient(90deg,var(--accent,#f4c95d),transparent)}
+.intro-ornament i{display:block;width:7px;height:7px;background:var(--accent,#f4c95d);
+  transform:rotate(45deg);box-shadow:0 0 14px var(--accent,#f4c95d)}
+
+.intro-quote{margin:0;font-family:"Playfair Display","Noto Serif Devanagari",Georgia,serif;
+  font-weight:500;line-height:1.38;letter-spacing:.01em;
+  max-width:min(560px,88vw);overflow-wrap:break-word}
+.intro-quote[data-size="s"]{font-size:clamp(34px,9.5vw,54px)}
+.intro-quote[data-size="m"]{font-size:clamp(28px,7.8vw,44px)}
+.intro-quote[data-size="l"]{font-size:clamp(24px,6.6vw,38px)}
+.intro-quote[data-size="xl"]{font-size:clamp(21px,5.8vw,33px)}
+.intro-w{display:inline-block;margin-right:.26em;max-width:100%;overflow-wrap:anywhere;
+  opacity:0;transform:translateY(20px) scale(.985);
+  filter:blur(14px) drop-shadow(0 8px 26px rgba(0,0,0,.5));
+  background:linear-gradient(100deg,var(--ink,#fff8ee) 18%,var(--accent,#f4c95d) 42%,#ffffff 50%,var(--accent,#f4c95d) 58%,var(--ink,#fff8ee) 82%);
+  background-size:240% 100%;background-position:115% 0;
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+  transition:opacity .65s var(--ease,cubic-bezier(.22,1,.36,1)),
+             transform .75s var(--ease,cubic-bezier(.22,1,.36,1)),
+             filter .75s var(--ease,cubic-bezier(.22,1,.36,1)),
+             background-position 1.15s ease .1s}
+.intro-w:last-child{margin-right:0}
+.intro-w.in{opacity:1;transform:none;background-position:-15% 0;
+  filter:blur(0) drop-shadow(0 8px 26px rgba(0,0,0,.45))}
+.intro.out .intro-w{opacity:0;transform:translateY(-18px);
+  filter:blur(12px) drop-shadow(0 8px 26px rgba(0,0,0,0));
+  transition:opacity .7s ease,transform .7s ease,filter .7s ease}
+@supports not ((-webkit-background-clip:text) or (background-clip:text)){
+  .intro-w{background:none;color:var(--ink,#fff8ee);-webkit-text-fill-color:currentColor}}
+
+.intro-from{margin-top:28px;font-family:"Playfair Display","Noto Serif Devanagari",Georgia,serif;
+  font-style:italic;font-size:clamp(16px,4.6vw,20px);line-height:1.45;
+  color:var(--ink80,rgba(255,248,238,.84));max-width:92vw;overflow-wrap:break-word}
+.intro-from b{color:var(--accent,#f4c95d);font-weight:600}
+
+.intro-tap-hint{position:absolute;left:50%;z-index:2;pointer-events:none;white-space:nowrap;
+  bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  font-size:10px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;padding-left:.3em;
+  color:var(--ink40,rgba(255,248,238,.42));opacity:0;transition:opacity .8s ease}
+.intro.on .intro-tap-hint.show{opacity:1;animation:introHintPulse 2.4s ease-in-out infinite}
+@keyframes introHintPulse{0%,100%{opacity:.45}50%{opacity:.95}}
+.intro.out .intro-tap-hint{opacity:0!important;animation:none}
+
+.intro-skip{position:absolute;z-index:3;cursor:pointer;
+  right:calc(18px + env(safe-area-inset-right));
+  bottom:calc(18px + env(safe-area-inset-bottom));
+  min-height:44px;padding:10px 18px;border-radius:999px;
+  border:1px solid var(--line,rgba(255,248,238,.22));
+  background:rgba(18,10,14,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  color:var(--ink80,rgba(255,248,238,.84));font:inherit;font-size:13px;font-weight:500;letter-spacing:.04em;
+  opacity:0;transform:translateY(8px);
+  transition:opacity .5s ease .45s,transform .5s ease .45s,background .2s ease}
+.intro.on .intro-skip{opacity:1;transform:none}
+.intro.out .intro-skip{opacity:0;pointer-events:none;transition-delay:0s}
+.intro-skip:active{transform:scale(.96)}
+
+.intro.reduced .intro-eyebrow,.intro.reduced .intro-for,.intro.reduced .intro-ornament,
+.intro.reduced .intro-from,.intro.reduced .intro-w{
+  transform:none;filter:none;transition:opacity .35s ease}
+.intro.reduced .intro-w{background-position:92% 0}
+.intro.reduced .intro-dot,.intro.reduced .intro-orb{animation:none}
+.intro.reduced .intro-dot{opacity:.35}
+.intro.reduced .intro-tap-hint.show{animation:none;opacity:.7}
+@media (prefers-reduced-motion:reduce){
+  .intro-dot,.intro-orb,.intro.on .intro-tap-hint.show{animation:none!important}}
+@media (max-height:520px){
+  .intro-eyebrow,.intro-tap-hint{display:none}
+  .intro-for{font-size:18px}
+  .intro-ornament{margin:12px 0 14px}
+  .intro-quote[data-size]{font-size:clamp(20px,4.6vw,30px)}
+  .intro-from{margin-top:16px}}
+
+/* ===== v3: heart logo, tap screen, song editor, mini player, preview ===== */
+:root{--glow:#f4c95d;--glow-soft:rgba(244,201,93,.16)}
+.heart-logo{display:flex;align-items:center;gap:7px;pointer-events:none}
+.heart-wrap{position:relative;width:34px;height:34px;display:grid;place-items:center}
+.heart-svg{width:30px;height:30px;overflow:visible;filter:drop-shadow(0 0 10px var(--glow-soft)) drop-shadow(0 4px 14px rgba(0,0,0,.45))}
+.heart-beat{transform-origin:50% 55%;animation:heartbeat 1.9s var(--ease) infinite}
+@keyframes heartbeat{0%,100%{transform:scale(1)}10%{transform:scale(1.14)}20%{transform:scale(1.02)}30%{transform:scale(1.1)}45%{transform:scale(1)}}
+.heart-orbit{position:absolute;inset:-3px;animation:heartOrbit 7s linear infinite;pointer-events:none}
+.heart-orbit i{position:absolute;width:5px;height:5px;border-radius:60% 0 60% 0;background:var(--accent);opacity:.9}
+.heart-orbit i:nth-child(1){top:0;left:50%}
+.heart-orbit i:nth-child(2){bottom:2px;left:4px;width:4px;height:4px;opacity:.65}
+.heart-orbit i:nth-child(3){bottom:2px;right:4px;width:4px;height:4px;opacity:.65}
+@keyframes heartOrbit{to{transform:rotate(360deg)}}
+.heart-year{font-family:"Playfair Display",serif;font-size:19px;font-weight:600;letter-spacing:.02em;color:var(--ink)}
+.heart-year em{font-style:italic;color:var(--accent)}
+.tap-screen{position:fixed;inset:0;z-index:45;display:none;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:32px 28px calc(32px + env(safe-area-inset-bottom));
+  background:radial-gradient(120% 90% at 50% 36%,var(--bg) 0%,var(--bg2) 80%)}
+.tap-screen.show{display:flex}
+.tap-heart{width:92px;height:92px;display:grid;place-items:center;position:relative;margin-bottom:22px}
+.tap-heart .heart-svg{width:82px;height:82px}
+.tap-heart .heart-orbit{inset:-8px}
+.tap-heart .heart-orbit i{width:8px;height:8px}
+.tap-for{font-size:10.5px;font-weight:600;letter-spacing:.4em;text-transform:uppercase;color:var(--ink60)}
+.tap-name{font-family:"Playfair Display",serif;font-style:italic;font-weight:500;font-size:clamp(36px,10.5vw,64px);
+  line-height:1.05;margin:10px 0 6px;text-shadow:0 10px 38px rgba(0,0,0,.45);overflow-wrap:break-word;max-width:100%}
+.tap-sub{font-size:14px;color:var(--ink80);line-height:1.6;max-width:320px}
+.tap-open{margin-top:30px;min-height:56px;padding:0 38px;border-radius:999px;background:var(--ink);color:#1c0d12;
+  font-size:16px;font-weight:600;box-shadow:0 16px 40px rgba(0,0,0,.4);display:flex;align-items:center;gap:10px;
+  animation:tapPulse 2.2s var(--ease) infinite}
+.tap-open:active{transform:scale(.97)}
+@keyframes tapPulse{0%,100%{box-shadow:0 16px 40px rgba(0,0,0,.4),0 0 0 0 var(--glow-soft)}50%{box-shadow:0 16px 40px rgba(0,0,0,.4),0 0 0 14px transparent}}
+.tap-note{margin-top:16px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink40)}
+.preview-btn{width:100%;min-height:54px;border-radius:999px;margin-top:22px;font-size:15px;font-weight:600;
+  background:linear-gradient(120deg,var(--accent),#fff3d6);color:#241207;display:flex;align-items:center;justify-content:center;gap:9px;
+  box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.preview-btn:active{transform:scale(.98)}
+.preview-btn svg{width:17px;height:17px;fill:currentColor}
+.preview-return{position:fixed;left:50%;bottom:calc(196px + env(safe-area-inset-bottom));transform:translate(-50%,14px);z-index:26;
+  min-height:46px;padding:0 22px;border-radius:999px;background:var(--ink);color:#1c0d12;font-size:13.5px;font-weight:600;
+  box-shadow:0 16px 40px rgba(0,0,0,.42);opacity:0;pointer-events:none;transition:all .4s var(--ease)}
+.preview-return.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.song-box{margin-top:8px;border:1px solid rgba(255,248,238,.14);border-radius:20px;padding:16px;background:rgba(255,248,238,.04)}
+.song-row{display:flex;gap:10px}
+.song-row .field{flex:1;min-width:0}
+.song-search{flex:none;min-height:50px;padding:0 16px;border-radius:16px;border:1px solid rgba(255,248,238,.22);
+  color:var(--ink);font-size:13px;font-weight:600}
+.song-preview{display:none;gap:12px;align-items:center;margin-top:14px}
+.song-preview.show{display:flex}
+.song-preview img{width:96px;height:54px;object-fit:cover;border-radius:12px;flex:none;background:#241820}
+.song-preview .st{font-size:13.5px;font-weight:600;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.song-preview .ss{font-size:11.5px;color:var(--ink60);margin-top:3px}
+.song-controls{display:none;margin-top:14px}
+.song-controls.show{display:block}
+.song-controls input[type=range]{width:100%;accent-color:var(--accent);height:32px}
+.song-times{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink60);font-variant-numeric:tabular-nums}
+.dur-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.song-actions{display:flex;gap:10px;margin-top:14px}
+.song-actions button{flex:1;min-height:48px;border-radius:999px;font-size:13.5px;font-weight:600}
+#ytTest{background:var(--ink);color:#1c0d12}
+#ytRemove{background:transparent;border:1px solid rgba(255,248,238,.25);color:var(--ink80);flex:.62}
+.song-note{font-size:12px;color:var(--ink60);line-height:1.55;margin-top:10px}
+.song-note.warn{color:#ffb25c}
+.mini-player{position:fixed;left:14px;bottom:calc(206px + env(safe-area-inset-bottom));z-index:24;display:none;
+  align-items:flex-end;gap:8px}
+.mini-player.show{display:flex}
+.mini-frame{width:112px;height:63px;border-radius:14px;overflow:hidden;border:1px solid var(--line);
+  box-shadow:0 14px 34px rgba(0,0,0,.45);background:#000}
+.mini-frame iframe{width:100%;height:100%;border:0;display:block}
+.mute-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--glass);
+  display:grid;place-items:center;flex:none}
+.mute-btn svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.share-row{position:static}
+.song-preview img{background:linear-gradient(120deg,var(--accent),#7a0a1e)}
+@media(prefers-reduced-motion:reduce){
+  .heart-beat,.heart-orbit,.tap-open{animation:none!important}
+}
+
 </style>
+<script>
+(function(){var p=new URLSearchParams(location.search);
+if((p.has('to')||p.has('t')||p.has('msg')||p.has('m'))&&!p.has('y'))document.documentElement.classList.add('intro-armed');})();
+</script>
 </head>
 <body>
 <main class="stage" id="stage" aria-label="Happy New Year 2027 3D flower wish — phool ko drag karke ghumao">
@@ -202,7 +414,19 @@ label.fl{display:block;font-size:10.5px;font-weight:600;letter-spacing:.26em;tex
   </div>
 
   <header class="topbar hideable up">
-    <div class="wordmark">bloom<em>.</em>2027</div>
+    <div class="heart-logo" id="heartLogo" aria-label="bloom 2027">
+      <span class="heart-wrap">
+        <svg class="heart-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <defs><linearGradient id="heartGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ff8fa3"/><stop offset=".55" stop-color="#e5384f"/><stop offset="1" stop-color="#f4c95d"/>
+          </linearGradient></defs>
+          <path class="heart-beat" d="M50 84C22 62 10 46 10 31 10 18 20 9 32 9c8 0 15 4 18 11 3-7 10-11 18-11 12 0 22 9 22 22 0 15-12 31-40 53z" fill="url(#heartGrad)"/>
+          <ellipse cx="34" cy="28" rx="9" ry="6" fill="rgba(255,255,255,.5)" transform="rotate(-24 34 28)"/>
+        </svg>
+        <span class="heart-orbit" aria-hidden="true"><i></i><i></i><i></i></span>
+      </span>
+      <span class="heart-year">bloom<em>.</em>2027</span>
+    </div>
     <div class="index"><b id="idxNow">01</b> / 24</div>
   </header>
 
@@ -252,6 +476,49 @@ label.fl{display:block;font-size:10.5px;font-weight:600;letter-spacing:.26em;tex
     </div>
   </nav>
 </main>
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Aapke liye ek wish" aria-hidden="true">
+  <div class="intro-particles" aria-hidden="true">
+    <div class="intro-orb" style="width:190px;height:190px;left:-60px;top:8%"></div>
+    <div class="intro-orb" style="width:150px;height:150px;right:-46px;top:52%;animation-delay:-3s"></div>
+    <div class="intro-orb" style="width:120px;height:120px;left:16%;bottom:-44px;animation-delay:-6s"></div>
+  </div>
+  <div class="intro-progress" aria-hidden="true"><i></i></div>
+  <div class="intro-inner">
+    <div class="intro-eyebrow" aria-hidden="true">Happy New Year · 2027</div>
+    <div class="intro-for" id="introFor"></div>
+    <div class="intro-ornament" aria-hidden="true"><i></i></div>
+    <p class="intro-quote" id="introQuote"></p>
+    <div class="intro-from" id="introFrom"></div>
+  </div>
+  <div class="intro-tap-hint" id="introTapHint" aria-hidden="true">Tap karo · phool khilne wala hai</div>
+  <button class="intro-skip" id="introSkip" type="button">Skip karo <span aria-hidden="true">›</span></button>
+</div>
+
+<div class="tap-screen" id="tapScreen" role="dialog" aria-modal="true" aria-label="Wish kholo">
+  <div class="tap-heart" aria-hidden="true">
+    <svg class="heart-svg" viewBox="0 0 100 100">
+      <defs><linearGradient id="tapHeartGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ff8fa3"/><stop offset=".55" stop-color="#e5384f"/><stop offset="1" stop-color="#f4c95d"/>
+      </linearGradient></defs>
+      <path class="heart-beat" d="M50 84C22 62 10 46 10 31 10 18 20 9 32 9c8 0 15 4 18 11 3-7 10-11 18-11 12 0 22 9 22 22 0 15-12 31-40 53z" fill="url(#tapHeartGrad)"/>
+      <ellipse cx="34" cy="28" rx="9" ry="6" fill="rgba(255,255,255,.5)" transform="rotate(-24 34 28)"/>
+    </svg>
+    <span class="heart-orbit" aria-hidden="true"><i></i><i></i><i></i></span>
+  </div>
+  <div class="tap-for">Aapke liye ek wish hai</div>
+  <div class="tap-name" id="tapName">Aapke liye</div>
+  <p class="tap-sub" id="tapSub">Gaane ke saath aapke words aur phool khilenge.</p>
+  <button class="tap-open" id="tapOpen">Wish kholo</button>
+  <div class="tap-note">Sound on rakho</div>
+</div>
+<button class="preview-return" id="previewReturn">← Wapas editor</button>
+<div class="mini-player" id="miniPlayer">
+  <div class="mini-frame" id="miniFrame"></div>
+  <button class="mute-btn" id="muteBtn" aria-label="Song band / chalu karo">
+    <svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path class="mute-waves" d="M15.5 8.5a5 5 0 010 7M18.4 5.6a9 9 0 010 12.8"/></svg>
+  </button>
+</div>
+
 
 <div class="sheet-wrap" id="sheetWrap" role="dialog" aria-modal="true" aria-label="Wish customise karo">
   <div class="sheet-bg" id="sheetBg"></div>
@@ -273,12 +540,45 @@ label.fl{display:block;font-size:10.5px;font-weight:600;letter-spacing:.26em;tex
     <label class="fl">Flower variant chuno — 24 options</label>
     <div class="grid" id="variantGrid"></div>
 
+    
+    <label class="fl" for="ytLink">Song lagao (YouTube) — optional</label>
+    <div class="song-box">
+      <div class="song-row">
+        <input class="field" id="ytLink" type="url" placeholder="YouTube song ka link paste karo" autocomplete="off">
+        <button class="song-search" id="ytSearch" type="button">Song dhundho</button>
+      </div>
+      <div class="song-preview" id="ytPreview">
+        <img id="ytThumb" alt="Song thumbnail">
+        <div><div class="st" id="ytTitle">Song</div><div class="ss" id="ytSub">Best part chuno neeche se</div></div>
+      </div>
+      <div class="song-controls" id="ytControls">
+        <div class="song-times"><span>Start: <b id="ytStartLabel">0:00</b></span><span id="ytDurLabel">Part: 30 sec</span></div>
+        <input type="range" id="ytStart" min="0" max="300" step="1" value="0" aria-label="Song ka start time">
+        <div class="dur-chips" id="ytDurChips">
+          <button class="chip" data-d="15" type="button">15 sec</button>
+          <button class="chip on" data-d="30" type="button">30 sec</button>
+          <button class="chip" data-d="45" type="button">45 sec</button>
+          <button class="chip" data-d="60" type="button">60 sec</button>
+        </div>
+        <div class="song-actions">
+          <button id="ytTest" type="button">▶ Yeh part suno</button>
+          <button id="ytRemove" type="button">Song hatao</button>
+        </div>
+      </div>
+      <p class="song-note" id="ytNote">WhatsApp story jaisa system hai — song ka best hissa chuno, wish khulte hi wahi bajega. Link paste karo; YouTube par dhundhne ke liye "Song dhundho" dabao.</p>
+    </div>
+
+    <button class="preview-btn" id="previewBtn" type="button">
+      <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      Preview dekho — jaisa jayega waisa
+    </button>
+
     <div class="share-row">
       <button class="btn wa" id="waBtn">WhatsApp par bhejo</button>
       <button class="btn copy" id="copyBtn">Link copy karo</button>
     </div>
     <button class="poster-btn" id="posterBtn">Poster photo download karo (status ke liye)</button>
-    <p class="credits">3D phool real-time me bante hain (Three.js) — koi stock photo nahi. Design MotionSites ke cinematic slider pattern se inspired hai. Glowing phoolon ki feel ka reference: @arpita_techai ki reel aur Argupta99/creative-code-reels ka floating-flower-garden (style inspiration only, code apna hai).</p>
+    <p class="credits">3D phool real-time me bante hain (Three.js) — koi stock photo nahi. Song YouTube ke official player se bajta hai. Design MotionSites ke cinematic slider pattern se inspired hai. Glowing phoolon ki feel ka reference: @arpita_techai ki reel aur Argupta99/creative-code-reels ka floating-flower-garden (style inspiration only, code apna hai).</p>
   </div>
 </div>
 
@@ -340,14 +640,27 @@ const READY_QUOTES=[
 ];
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
+function parseVariantParam(raw){
+  if(!raw)return 0;
+  if(/^\d+$/.test(raw)){const n=parseInt(raw,10);return (n>=1&&n<=VARIANTS.length)?n-1:0;}
+  const i=VARIANTS.findIndex(x=>x.slug===raw);return i<0?0:i;
+}
 const state={
-  v:Math.max(0,VARIANTS.findIndex(x=>x.slug===params.get("v"))),
-  to:(params.get("to")||"").slice(0,40),
-  from:(params.get("from")||"Sachin Gautam").slice(0,40),
-  msg:(params.get("msg")||"").slice(0,180),
-  received:params.has("to")||params.has("msg")
+  v:parseVariantParam(params.get("v")),
+  to:(params.get("t")||params.get("to")||"").slice(0,40),
+  from:(params.get("f")||params.get("from")||"Sachin Gautam").slice(0,40),
+  msg:(params.get("m")||params.get("msg")||"").slice(0,180),
+  received:params.has("t")||params.has("to")||params.has("m")||params.has("msg"),
+  song:null
 };
-if(state.v<0)state.v=0;
+(function(){
+  const y=(params.get("y")||"").trim();
+  if(/^[\w-]{11}$/.test(y)){
+    state.song={id:y,
+      start:Math.max(0,Math.min(3600,parseInt(params.get("s")||"0",10)||0)),
+      dur:[15,30,45,60].includes(parseInt(params.get("d")||"30",10))?parseInt(params.get("d"),10):30};
+  }
+})();
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function applyTheme(v){
@@ -404,7 +717,7 @@ let sheetOpen=false;
 function openSheet(chain=false){
   if(chain){state.from=state.to||state.from;state.to="";state.msg="";}
   $("inTo").value=state.to;$("inFrom").value=state.from;$("inMsg").value=state.msg;
-  markChips();renderText();
+  markChips();renderText();if(window.syncSongUI)syncSongUI();
   sheetWrap.classList.add("open");sheetOpen=true;
   if(innerWidth>=760)setTimeout(()=>$("inTo").focus({preventScroll:true}),420);
 }
@@ -419,15 +732,20 @@ $("inMsg").addEventListener("input",e=>{state.msg=e.target.value.slice(0,180);re
 /* share */
 function shareURL(){
   const u=new URL(location.href.split("?")[0].split("#")[0]);
-  u.searchParams.set("v",VARIANTS[state.v].slug);
-  if(state.to)u.searchParams.set("to",state.to);
-  if(state.from)u.searchParams.set("from",state.from);
-  if(state.msg)u.searchParams.set("msg",state.msg);
+  u.searchParams.set("v",String(state.v+1));
+  if(state.to)u.searchParams.set("t",state.to);
+  if(state.from&&state.from!=="Sachin Gautam")u.searchParams.set("f",state.from);
+  if(state.msg&&state.msg!==VARIANTS[state.v].quote)u.searchParams.set("m",state.msg);
+  if(state.song){
+    u.searchParams.set("y",state.song.id);
+    if(state.song.start>0)u.searchParams.set("s",String(state.song.start));
+    if(state.song.dur!==30)u.searchParams.set("d",String(state.song.dur));
+  }
   return u.toString();
 }
 function shareText(){
   const who=state.to?state.to+", ":"";
-  return who+"aapke liye ek 3D phoolon bhari Happy New Year 2027 wish hai — phool ko drag karke ghumana!\n"+shareURL();
+  return who+"aapke liye ek Happy New Year 2027 wish hai — khol kar dekho!\n"+shareURL();
 }
 let toastTimer;
 function toast(msg){
@@ -457,6 +775,578 @@ addEventListener("keydown",e=>{
   if(e.key==="ArrowLeft")showVariant(state.v-1);
   if(e.key==="Escape")closeSheet();
 });
+
+/*   API: window.playIntro({to, msg, from, reduced, onDone}) -> cancel()
+     to      recipient ka naam (khali ho to "Aapke liye ek khaas wish…")
+     msg     quote text (khali ho to "Happy New Year 2027!" fallback;
+             coordinator variant ka default quote pass kare to behtar)
+     from    sender ka naam (khali ho to sign-off line hide)
+     reduced true = sab text ek saath, ~1.6s hold, fade out.
+             undefined chhodo to prefers-reduced-motion se auto-detect.
+     onDone  dissolve START hote hi exactly ek baar call hota hai —
+             yahin bouquet bloom + butterflies start karo, overlay uske
+             upar ~0.9s me fade ho jayega (crossfade). Skip par bhi
+             onDone call hota hai.
+   cancel()  intro turant band, onDone NAHI call hoga (coordinator khud
+             bloom start kare). playIntro dobara call karne par purana
+             run khud cancel ho jata hai (uske onDone bina).
+   User text hamesha textContent se lagta hai — HTML inject nahi ho sakta.
+   Devanagari safe: split sirf spaces par, punctuation shabd ke saath rehta hai.
+
+   Intro ka start hamesha external trigger se hota hai — module khud page
+   load par kuch nahi chalata. Do jagah use hota hai, dono me SAME call:
+     1) Recipient link (?to=/?msg= params) — song na ho to page load par
+        seedha; song laga ho to pehle "Wish kholo" tap screen, tap par
+        song ke chosen part ke saath playIntro call karo. Flower hidden
+        rakho, onDone par bloom start karo aur song chalta rehne do.
+     2) Editor ka "Preview dekho" button (id previewBtn) — sheet band karo,
+        bloom reset karo, editor ke current to/msg/from/variant ke saath
+        playIntro chalao taaki sender ko exact recipient experience dikhe.
+        Preview ke baad wapas editor/share par aana coordinator sambhalega:
+        onDone (bloom) ke kuch der baad sheet reopen karo ya "Wapas" chip
+        dikhao. Skip dabane par bhi onDone aata hai, isliye wapas-aane wala
+        flow skip par bhi same chalega. Preview baar-baar chalana safe hai.
+   Poora flow + code snippets: parts/v3-intro-notes.md
+   ====================================================================== */
+(function () {
+  "use strict";
+
+  /* timing constants (ms) — notes file me table hai */
+  var T_FOR = 200;        // eyebrow + "to, aapke liye…" + ornament in
+  var T_QUOTE = 780;      // pehla word-group in
+  var T_FROM_GAP = 350;   // aakhiri group ke baad sender line
+  var T_HOLD = 1200;      // poora quote + sender dikhne ke baad hold
+  var T_TAP_HINT = 1700;  // tap hint dikhao
+  var T_TAP_ARM = 800;    // isse pehle tap-anywhere ignore (galti se tap na lage)
+  var T_DISSOLVE = 980;   // dissolve animation ke baad overlay cleanup
+  var T_REDUCED_HOLD = 1750; // reduced: sab dikha kar itne par dissolve
+
+  var timers = [];
+  var current = null; // active run ka token object
+
+  function later(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
+  function clearTimers() { for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]); timers = []; }
+  function $(id) { return document.getElementById(id); }
+  function clean(s, max) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, max); }
+
+  /* HTML snippet paste na hua ho to overlay khud bana lo (static skeleton,
+     isme koi user text nahi — user text baad me textContent se aata hai) */
+  function ensureOverlay() {
+    var el = $("intro");
+    if (el) return el;
+    el = document.createElement("div");
+    el.className = "intro";
+    el.id = "intro";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-modal", "true");
+    el.setAttribute("aria-label", "Aapke liye ek wish");
+    el.setAttribute("aria-hidden", "true");
+    el.innerHTML =
+      '<div class="intro-particles" aria-hidden="true">' +
+        '<div class="intro-orb" style="width:190px;height:190px;left:-60px;top:8%"></div>' +
+        '<div class="intro-orb" style="width:150px;height:150px;right:-46px;top:52%;animation-delay:-3s"></div>' +
+        '<div class="intro-orb" style="width:120px;height:120px;left:16%;bottom:-44px;animation-delay:-6s"></div>' +
+      "</div>" +
+      '<div class="intro-progress" aria-hidden="true"><i></i></div>' +
+      '<div class="intro-inner">' +
+        '<div class="intro-eyebrow" aria-hidden="true">Happy New Year · 2027</div>' +
+        '<div class="intro-for" id="introFor"></div>' +
+        '<div class="intro-ornament" aria-hidden="true"><i></i></div>' +
+        '<p class="intro-quote" id="introQuote"></p>' +
+        '<div class="intro-from" id="introFrom"></div>' +
+      "</div>" +
+      '<div class="intro-tap-hint" id="introTapHint" aria-hidden="true">Tap karo · phool khilne wala hai</div>' +
+      '<button class="intro-skip" id="introSkip" type="button">Skip karo <span aria-hidden="true">›</span></button>';
+    document.body.appendChild(el);
+    return el;
+  }
+
+  /* soft glow dots — fixed positions (har baar same, layout thrash nahi) */
+  var DOTS = [
+    [8, 14, 7, .55, 7.5, 0, 14], [18, 72, 5, .4, 6.4, -2, -12], [26, 30, 4, .5, 8.2, -4, 10],
+    [34, 86, 6, .35, 7, -1, 16], [44, 10, 5, .45, 6.8, -3, -14], [52, 64, 4, .3, 8.6, -5, 12],
+    [60, 22, 7, .5, 7.2, -2.5, -10], [68, 80, 5, .42, 6.2, -4.5, 15], [76, 38, 4, .55, 8, -1.5, -16],
+    [84, 12, 6, .38, 7.8, -3.5, 11], [90, 58, 5, .48, 6.6, -.5, -13], [12, 46, 4, .32, 8.4, -6, 13],
+    [38, 52, 4, .28, 7.4, -2.2, -11], [64, 92, 6, .36, 6.9, -5.5, 14], [94, 84, 4, .44, 7.1, -4.2, -12],
+    [48, 40, 3, .3, 8.8, -3.2, 9]
+  ];
+  function makeDots(overlay) {
+    var box = overlay.querySelector(".intro-particles");
+    if (!box || box.querySelector(".intro-dot")) return;
+    for (var i = 0; i < DOTS.length; i++) {
+      var d = DOTS[i], s = document.createElement("i");
+      s.className = "intro-dot";
+      s.style.left = d[0] + "%";
+      s.style.top = d[1] + "%";
+      s.style.width = d[2] + "px";
+      s.style.height = d[2] + "px";
+      s.style.setProperty("--o", d[3]);
+      s.style.setProperty("--dur", d[4] + "s");
+      s.style.setProperty("--del", d[5] + "s");
+      s.style.setProperty("--dx", d[6] + "px");
+      box.appendChild(s);
+    }
+  }
+
+  /* shabd groups: chhota quote 1-1 shabd, lamba 2-3 shabd ek saath.
+     Groups kabhi 13 se zyada nahi (bahut chhote shabdon wala 180-char
+     quote bhi ~6.5s ke andar dissolve ho jata hai). */
+  function groupWords(words) {
+    var n = words.length;
+    if (!n) return [];
+    var per = n <= 10 ? 1 : (n <= 20 ? 2 : 3);
+    var groups = [], i;
+    function build(p) {
+      var g = [];
+      for (i = 0; i < n; i += p) g.push(words.slice(i, i + p));
+      return g;
+    }
+    groups = build(per);
+    while (groups.length > 13) { per++; groups = build(per); }
+    /* aakhiri group me akela shabd bache to pichhle me mila do */
+    if (per > 1 && groups.length > 1 && groups[groups.length - 1].length === 1) {
+      groups[groups.length - 2].push(groups.pop()[0]);
+    }
+    return groups;
+  }
+
+  function quoteSize(len) {
+    return len <= 45 ? "s" : (len <= 90 ? "m" : (len <= 135 ? "l" : "xl"));
+  }
+
+  function playIntro(opts) {
+    opts = opts || {};
+    if (current) current.cancel(); /* purana run bina onDone ke band */
+
+    var to = clean(opts.to, 60);
+    var from = clean(opts.from, 60);
+    var msg = clean(opts.msg, 240) || "Happy New Year 2027!";
+    var reduced = typeof opts.reduced === "boolean"
+      ? opts.reduced
+      : !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var onDone = typeof opts.onDone === "function" ? opts.onDone : function () {};
+
+    var overlay = ensureOverlay();
+    makeDots(overlay);
+    var forEl = $("introFor"), quoteEl = $("introQuote"), fromEl = $("introFrom");
+    var skipBtn = $("introSkip"), hintEl = $("introTapHint");
+    var eyebrowEl = overlay.querySelector(".intro-eyebrow");
+    var ornamentEl = overlay.querySelector(".intro-ornament");
+    var barEl = overlay.querySelector(".intro-progress i");
+
+    /* ---- content bharo (sab textContent se — XSS safe) ---- */
+    forEl.textContent = "";
+    if (to) {
+      var nameSpan = document.createElement("span");
+      nameSpan.className = "intro-to-name";
+      nameSpan.textContent = to;
+      forEl.appendChild(nameSpan);
+      forEl.appendChild(document.createTextNode(", aapke liye…"));
+    } else {
+      forEl.textContent = "Aapke liye ek khaas wish…";
+    }
+
+    var words = msg.split(" ").filter(Boolean);
+    var groups = groupWords(words);
+    quoteEl.textContent = "";
+    quoteEl.setAttribute("data-size", quoteSize(msg.length));
+    quoteEl.setAttribute("aria-label", msg);
+    var wordSpans = []; /* group-wise span arrays */
+    groups.forEach(function (group) {
+      var spans = group.map(function (w) {
+        var s = document.createElement("span");
+        s.className = "intro-w";
+        s.setAttribute("aria-hidden", "true");
+        s.textContent = w;
+        quoteEl.appendChild(s);
+        return s;
+      });
+      wordSpans.push(spans);
+    });
+
+    fromEl.textContent = "";
+    fromEl.style.display = from ? "" : "none";
+    if (from) {
+      fromEl.appendChild(document.createTextNode("— "));
+      var b = document.createElement("b");
+      b.textContent = from;
+      fromEl.appendChild(b);
+      fromEl.appendChild(document.createTextNode(" ki taraf se"));
+    }
+
+    /* ---- state reset ---- */
+    document.documentElement.classList.remove("intro-armed");
+    overlay.classList.remove("out");
+    overlay.classList.toggle("reduced", reduced);
+    [eyebrowEl, forEl, ornamentEl, fromEl].forEach(function (el) {
+      if (el) { el.classList.remove("in"); el.style.transitionDelay = ""; }
+    });
+    if (hintEl) hintEl.classList.remove("show");
+    if (barEl) { barEl.style.transition = "none"; barEl.style.transform = "scaleX(0)"; }
+    void overlay.offsetWidth; /* reflow — progress transition saaf start ho */
+
+    var run = { done: false, dissolving: false, cancelled: false, startAt: Date.now() };
+    current = run;
+
+    function showHead() {
+      [eyebrowEl, forEl, ornamentEl].forEach(function (el) { if (el) el.classList.add("in"); });
+    }
+    function showAll() {
+      showHead();
+      wordSpans.forEach(function (spans) {
+        spans.forEach(function (s) { s.classList.add("in"); });
+      });
+      fromEl.classList.add("in");
+    }
+    function setProgress(ms) {
+      if (!barEl) return;
+      barEl.style.transition = "transform " + ms + "ms linear";
+      barEl.style.transform = "scaleX(1)";
+    }
+
+    function detach() {
+      overlay.removeEventListener("pointerdown", onTap);
+      if (skipBtn) {
+        skipBtn.removeEventListener("pointerdown", onSkip);
+        skipBtn.removeEventListener("click", onSkip);
+      }
+      document.removeEventListener("keydown", onKey);
+    }
+    function stripVisual() {
+      [eyebrowEl, forEl, ornamentEl, fromEl].forEach(function (el) {
+        if (el) { el.classList.remove("in"); el.style.transitionDelay = ""; }
+      });
+      wordSpans.forEach(function (spans) {
+        spans.forEach(function (s) { s.classList.remove("in"); s.style.transitionDelay = ""; });
+      });
+      if (hintEl) hintEl.classList.remove("show");
+    }
+    function cleanup() {
+      detach();
+      overlay.classList.remove("on", "out", "reduced");
+      overlay.setAttribute("aria-hidden", "true");
+      stripVisual();
+      if (current === run) current = null;
+    }
+
+    function dissolve() {
+      if (run.dissolving || run.cancelled) return;
+      run.dissolving = true;
+      clearTimers();
+      /* shabd halke stagger se blur+rise+fade */
+      var idx = 0;
+      wordSpans.forEach(function (spans) {
+        spans.forEach(function (s) {
+          s.style.transitionDelay = Math.min(idx * 24, 320) + "ms";
+          idx++;
+        });
+      });
+      overlay.classList.add("out");
+      later(cleanup, T_DISSOLVE);
+      if (!run.done) {
+        run.done = true;
+        try { onDone(); } catch (e) { if (window.console) console.error("playIntro onDone error:", e); }
+      }
+    }
+    function skip() {
+      if (run.dissolving || run.cancelled || run.skipping) return;
+      run.skipping = true;
+      clearTimers();
+      showAll();               /* bache shabd turant dikhao, phir dissolve */
+      setProgress(220);
+      later(dissolve, 70);
+    }
+    function onTap(e) {
+      if (skipBtn && (e.target === skipBtn || skipBtn.contains(e.target))) return;
+      if (Date.now() - run.startAt < T_TAP_ARM) return;
+      skip();
+    }
+    function onSkip(e) { e.stopPropagation(); skip(); }
+    function onKey(e) { if (e.key === "Escape") skip(); }
+
+    run.cancel = function () {
+      if (run.cancelled) return;
+      run.cancelled = true;
+      clearTimers();
+      detach();
+      overlay.classList.remove("on", "out", "reduced"); /* ~.5s fade-out */
+      overlay.setAttribute("aria-hidden", "true");
+      if (current === run) current = null;
+      /* shabd fade ke baad reset karo, taaki text achanak gayab na ho;
+         naya run start ho gaya ho to uske visual ko haath mat lagao */
+      setTimeout(function () {
+        if (!overlay.classList.contains("on")) stripVisual();
+      }, 560);
+      /* onDone nahi call hoga — coordinator bloom khud start kare */
+    };
+
+    overlay.addEventListener("pointerdown", onTap);
+    if (skipBtn) {
+      skipBtn.addEventListener("pointerdown", onSkip);
+      skipBtn.addEventListener("click", onSkip); /* keyboard Enter/Space ke liye */
+    }
+    document.addEventListener("keydown", onKey);
+
+    overlay.removeAttribute("aria-hidden");
+    overlay.classList.add("on");
+
+    if (reduced) {
+      later(showAll, 60);
+      later(function () { if (hintEl) hintEl.classList.add("show"); }, 500);
+      setProgress(T_REDUCED_HOLD);
+      later(dissolve, T_REDUCED_HOLD);
+    } else {
+      var pace = Math.max(350, Math.min(500, Math.round(3600 / Math.max(groups.length, 1))));
+      var lastAt = T_QUOTE + (groups.length - 1) * pace;
+      var dissolveAt = lastAt + T_FROM_GAP + T_HOLD;
+      later(showHead, T_FOR);
+      wordSpans.forEach(function (spans, gi) {
+        later(function () {
+          spans.forEach(function (s) { s.classList.add("in"); });
+        }, T_QUOTE + gi * pace);
+      });
+      later(function () { fromEl.classList.add("in"); }, lastAt + T_FROM_GAP);
+      later(function () { if (hintEl) hintEl.classList.add("show"); }, T_TAP_HINT);
+      setProgress(dissolveAt);
+      later(dissolve, dissolveAt);
+    }
+
+    return run.cancel;
+  }
+
+  window.playIntro = playIntro;
+})();
+
+/* ===== v3: song (YouTube), tap screen, intro orchestration, preview ===== */
+window.__bloomGate={started:!state.received,
+  start(){if(this.started)return;this.started=true;if(window.__onFlowerStart)window.__onFlowerStart();},
+  hold(){this.started=false;if(window.__onFlowerHold)window.__onFlowerHold();}};
+let previewMode=false, introCancel=null;
+
+function parseYouTubeId(text){
+  if(!text)return null;
+  text=String(text).trim();
+  if(/^[\w-]{11}$/.test(text))return text;
+  const m=text.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/);
+  return m?m[1]:null;
+}
+function fmtTime(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");}
+
+let ytPlayer=null,ytReady=false,ytApiPromise=null,ytLoopTimer=null,ytMuted=false,ytPlaying=false;
+function loadYTApi(){
+  if(window.YT&&window.YT.Player)return Promise.resolve();
+  if(ytApiPromise)return ytApiPromise;
+  ytApiPromise=new Promise((resolve,reject)=>{
+    const prev=window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady=()=>{if(prev)prev();resolve();};
+    const sc=document.createElement("script");
+    sc.src="https://www.youtube.com/iframe_api";
+    sc.onerror=()=>reject(new Error("yt api load failed"));
+    document.head.appendChild(sc);
+    setTimeout(()=>reject(new Error("yt api timeout")),12000);
+  });
+  return ytApiPromise;
+}
+async function ensurePlayer(){
+  if(ytPlayer&&ytReady)return ytPlayer;
+  await loadYTApi();
+  if(!ytPlayer){
+    const host=document.createElement("div");host.id="ytHost";
+    $("miniFrame").appendChild(host);
+    ytPlayer=new YT.Player("ytHost",{
+      width:"112",height:"63",
+      playerVars:{playsinline:1,rel:0,modestbranding:1,controls:0,disablekb:1,fs:0},
+      events:{
+        onReady:()=>{ytReady=true;},
+        onStateChange:e=>{
+          ytPlaying=(e.data===YT.PlayerState.PLAYING);
+          if(e.data===YT.PlayerState.ENDED&&state.song&&ytPlayer){
+            ytPlayer.seekTo(state.song.start,true);ytPlayer.playVideo();
+          }
+        },
+        onError:e=>{
+          ytPlaying=false;
+          const note=$("ytNote");
+          if(note){note.textContent="Yeh video yahan bajne ki permission nahi de raha (embed band hai). Doosra link try karo — wish bina song ke bhi chalegi.";
+            note.classList.add("warn");}
+          toast("Song nahi baj paya, wish bina song chalegi");
+        }
+      }
+    });
+  }
+  for(let i=0;i<50&&!ytReady;i++)await new Promise(r=>setTimeout(r,120));
+  return ytPlayer;
+}
+async function playSongPart(){
+  if(!state.song)return false;
+  try{
+    const p=await ensurePlayer();
+    $("miniPlayer").classList.add("show");
+    p.loadVideoById({videoId:state.song.id,startSeconds:state.song.start,
+      endSeconds:state.song.start+state.song.dur});
+    p.unMute();ytMuted=false;updateMuteIcon();
+    clearInterval(ytLoopTimer);
+    ytLoopTimer=setInterval(()=>{
+      try{
+        if(!state.song||!ytPlayer||!ytReady)return;
+        const t=ytPlayer.getCurrentTime();
+        if(t>=state.song.start+state.song.dur-0.25){
+          ytPlayer.seekTo(state.song.start,true);ytPlayer.playVideo();
+        }
+      }catch(e){}
+    },500);
+    return true;
+  }catch(e){
+    toast("Song load nahi hua, wish bina song chalegi");
+    return false;
+  }
+}
+function stopSong(){
+  clearInterval(ytLoopTimer);
+  try{if(ytPlayer&&ytReady)ytPlayer.stopVideo();}catch(e){}
+  ytPlaying=false;
+  $("miniPlayer").classList.remove("show");
+}
+function updateMuteIcon(){
+  const waves=document.querySelector(".mute-waves");
+  if(waves)waves.style.opacity=ytMuted?"0.25":"1";
+  $("muteBtn").setAttribute("aria-label",ytMuted?"Song chalu karo":"Song band karo");
+}
+$("muteBtn").addEventListener("click",()=>{
+  if(!ytPlayer||!ytReady)return;
+  ytMuted=!ytMuted;
+  if(ytMuted)ytPlayer.mute();else ytPlayer.unMute();
+  updateMuteIcon();
+});
+
+/* editor song UI */
+function syncSongUI(){
+  const has=!!state.song;
+  $("ytPreview").classList.toggle("show",has);
+  $("ytControls").classList.toggle("show",has);
+  if(has){
+    $("ytThumb").src="https://img.youtube.com/vi/"+state.song.id+"/hqdefault.jpg";
+    if(!$("ytLink").value)$("ytLink").value="https://youtu.be/"+state.song.id;
+    const slider=$("ytStart");
+    slider.max=Math.max(300,state.song.start+60);
+    slider.value=state.song.start;
+    $("ytStartLabel").textContent=fmtTime(state.song.start);
+    $("ytDurLabel").textContent="Part: "+state.song.dur+" sec";
+    document.querySelectorAll("#ytDurChips .chip").forEach(c=>
+      c.classList.toggle("on",parseInt(c.dataset.d,10)===state.song.dur));
+    fetchSongTitle(state.song.id);
+  }
+}
+let titleFor=null;
+async function fetchSongTitle(id){
+  if(titleFor===id)return;titleFor=id;
+  try{
+    const r=await fetch("https://noembed.com/embed?url="+encodeURIComponent("https://www.youtube.com/watch?v="+id));
+    const d=await r.json();
+    if(d&&d.title&&state.song&&state.song.id===id){
+      $("ytTitle").textContent=d.title;
+      $("ytSub").textContent=(d.author_name?d.author_name+" · ":"")+"Best part chuno neeche se";
+    }
+  }catch(e){/* title na mile to bhi chalega */}
+}
+$("ytLink").addEventListener("input",e=>{
+  const id=parseYouTubeId(e.target.value);
+  const note=$("ytNote");
+  if(id){
+    if(!state.song||state.song.id!==id)state.song={id,start:0,dur:30};
+    note.textContent="Song jud gaya. Slider se best part ka start chuno, phir 'Yeh part suno' se test karo.";
+    note.classList.remove("warn");
+    syncSongUI();
+    ensurePlayer().then(async()=>{
+      try{
+        const p=ytPlayer;p.cueVideoById(id);
+        for(let i=0;i<25;i++){await new Promise(r=>setTimeout(r,200));
+          const dur=p.getDuration&&p.getDuration();
+          if(dur>0){$("ytStart").max=Math.max(0,Math.floor(dur-5));break;}}
+      }catch(err){}
+    }).catch(()=>{});
+  }else if(e.target.value.trim().length>8){
+    note.textContent="Link samajh nahi aaya — YouTube video ka poora link paste karo.";
+    note.classList.add("warn");
+  }
+});
+$("ytStart").addEventListener("input",e=>{
+  if(!state.song)return;
+  state.song.start=parseInt(e.target.value,10)||0;
+  $("ytStartLabel").textContent=fmtTime(state.song.start);
+});
+document.querySelectorAll("#ytDurChips .chip").forEach(c=>c.addEventListener("click",()=>{
+  if(!state.song)return;
+  state.song.dur=parseInt(c.dataset.d,10);
+  syncSongUI();
+}));
+$("ytTest").addEventListener("click",async()=>{
+  if(!state.song){toast("Pehle song ka link paste karo");return;}
+  $("ytTest").textContent="Baj raha hai...";
+  const ok=await playSongPart();
+  $("ytTest").textContent=ok?"▶ Yeh part suno":"▶ Phir try karo";
+});
+$("ytRemove").addEventListener("click",()=>{
+  state.song=null;titleFor=null;
+  $("ytLink").value="";$("ytTitle").textContent="Song";
+  stopSong();syncSongUI();
+  $("ytNote").textContent="Song hat gaya. Chaaho to doosra link paste kar do.";
+  $("ytNote").classList.remove("warn");
+  toast("Song hat gaya");
+});
+$("ytSearch").addEventListener("click",()=>{
+  window.open("https://www.youtube.com/results?search_query="+encodeURIComponent("happy new year song"),"_blank");
+});
+
+/* intro + tap + preview orchestration */
+function runIntroThenFlower(){
+  window.__bloomGate.hold();
+  introCancel=window.playIntro({
+    to:state.to,
+    msg:state.msg||VARIANTS[state.v].quote,
+    from:state.from,
+    reduced:reduced,
+    onDone:()=>{
+      window.__bloomGate.start();
+      if(previewMode){
+        setTimeout(()=>$("previewReturn").classList.add("show"),1100);
+      }
+    }
+  });
+}
+function showTapScreen(){
+  $("tapName").textContent=state.to||"Aapke liye";
+  $("tapSub").textContent=(state.from?state.from+" ne ":"")+"aapke liye gaane ke saath ek wish bheji hai.";
+  $("tapScreen").classList.add("show");
+}
+$("tapOpen").addEventListener("click",()=>{
+  $("tapScreen").classList.remove("show");
+  playSongPart();
+  runIntroThenFlower();
+});
+$("previewBtn").addEventListener("click",()=>{
+  previewMode=true;
+  closeSheet();
+  applyTheme(VARIANTS[state.v]);renderText();
+  if(state.song)playSongPart();
+  runIntroThenFlower();
+});
+$("previewReturn").addEventListener("click",()=>{
+  previewMode=false;
+  $("previewReturn").classList.remove("show");
+  stopSong();
+  openSheet(false);
+});
+syncSongUI();
+if(state.received){
+  if(state.song){
+    showTapScreen();
+    loadYTApi().catch(()=>{});
+  }else{
+    runIntroThenFlower();
+  }
+}
+
 </script>
 <script type="module">
 // flower-module.js — glowing code-made 3D flowers for the Happy New Year 2027 wish site (v2).
@@ -1295,6 +2185,950 @@ function createFlowerKit(THREE) {
 }
 
 
+// v3-ambient.js — bloom.2027 per-variant butterflies + ambient visuals
+// Plain JS, no imports. Inline-paste safe: only two globals are declared
+// (AMBIENT_BY_SLUG, createAmbientSystem); everything else lives in an IIFE,
+// so it cannot collide with index.html helpers (hashSeed, mulberry32, clamp…).
+//
+//   const ambient = createAmbientSystem(THREE, kit, { reducedMotion: 'auto' });
+//   scene.add(ambient.group);
+//   const theme = ambient.setVariant(variant);        // inside showVariant()
+//   ambient.setViewport(renderer.domElement.height, camera.fov);  // in resize()
+//   ambient.update(t, dt);                            // every frame, always
+//   ambient.playEntrance();                           // after intro / on demand
+//
+// Every one of the 24 flowers gets its own butterfly count, wing shape,
+// wing colours + painted pattern, flap speed, flight style, ambient particle
+// type/colour/count/speed, backdrop glow and background-gradient hint.
+// Variants are built lazily once, cached, and only toggled visible after
+// that — switching is instant and nothing is disposed on switch.
+
+// ---------------------------------------------------------------------------
+// Per-slug ambient spec. Colour entries are keys into the variant object
+// ('main' | 'deep' | 'light' | 'center' from variant.colors, or 'accent' /
+// 'petal'), or a literal '#hex'. wings = [inner, outer, spot] gradient+pattern.
+//   flies 3–7 · wing broad|narrow|round|longtail|pointed · wingSize ~0.85–1.22
+//   pattern spots|bands|eyespot|edge|plain · flap rad/s · flight orbit|
+//   figure8|drift|spiral|zigzag|hover · particles sparkles|petals|bokeh|
+//   fireflies|pollen|stars|hearts|embers|snow|bubbles · pCount ≤ 170
+// ---------------------------------------------------------------------------
+const AMBIENT_BY_SLUG = {
+  'rose':           { flies: 5, wing: 'broad',    wingSize: 1.05, wings: ['main', 'light', 'accent'],  pattern: 'eyespot', flap: 9.0,  flight: 'orbit',   flySpeed: 1.00, particles: 'hearts',    pCount: 36,  pColor: 'light',  pSpeed: 0.80, glow: 'main',   glowStrength: 0.60, glowAt: '50% 36%' },
+  'peony':          { flies: 6, wing: 'round',    wingSize: 1.00, wings: ['main', 'light', 'center'],  pattern: 'spots',   flap: 10.5, flight: 'figure8', flySpeed: 1.00, particles: 'petals',    pCount: 48,  pColor: 'light',  pSpeed: 0.85, glow: 'main',   glowStrength: 0.55, glowAt: '46% 34%' },
+  'sunflower':      { flies: 4, wing: 'broad',    wingSize: 1.18, wings: ['deep', 'accent', 'center'], pattern: 'bands',   flap: 8.0,  flight: 'orbit',   flySpeed: 0.90, particles: 'pollen',    pCount: 170, pColor: 'accent', pSpeed: 0.70, glow: 'accent', glowStrength: 0.70, glowAt: '50% 32%' },
+  'lavender':       { flies: 5, wing: 'narrow',   wingSize: 0.92, wings: ['main', 'light', 'accent'],  pattern: 'plain',   flap: 12.0, flight: 'drift',   flySpeed: 0.80, particles: 'fireflies', pCount: 44,  pColor: 'accent', pSpeed: 0.80, glow: 'main',   glowStrength: 0.50, glowAt: '54% 30%' },
+  'tulip':          { flies: 4, wing: 'pointed',  wingSize: 1.02, wings: ['main', 'light', 'accent'],  pattern: 'bands',   flap: 10.0, flight: 'zigzag',  flySpeed: 1.05, particles: 'sparkles',  pCount: 120, pColor: 'accent', pSpeed: 1.00, glow: 'main',   glowStrength: 0.55, glowAt: '48% 36%' },
+  'lotus':          { flies: 3, wing: 'broad',    wingSize: 1.22, wings: ['main', 'light', 'center'],  pattern: 'plain',   flap: 7.0,  flight: 'drift',   flySpeed: 0.65, particles: 'bubbles',   pCount: 42,  pColor: 'light',  pSpeed: 0.70, glow: 'main',   glowStrength: 0.50, glowAt: '50% 40%' },
+  'marigold':       { flies: 7, wing: 'round',    wingSize: 0.85, wings: ['deep', 'accent', 'main'],   pattern: 'spots',   flap: 13.0, flight: 'zigzag',  flySpeed: 1.10, particles: 'embers',    pCount: 95,  pColor: 'accent', pSpeed: 1.00, glow: 'accent', glowStrength: 0.65, glowAt: '50% 38%' },
+  'orchid':         { flies: 3, wing: 'longtail', wingSize: 1.10, wings: ['main', 'light', 'accent'],  pattern: 'eyespot', flap: 8.5,  flight: 'spiral',  flySpeed: 0.85, particles: 'bokeh',     pCount: 28,  pColor: 'accent', pSpeed: 0.60, glow: 'main',   glowStrength: 0.60, glowAt: '52% 33%' },
+  'lily':           { flies: 3, wing: 'narrow',   wingSize: 1.15, wings: ['light', 'accent', 'center'], pattern: 'plain',  flap: 7.5,  flight: 'drift',   flySpeed: 0.70, particles: 'pollen',    pCount: 140, pColor: 'accent', pSpeed: 0.60, glow: 'accent', glowStrength: 0.45, glowAt: '50% 35%' },
+  'cherry-blossom': { flies: 6, wing: 'round',    wingSize: 0.95, wings: ['main', 'light', 'accent'],  pattern: 'edge',    flap: 11.0, flight: 'figure8', flySpeed: 0.95, particles: 'petals',    pCount: 60,  pColor: 'light',  pSpeed: 0.90, glow: 'main',   glowStrength: 0.55, glowAt: '44% 32%' },
+  'hibiscus':       { flies: 4, wing: 'broad',    wingSize: 1.08, wings: ['main', 'light', 'center'],  pattern: 'spots',   flap: 9.5,  flight: 'hover',   flySpeed: 1.00, particles: 'sparkles',  pCount: 110, pColor: 'accent', pSpeed: 1.00, glow: 'main',   glowStrength: 0.60, glowAt: '56% 36%' },
+  'daisy':          { flies: 6, wing: 'narrow',   wingSize: 0.85, wings: ['accent', 'light', 'center'], pattern: 'edge',   flap: 13.5, flight: 'zigzag',  flySpeed: 1.15, particles: 'pollen',    pCount: 150, pColor: 'accent', pSpeed: 0.90, glow: 'accent', glowStrength: 0.50, glowAt: '50% 34%' },
+  'dahlia':         { flies: 5, wing: 'pointed',  wingSize: 1.00, wings: ['deep', 'main', 'accent'],   pattern: 'bands',   flap: 10.0, flight: 'spiral',  flySpeed: 1.00, particles: 'sparkles',  pCount: 130, pColor: 'accent', pSpeed: 1.10, glow: 'main',   glowStrength: 0.60, glowAt: '48% 33%' },
+  'hydrangea':      { flies: 5, wing: 'round',    wingSize: 0.98, wings: ['main', 'light', 'accent'],  pattern: 'spots',   flap: 10.0, flight: 'drift',   flySpeed: 0.80, particles: 'bubbles',   pCount: 48,  pColor: 'accent', pSpeed: 0.75, glow: 'main',   glowStrength: 0.55, glowAt: '52% 36%' },
+  'iris':           { flies: 4, wing: 'longtail', wingSize: 1.08, wings: ['main', 'light', 'center'],  pattern: 'eyespot', flap: 9.0,  flight: 'spiral',  flySpeed: 0.90, particles: 'stars',     pCount: 100, pColor: 'accent', pSpeed: 0.80, glow: 'main',   glowStrength: 0.55, glowAt: '50% 30%' },
+  'jasmine':        { flies: 5, wing: 'narrow',   wingSize: 0.88, wings: ['light', 'accent', 'center'], pattern: 'plain',  flap: 12.5, flight: 'hover',   flySpeed: 0.95, particles: 'fireflies', pCount: 50,  pColor: 'accent', pSpeed: 0.90, glow: 'accent', glowStrength: 0.40, glowAt: '46% 38%' },
+  'bougainvillea':  { flies: 7, wing: 'broad',    wingSize: 0.95, wings: ['deep', 'main', 'accent'],   pattern: 'spots',   flap: 12.0, flight: 'zigzag',  flySpeed: 1.10, particles: 'petals',    pCount: 52,  pColor: 'main',   pSpeed: 1.00, glow: 'main',   glowStrength: 0.65, glowAt: '54% 34%' },
+  'poppy':          { flies: 4, wing: 'round',    wingSize: 1.05, wings: ['main', 'light', 'center'],  pattern: 'eyespot', flap: 9.0,  flight: 'figure8', flySpeed: 0.90, particles: 'petals',    pCount: 44,  pColor: 'light',  pSpeed: 0.80, glow: 'main',   glowStrength: 0.60, glowAt: '47% 36%' },
+  'carnation':      { flies: 5, wing: 'round',    wingSize: 0.97, wings: ['main', 'light', 'accent'],  pattern: 'edge',    flap: 10.5, flight: 'orbit',   flySpeed: 0.95, particles: 'bokeh',     pCount: 30,  pColor: 'light',  pSpeed: 0.65, glow: 'main',   glowStrength: 0.50, glowAt: '50% 37%' },
+  'magnolia':       { flies: 3, wing: 'broad',    wingSize: 1.20, wings: ['accent', 'light', 'deep'],  pattern: 'plain',   flap: 7.0,  flight: 'drift',   flySpeed: 0.60, particles: 'snow',      pCount: 110, pColor: 'light',  pSpeed: 0.65, glow: 'accent', glowStrength: 0.45, glowAt: '50% 35%' },
+  'camellia':       { flies: 4, wing: 'round',    wingSize: 1.02, wings: ['main', 'light', 'center'],  pattern: 'spots',   flap: 9.0,  flight: 'hover',   flySpeed: 0.90, particles: 'hearts',    pCount: 30,  pColor: 'light',  pSpeed: 0.75, glow: 'main',   glowStrength: 0.55, glowAt: '53% 36%' },
+  'zinnia':         { flies: 6, wing: 'pointed',  wingSize: 0.95, wings: ['deep', 'accent', 'main'],   pattern: 'bands',   flap: 12.0, flight: 'figure8', flySpeed: 1.05, particles: 'embers',    pCount: 85,  pColor: 'accent', pSpeed: 0.95, glow: 'main',   glowStrength: 0.60, glowAt: '49% 35%' },
+  'aster':          { flies: 6, wing: 'narrow',   wingSize: 0.90, wings: ['main', 'light', 'center'],  pattern: 'edge',    flap: 13.0, flight: 'spiral',  flySpeed: 1.05, particles: 'stars',     pCount: 120, pColor: 'accent', pSpeed: 0.90, glow: 'main',   glowStrength: 0.55, glowAt: '50% 31%' },
+  'delphinium':     { flies: 5, wing: 'pointed',  wingSize: 1.00, wings: ['main', 'light', 'accent'],  pattern: 'spots',   flap: 11.0, flight: 'spiral',  flySpeed: 0.95, particles: 'snow',      pCount: 130, pColor: 'light',  pSpeed: 0.70, glow: 'main',   glowStrength: 0.55, glowAt: '51% 32%' },
+};
+
+const createAmbientSystem = (() => {
+  'use strict';
+
+  // ---- small private helpers (prefixed names never leak) ----
+  const clampN = (v, a, b) => Math.min(b, Math.max(a, v));
+  const lerpN = (a, b, t) => a + (b - a) * t;
+  const smooth01 = (a, b, x) => { const t = clampN((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+  function hashSeed(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  // dt contract matches interaction-module: seconds, >0.5 treated as ms, clamped.
+  function normDt(dt) {
+    if (!dt || dt < 0 || !Number.isFinite(dt)) return 0;
+    return Math.min(dt > 0.5 ? dt / 1000 : dt, 0.05);
+  }
+
+  // Particle behaviour presets. Sizes are world units (same convention as the
+  // kit's glowPoints). rise: signed vertical speed (negative = falling),
+  // wrap: recycle through the y band, blend add = additive glow, normal =
+  // lit-looking sprites occluded by the bouquet (petals/hearts/snow/bubbles).
+  const PARTICLE_TYPES = {
+    sparkles:  { tex: 'sparkle', size: [0.030, 0.085], opacity: 0.95, blend: 'add',    rise: 0,     wrap: 0, sway: 0.05, drift: 1.0, twinkle: 1.0, blink: 0, spin: 0,   pulse: 0,    wobble: 0, shrink: 0, white: 0.50, y: [-1.35, 1.75], r: [0.70, 2.05] },
+    petals:    { tex: 'petal',   size: [0.090, 0.170], opacity: 0.92, blend: 'normal', rise: -0.16, wrap: 1, sway: 0.22, drift: 0.3, twinkle: 0,   blink: 0, spin: 1.6, pulse: 0,    wobble: 0, shrink: 0, white: 0.30, y: [-1.75, 2.25], r: [0.35, 2.20] },
+    bokeh:     { tex: 'orb',     size: [0.280, 0.550], opacity: 0.16, blend: 'add',    rise: 0.03,  wrap: 1, sway: 0.10, drift: 0.5, twinkle: 0,   blink: 0, spin: 0,   pulse: 0.25, wobble: 0, shrink: 0, white: 0.25, y: [-1.60, 2.10], r: [0.90, 2.70], zBack: true },
+    fireflies: { tex: 'orb',     size: [0.045, 0.090], opacity: 1.00, blend: 'add',    rise: 0,     wrap: 0, sway: 0.06, drift: 2.4, twinkle: 0,   blink: 1, spin: 0,   pulse: 0,    wobble: 0, shrink: 0, white: 0.35, y: [-1.20, 1.60], r: [0.80, 2.20] },
+    pollen:    { tex: 'dot',     size: [0.020, 0.045], opacity: 0.80, blend: 'add',    rise: 0.07,  wrap: 1, sway: 0.12, drift: 0.6, twinkle: 0.35, blink: 0, spin: 0,  pulse: 0,    wobble: 0, shrink: 0, white: 0.40, y: [-1.60, 2.10], r: [0.50, 2.10] },
+    stars:     { tex: 'star',    size: [0.040, 0.085], opacity: 0.95, blend: 'add',    rise: 0,     wrap: 0, sway: 0.02, drift: 0.25, twinkle: 1.0, blink: 0, spin: 0.15, pulse: 0,  wobble: 0, shrink: 0, white: 0.45, y: [-0.60, 2.30], r: [0.90, 2.50] },
+    hearts:    { tex: 'heart',   size: [0.075, 0.140], opacity: 0.90, blend: 'normal', rise: 0.13,  wrap: 1, sway: 0.16, drift: 0.3, twinkle: 0,   blink: 0, spin: 0.5, pulse: 1.0,  wobble: 0, shrink: 0, white: 0.30, y: [-1.70, 2.20], r: [0.40, 2.10] },
+    embers:    { tex: 'dot',     size: [0.030, 0.065], opacity: 1.00, blend: 'add',    rise: 0.34,  wrap: 1, sway: 0.14, drift: 0.5, twinkle: 0.7, blink: 0, spin: 0,   pulse: 0,    wobble: 0, shrink: 1, white: 0.25, y: [-1.70, 2.00], r: [0.35, 1.90] },
+    snow:      { tex: 'dot',     size: [0.030, 0.070], opacity: 0.85, blend: 'normal', rise: -0.11, wrap: 1, sway: 0.30, drift: 0.3, twinkle: 0,   blink: 0, spin: 0.3, pulse: 0,    wobble: 0, shrink: 0, white: 0.55, y: [-1.75, 2.30], r: [0.40, 2.40] },
+    bubbles:   { tex: 'bubble',  size: [0.060, 0.135], opacity: 0.75, blend: 'normal', rise: 0.16,  wrap: 1, sway: 0.10, drift: 0.3, twinkle: 0,   blink: 0, spin: 0,   pulse: 0.12, wobble: 1, shrink: 0, white: 0.20, y: [-1.70, 2.20], r: [0.40, 2.20] },
+  };
+
+  // Wing silhouette params (unit space: x 0=root→1=tip, y 0=forewing top).
+  // span/chord scale the shared wing geometry; tip/hind/notch shape the
+  // painted texture; tail adds a swallowtail spike on the hindwing.
+  const WING_SHAPES = {
+    broad:    { span: 1.05, chord: 1.10, tip: [0.88, 0.05], notch: [0.44, 0.55], hind: [0.80, 0.93], tail: false },
+    narrow:   { span: 1.16, chord: 0.72, tip: [0.97, 0.16], notch: [0.40, 0.52], hind: [0.66, 0.84], tail: false },
+    round:    { span: 0.92, chord: 1.05, tip: [0.82, 0.12], notch: [0.46, 0.55], hind: [0.76, 0.92], tail: false },
+    pointed:  { span: 1.18, chord: 0.88, tip: [0.99, 0.20], notch: [0.42, 0.53], hind: [0.70, 0.88], tail: false },
+    longtail: { span: 1.00, chord: 1.18, tip: [0.90, 0.08], notch: [0.43, 0.54], hind: [0.72, 0.86], tail: true },
+  };
+
+  const FLIGHTS = ['orbit', 'figure8', 'drift', 'spiral', 'zigzag', 'hover'];
+  const PARTICLE_NAMES = Object.keys(PARTICLE_TYPES);
+  const WING_NAMES = Object.keys(WING_SHAPES);
+  const PATTERNS = ['spots', 'bands', 'eyespot', 'edge', 'plain'];
+
+  function createAmbientSystem(THREE, kit, opts) {
+    opts = opts || {};
+    const group = new THREE.Group();
+    group.name = 'ambient-v3';
+
+    let reduced = (opts.reducedMotion === undefined || opts.reducedMotion === 'auto')
+      ? (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches)
+      : !!opts.reducedMotion;
+    const entranceDuration = opts.entranceDuration || 1.15;
+    let viewportScale = 1400;              // same default as the flower kit
+    let clock = 0;                         // accumulated seconds (fallback time)
+    let entranceP = 1, entrancePlaying = false;
+    let current = null;                    // built entry for the visible variant
+    let disposed = false;
+    const cache = new Map();               // slug -> built entry (never evicted on switch)
+    const sharedDisposables = [];          // shared geo/textures, freed only in dispose()
+
+    // ---------- colour resolution ----------
+    function resolveColor(variant, key, fallback) {
+      if (typeof key === 'string' && key.charAt(0) === '#') return new THREE.Color(key);
+      const c = (variant && variant.colors && variant.colors[key]) ||
+                (variant && variant[key]) || fallback || '#ffd9a0';
+      return new THREE.Color(c);
+    }
+    const hexOf = (color) => '#' + color.getHexString();
+    function shadeHex(hex, amt) {          // amt -1..1, mirrors index.html shade()
+      const c = new THREE.Color(hex);
+      if (amt < 0) c.multiplyScalar(1 + amt);
+      else c.lerp(new THREE.Color('#ffffff'), amt);
+      return hexOf(c);
+    }
+
+    // Spec for a variant: table entry, or a deterministic hash-derived spec
+    // for any future slug so new flowers still get a distinct ambient set.
+    function specFor(variant) {
+      const slug = (variant && variant.slug) || 'flower';
+      if (AMBIENT_BY_SLUG[slug]) return AMBIENT_BY_SLUG[slug];
+      const h = hashSeed('ambient-' + slug);
+      return {
+        flies: 3 + (h % 5), wing: WING_NAMES[h % WING_NAMES.length],
+        wingSize: 0.9 + ((h >> 3) % 30) / 100,
+        wings: ['main', 'light', 'accent'], pattern: PATTERNS[(h >> 5) % PATTERNS.length],
+        flap: 8 + ((h >> 7) % 50) / 10, flight: FLIGHTS[(h >> 9) % FLIGHTS.length],
+        flySpeed: 0.8 + ((h >> 11) % 40) / 100,
+        particles: PARTICLE_NAMES[(h >> 13) % PARTICLE_NAMES.length],
+        pCount: 60 + ((h >> 15) % 90), pColor: 'accent', pSpeed: 0.9,
+        glow: 'main', glowStrength: 0.55, glowAt: '50% 35%',
+      };
+    }
+
+    // Background theme the coordinator can apply to CSS vars. Pure function.
+    function themeFor(variant) {
+      const spec = specFor(variant);
+      const bg = (variant && variant.bg) || '#2a0710';
+      const accent = (variant && variant.accent) || '#f4c95d';
+      const glowC = resolveColor(variant, spec.glow, accent);
+      const glow = hexOf(glowC);
+      const bg2 = shadeHex(bg, -0.55);
+      const glowBg = hexOf(new THREE.Color(bg).lerp(glowC, 0.38));
+      const rgb = glowC.clone().convertLinearToSRGB();
+      const glowSoft = 'rgba(' + Math.round(rgb.r * 255) + ',' + Math.round(rgb.g * 255) +
+                       ',' + Math.round(rgb.b * 255) + ',0.55)';
+      return {
+        slug: (variant && variant.slug) || 'flower',
+        bg, bg2, accent, glow, glowSoft, glowAt: spec.glowAt,
+        gradient: 'radial-gradient(120% 90% at ' + spec.glowAt + ', ' + glowBg +
+                  ' 0%, ' + bg + ' 46%, ' + bg2 + ' 100%)',
+        cssVars: { '--bg': bg, '--bg2': bg2, '--accent': accent, '--glow': glow, '--glow-soft': glowSoft },
+      };
+    }
+
+    // ---------- canvas textures ----------
+    const hasDOM = typeof document !== 'undefined' && !!document.createElement;
+    function canvasTexture(size, draw) {
+      if (hasDOM) {
+        const c = document.createElement('canvas');
+        c.width = c.height = size;
+        draw(c.getContext('2d'), size);
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 4;
+        return tex;
+      }
+      // Node / no-DOM fallback: soft radial DataTexture (shape detail lost).
+      const data = new Uint8Array(size * size * 4);
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+        const dx = (x / size - 0.5) * 2, dy = (y / size - 0.5) * 2;
+        const d = Math.min(1, Math.sqrt(dx * dx + dy * dy));
+        const o = (y * size + x) * 4;
+        data[o] = data[o + 1] = data[o + 2] = 255;
+        data[o + 3] = Math.pow(1 - d, 2.2) * 255;
+      }
+      const tex = new THREE.DataTexture(data, size, size);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    // Shared sprite textures, drawn once for the whole system.
+    const spriteTex = {};
+    function getSprite(name) {
+      if (spriteTex[name]) return spriteTex[name];
+      const tex = canvasTexture(128, (ctx, s) => {
+        const c = s / 2;
+        const radial = (stops) => {
+          const g = ctx.createRadialGradient(c, c, 0, c, c, c);
+          stops.forEach(([o, a]) => g.addColorStop(o, 'rgba(255,255,255,' + a + ')'));
+          ctx.fillStyle = g; ctx.fillRect(0, 0, s, s);
+        };
+        ctx.fillStyle = '#fff';
+        if (name === 'orb') {
+          radial([[0, 1], [0.25, 0.55], [0.6, 0.16], [1, 0]]);
+        } else if (name === 'dot') {
+          radial([[0, 1], [0.4, 0.85], [0.75, 0.25], [1, 0]]);
+        } else if (name === 'sparkle') {
+          radial([[0, 1], [0.18, 0.7], [1, 0]]);
+          ctx.globalCompositeOperation = 'lighter';
+          for (const rot of [0, Math.PI / 2]) {
+            ctx.save(); ctx.translate(c, c); ctx.rotate(rot);
+            const lg = ctx.createLinearGradient(-c, 0, c, 0);
+            lg.addColorStop(0, 'rgba(255,255,255,0)');
+            lg.addColorStop(0.5, 'rgba(255,255,255,0.85)');
+            lg.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = lg; ctx.fillRect(-c, -1.6, s, 3.2);
+            ctx.restore();
+          }
+        } else if (name === 'petal') {
+          // Teardrop petal, tip up, soft shading + centre vein. Tinted per point.
+          ctx.save(); ctx.translate(c, c);
+          const g = ctx.createLinearGradient(0, c * 0.95, 0, -c * 0.95);
+          g.addColorStop(0, 'rgba(255,255,255,0.75)');
+          g.addColorStop(0.55, 'rgba(255,255,255,0.98)');
+          g.addColorStop(1, 'rgba(255,255,255,0.88)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(0, c * 0.95);
+          ctx.bezierCurveTo(c * 0.78, c * 0.35, c * 0.62, -c * 0.55, 0, -c * 0.95);
+          ctx.bezierCurveTo(-c * 0.62, -c * 0.55, -c * 0.78, c * 0.35, 0, c * 0.95);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(120,60,80,0.35)'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(0, c * 0.9);
+          ctx.quadraticCurveTo(c * 0.06, 0, 0, -c * 0.88); ctx.stroke();
+          ctx.restore();
+        } else if (name === 'heart') {
+          ctx.save(); ctx.translate(c, c + s * 0.04);
+          const g = ctx.createRadialGradient(-c * 0.3, -c * 0.35, c * 0.1, 0, 0, c * 1.05);
+          g.addColorStop(0, 'rgba(255,255,255,1)');
+          g.addColorStop(1, 'rgba(255,255,255,0.82)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(0, c * 0.82);
+          ctx.bezierCurveTo(-c * 1.05, c * 0.05, -c * 0.72, -c * 0.85, -c * 0.34, -c * 0.85);
+          ctx.bezierCurveTo(-c * 0.12, -c * 0.85, 0, -c * 0.62, 0, -c * 0.42);
+          ctx.bezierCurveTo(0, -c * 0.62, c * 0.12, -c * 0.85, c * 0.34, -c * 0.85);
+          ctx.bezierCurveTo(c * 0.72, -c * 0.85, c * 1.05, c * 0.05, 0, c * 0.82);
+          ctx.fill(); ctx.restore();
+        } else if (name === 'star') {
+          ctx.save(); ctx.translate(c, c);
+          radial([[0, 0.55], [0.5, 0.12], [1, 0]]);
+          ctx.fillStyle = 'rgba(255,255,255,0.98)';
+          ctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const r = i % 2 === 0 ? c * 0.92 : c * 0.40;
+            const a = -Math.PI / 2 + i * Math.PI / 5;
+            const x = Math.cos(a) * r, y = Math.sin(a) * r;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.closePath(); ctx.fill(); ctx.restore();
+        } else if (name === 'bubble') {
+          ctx.save(); ctx.translate(c, c);
+          ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = s * 0.045;
+          ctx.beginPath(); ctx.arc(0, 0, c * 0.82, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.10)';
+          ctx.beginPath(); ctx.arc(0, 0, c * 0.82, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.95)';
+          ctx.beginPath();
+          ctx.ellipse(-c * 0.34, -c * 0.42, c * 0.20, c * 0.11, -0.7, 0, Math.PI * 2);
+          ctx.fill(); ctx.restore();
+        }
+      });
+      tex.userData.ambShared = true;
+      spriteTex[name] = tex;
+      sharedDisposables.push(tex);
+      return tex;
+    }
+
+    // Painted wing texture for one variant (cached with the built entry).
+    // Canvas: left edge = body root, right = wingtip, top = forewing.
+    function makeWingTexture(variant, spec) {
+      const shape = WING_SHAPES[spec.wing] || WING_SHAPES.broad;
+      const inner = resolveColor(variant, spec.wings[0]);
+      const outer = resolveColor(variant, spec.wings[1]);
+      const spot = resolveColor(variant, spec.wings[2]);
+      const dark = inner.clone().multiplyScalar(0.32);
+      const white = new THREE.Color('#ffffff');
+      return canvasTexture(256, (ctx, s) => {
+        const X = (u) => u * s, Y = (v) => v * s;
+        const path = () => {
+          ctx.beginPath();
+          ctx.moveTo(X(0.03), Y(0.42));
+          // forewing: root -> tip -> outer edge -> notch
+          ctx.bezierCurveTo(X(0.30), Y(0.03), X(shape.tip[0] - 0.28), Y(shape.tip[1] - 0.02),
+                            X(shape.tip[0]), Y(shape.tip[1]));
+          ctx.bezierCurveTo(X(Math.min(0.99, shape.tip[0] + 0.10)), Y(0.30),
+                            X(0.72), Y(0.50), X(shape.notch[0]), Y(shape.notch[1]));
+          // hindwing: notch -> bottom bulge (-> tail) -> root
+          ctx.bezierCurveTo(X(0.78), Y(0.58), X(shape.hind[0] + 0.06), Y(0.80),
+                            X(shape.hind[0]), Y(shape.hind[1]));
+          if (shape.tail) {
+            ctx.quadraticCurveTo(X(0.84), Y(0.97), X(0.90), Y(1.0));
+            ctx.quadraticCurveTo(X(0.68), Y(0.90), X(0.52), Y(0.80));
+          }
+          ctx.bezierCurveTo(X(0.34), Y(0.86), X(0.10), Y(0.74), X(0.03), Y(0.62));
+          ctx.closePath();
+        };
+        path();
+        ctx.save();
+        ctx.clip();
+        const g = ctx.createLinearGradient(0, 0, s, 0);
+        g.addColorStop(0, hexOf(inner.clone().multiplyScalar(0.8)));
+        g.addColorStop(0.42, hexOf(inner));
+        g.addColorStop(0.78, hexOf(outer));
+        g.addColorStop(1, hexOf(outer.clone().lerp(white, 0.28)));
+        ctx.fillStyle = g; ctx.fillRect(0, 0, s, s);
+        // soft sheen toward the forewing
+        const sheen = ctx.createRadialGradient(X(0.55), Y(0.32), 4, X(0.55), Y(0.32), s * 0.62);
+        sheen.addColorStop(0, 'rgba(255,255,255,0.20)');
+        sheen.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = sheen; ctx.fillRect(0, 0, s, s);
+
+        const dot = (u, v, r, fill, alpha) => {
+          ctx.globalAlpha = alpha === undefined ? 0.92 : alpha;
+          ctx.fillStyle = fill;
+          ctx.beginPath(); ctx.arc(X(u), Y(v), r * s, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1;
+        };
+        // points hugging the outer edge, forewing then hindwing
+        const edgePts = [
+          [shape.tip[0] - 0.07, shape.tip[1] + 0.10], [shape.tip[0] + 0.01, 0.30],
+          [0.74, 0.46], [0.76, 0.62], [shape.hind[0] - 0.02, 0.80],
+          [0.60, 0.86], [0.42, 0.78],
+        ];
+        if (spec.pattern === 'bands') {
+          ctx.strokeStyle = hexOf(spot); ctx.globalAlpha = 0.5;
+          for (const [r, w] of [[0.40, 0.075], [0.62, 0.09], [0.84, 0.075]]) {
+            ctx.lineWidth = w * s;
+            ctx.beginPath(); ctx.arc(X(0.02), Y(0.52), r * s, -1.25, 1.25); ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+          edgePts.forEach(([u, v], i) => dot(u, v, 0.028 - i * 0.0015, hexOf(dark), 0.55));
+        } else if (spec.pattern === 'eyespot') {
+          const eye = (u, v, r) => {
+            dot(u, v, r, hexOf(spot));
+            dot(u, v, r * 0.62, hexOf(dark));
+            dot(u - r * 0.18, v - r * 0.18, r * 0.26, '#ffffff');
+          };
+          eye(0.66, 0.30, 0.125);
+          eye(0.56, 0.72, 0.075);
+          edgePts.forEach(([u, v]) => dot(u, v, 0.020, hexOf(spot), 0.8));
+        } else if (spec.pattern === 'edge') {
+          path();
+          ctx.strokeStyle = hexOf(dark); ctx.lineWidth = 0.10 * s; ctx.globalAlpha = 0.88;
+          ctx.stroke(); ctx.globalAlpha = 1;
+          edgePts.forEach(([u, v], i) => dot(u - 0.045, v, 0.030 - i * 0.002, hexOf(spot)));
+          dot(0.34, 0.34, 0.035, hexOf(spot), 0.75);
+          dot(0.36, 0.68, 0.030, hexOf(spot), 0.75);
+        } else if (spec.pattern === 'spots') {
+          edgePts.forEach(([u, v], i) => {
+            dot(u, v, 0.040 - i * 0.003, hexOf(dark), 0.65);
+            dot(u, v, 0.031 - i * 0.0025, hexOf(spot));
+          });
+          dot(0.38, 0.30, 0.034, hexOf(spot), 0.85);
+          dot(0.52, 0.44, 0.026, hexOf(spot), 0.8);
+          dot(0.40, 0.66, 0.030, hexOf(spot), 0.85);
+        } else { // plain: one soft accent blush, no hard marks
+          const blush = ctx.createRadialGradient(X(0.62), Y(0.42), 2, X(0.62), Y(0.42), s * 0.4);
+          const sc = spot.clone().convertLinearToSRGB();
+          blush.addColorStop(0, 'rgba(' + Math.round(sc.r * 255) + ',' + Math.round(sc.g * 255) +
+                                ',' + Math.round(sc.b * 255) + ',0.35)');
+          blush.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = blush; ctx.fillRect(0, 0, s, s);
+        }
+        // veins fanning from the root
+        ctx.strokeStyle = hexOf(dark); ctx.globalAlpha = 0.16; ctx.lineWidth = 2;
+        for (const [u, v] of [[shape.tip[0], shape.tip[1] + 0.04], [0.86, 0.34], [0.72, 0.52],
+                              [0.74, 0.74], [shape.hind[0], shape.hind[1] - 0.03]]) {
+          ctx.beginPath(); ctx.moveTo(X(0.05), Y(0.52));
+          ctx.quadraticCurveTo(X(0.4), Y(0.52 + (v - 0.52) * 0.4), X(u), Y(v)); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        ctx.restore();
+        // crisp dark outline for silhouette against the dark background
+        path();
+        ctx.strokeStyle = hexOf(dark); ctx.globalAlpha = 0.9; ctx.lineWidth = 5;
+        ctx.stroke(); ctx.globalAlpha = 1;
+      });
+    }
+
+    // ---------- shared geometry ----------
+    let wingGeo = null, bodyGeo = null, antennaGeo = null;
+    function getWingGeo() {
+      if (wingGeo) return wingGeo;
+      // Grid in XZ: x 0..1 root->tip, z +0.45 fore -> -0.58 hind, cambered.
+      const SEGX = 8, SEGZ = 6, pos = [], uv = [], idx = [];
+      for (let j = 0; j <= SEGZ; j++) {
+        const v = j / SEGZ;                       // 0 = hind, 1 = fore
+        const z = -0.58 + v * 1.03;
+        for (let i = 0; i <= SEGX; i++) {
+          const x = i / SEGX;
+          const y = 0.10 * Math.sin(Math.PI * x) - 0.16 * x * x;   // camber + droop
+          pos.push(x, y, z - 0.18 * x);           // tip swept slightly back
+          uv.push(x, v);
+        }
+      }
+      for (let j = 0; j < SEGZ; j++) for (let i = 0; i < SEGX; i++) {
+        const a = j * (SEGX + 1) + i, b = a + 1, c = a + SEGX + 1, d = c + 1;
+        idx.push(a, b, c, b, d, c);
+      }
+      wingGeo = new THREE.BufferGeometry();
+      wingGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      wingGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      wingGeo.setIndex(idx);
+      wingGeo.computeVertexNormals();
+      wingGeo.userData.ambShared = true;
+      sharedDisposables.push(wingGeo);
+      return wingGeo;
+    }
+    function getBodyGeo() {
+      if (bodyGeo) return bodyGeo;
+      // Capsule body + head sphere merged by hand (no BufferGeometryUtils).
+      const capsule = new THREE.CapsuleGeometry(0.030, 0.15, 3, 8);
+      capsule.rotateX(Math.PI / 2);               // axis -> +Z (forward)
+      const head = new THREE.SphereGeometry(0.038, 10, 8);
+      head.translate(0, 0.012, 0.125);
+      const parts = [capsule.toNonIndexed(), head.toNonIndexed()];
+      let total = 0;
+      parts.forEach((p) => { total += p.attributes.position.count; });
+      const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3);
+      let off = 0;
+      parts.forEach((p) => {
+        pos.set(p.attributes.position.array, off * 3);
+        nor.set(p.attributes.normal.array, off * 3);
+        off += p.attributes.position.count;
+      });
+      bodyGeo = new THREE.BufferGeometry();
+      bodyGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      bodyGeo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+      bodyGeo.userData.ambShared = true;
+      sharedDisposables.push(bodyGeo);
+      return bodyGeo;
+    }
+    function getAntennaGeo() {
+      if (antennaGeo) return antennaGeo;
+      const pts = [];
+      for (const side of [1, -1]) {
+        pts.push(0, 0.03, 0.14, side * 0.05, 0.10, 0.24);
+        pts.push(side * 0.05, 0.10, 0.24, side * 0.10, 0.14, 0.31);
+      }
+      antennaGeo = new THREE.BufferGeometry();
+      antennaGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+      antennaGeo.userData.ambShared = true;
+      sharedDisposables.push(antennaGeo);
+      return antennaGeo;
+    }
+
+    // ---------- particles (one Points draw per variant) ----------
+    const PARTICLE_VERT = `
+      attribute vec3 aColor; attribute float aSize; attribute vec4 aData;
+      uniform float uTime, uScale, uSpeed, uRise, uWrap, uSway, uDrift,
+                    uTwinkle, uBlink, uSpin, uPulse, uWobble, uShrink,
+                    uYMin, uYRange;
+      varying vec3 vColor; varying float vAlpha; varying float vRot;
+      void main() {
+        vColor = aColor;
+        float phase = aData.x, speedMul = aData.y, spinDir = aData.z;
+        float t = uTime * uSpeed;
+        vec3 p = position;
+        float life = fract((p.y - uYMin + uRise * t * speedMul) / uYRange);
+        p.y = mix(p.y, uYMin + life * uYRange, uWrap);
+        p.x += sin(t * 0.9 * speedMul + phase * 6.2831) * uSway
+             + sin(t * 0.31 + phase * 17.0) * 0.30 * uDrift * step(1.5, uDrift);
+        p.z += cos(t * 0.42 + phase * 6.2831) * 0.04 * uDrift
+             + cos(t * 0.27 + phase * 13.0) * 0.22 * uDrift * step(1.5, uDrift);
+        p.y += sin(t * 0.55 + phase * 6.2831) * 0.05 * uDrift * (1.0 - uWrap)
+             + sin(t * 0.38 + phase * 11.0) * 0.18 * uDrift * step(1.5, uDrift);
+        p.x += sin(t * 2.1 + phase * 20.0) * 0.030 * uWobble;
+        float tw = 0.5 + 0.5 * sin(t * 2.6 + phase * 39.0);
+        float alpha = mix(1.0, 0.25 + 0.75 * tw * tw, uTwinkle);
+        float blink = pow(0.5 + 0.5 * sin(t * 1.4 + phase * 43.0), 3.0);
+        alpha *= mix(1.0, 0.04 + 0.96 * blink, uBlink);
+        float edge = smoothstep(0.0, 0.10, life) * smoothstep(1.0, 0.90, life);
+        alpha *= mix(1.0, edge, uWrap);
+        vAlpha = alpha;
+        vRot = phase * 6.2831 + t * uSpin * spinDir;
+        float size = aSize * (1.0 + uPulse * 0.20 * pow(max(sin(t * 2.2 + phase * 6.2831), 0.0), 3.0));
+        size *= 1.0 - uShrink * life * 0.6;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_PointSize = clamp(size * uScale / max(0.1, -mv.z), 1.0, 340.0);
+        gl_Position = projectionMatrix * mv;
+      }`;
+    const PARTICLE_FRAG = `
+      uniform sampler2D uMap; uniform float uOpacity;
+      varying vec3 vColor; varying float vAlpha; varying float vRot;
+      void main() {
+        vec2 uv = gl_PointCoord - 0.5;
+        float c = cos(vRot), s = sin(vRot);
+        uv = mat2(c, -s, s, c) * uv + 0.5;
+        vec4 tex = texture2D(uMap, uv);
+        gl_FragColor = vec4(vColor, tex.a * vAlpha * uOpacity);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`;
+
+    function buildParticles(variant, spec, rand) {
+      const type = PARTICLE_TYPES[spec.particles] || PARTICLE_TYPES.sparkles;
+      const count = clampN(Math.round(spec.pCount || 90), 8, 220);
+      const base = resolveColor(variant, spec.pColor, variant && variant.accent);
+      const white = new THREE.Color('#ffffff');
+      const positions = [], colors = [], sizes = [], data = [];
+      for (let i = 0; i < count; i++) {
+        const az = rand() * Math.PI * 2;
+        const r = lerpN(type.r[0], type.r[1], Math.sqrt(rand()));
+        let z = Math.sin(az) * r * 0.8;
+        if (type.zBack) z = -0.6 - rand() * 1.3;      // bokeh sits behind the bouquet
+        positions.push(Math.cos(az) * r, lerpN(type.y[0], type.y[1], rand()), z);
+        const c = base.clone().lerp(white, rand() * type.white)
+          .multiplyScalar(0.7 + rand() * 0.55);
+        colors.push(c.r, c.g, c.b);
+        sizes.push(lerpN(type.size[0], type.size[1], Math.pow(rand(), 1.4)));
+        data.push(rand(), 0.65 + rand() * 0.7, rand() < 0.5 ? -1 : 1, rand());
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('aColor', new THREE.Float32BufferAttribute(colors, 3));
+      geo.setAttribute('aSize', new THREE.Float32BufferAttribute(sizes, 1));
+      geo.setAttribute('aData', new THREE.Float32BufferAttribute(data, 4));
+      const mat = new THREE.ShaderMaterial({
+        uniforms: {
+          uMap: { value: getSprite(type.tex) }, uTime: { value: 0 },
+          uScale: { value: viewportScale }, uOpacity: { value: type.opacity },
+          uSpeed: { value: spec.pSpeed || 1 }, uRise: { value: type.rise },
+          uWrap: { value: type.wrap }, uSway: { value: type.sway },
+          uDrift: { value: type.drift }, uTwinkle: { value: type.twinkle },
+          uBlink: { value: type.blink }, uSpin: { value: type.spin },
+          uPulse: { value: type.pulse }, uWobble: { value: type.wobble },
+          uShrink: { value: type.shrink }, uYMin: { value: type.y[0] },
+          uYRange: { value: type.y[1] - type.y[0] },
+        },
+        vertexShader: PARTICLE_VERT, fragmentShader: PARTICLE_FRAG,
+        transparent: true, depthWrite: false,
+        depthTest: type.blend !== 'add',   // glow types shine through, like kit sparkles
+        blending: type.blend === 'add' ? THREE.AdditiveBlending : THREE.NormalBlending,
+      });
+      const points = new THREE.Points(geo, mat);
+      points.frustumCulled = false;
+      points.renderOrder = 11;
+      points.name = 'ambient-particles-' + spec.particles;
+      return { points, mat, count };
+    }
+
+    // ---------- butterflies ----------
+    function buildButterflies(variant, spec, rand) {
+      const count = clampN(Math.round(spec.flies || 4), 1, 7);
+      const shape = WING_SHAPES[spec.wing] || WING_SHAPES.broad;
+      const wingTex = makeWingTexture(variant, spec);
+      const wingMat = new THREE.MeshBasicMaterial({
+        map: wingTex, side: THREE.DoubleSide, transparent: true,
+        alphaTest: 0.05, depthWrite: false, opacity: 0.97,
+      });
+      const inner = resolveColor(variant, spec.wings[0]);
+      const spot = resolveColor(variant, spec.wings[2]);
+      const bodyMat = new THREE.MeshBasicMaterial({ color: inner.clone().multiplyScalar(0.32) });
+      const antennaMat = new THREE.LineBasicMaterial({
+        color: spot.clone().lerp(new THREE.Color('#ffffff'), 0.25),
+        transparent: true, opacity: 0.85,
+      });
+      const flies = [];
+      const holder = new THREE.Group();
+      holder.name = 'ambient-butterflies';
+      for (let i = 0; i < count; i++) {
+        const sizeJitter = 0.85 + rand() * 0.3;
+        const span = 0.34 * (spec.wingSize || 1) * shape.span * sizeJitter;
+        const chord = 0.34 * (spec.wingSize || 1) * shape.chord * sizeJitter;
+        const root = new THREE.Group();
+        const body = new THREE.Mesh(getBodyGeo(), bodyMat);
+        body.scale.setScalar(sizeJitter);
+        const antennae = new THREE.LineSegments(getAntennaGeo(), antennaMat);
+        antennae.scale.setScalar(sizeJitter);
+        const pivotR = new THREE.Group(), pivotL = new THREE.Group();
+        const wingR = new THREE.Mesh(getWingGeo(), wingMat);
+        wingR.scale.set(span, 1, chord);
+        const wingL = new THREE.Mesh(getWingGeo(), wingMat);
+        wingL.scale.set(-span, 1, chord);          // mirrored texture = symmetric pair
+        wingR.renderOrder = wingL.renderOrder = 12;
+        pivotR.add(wingR); pivotL.add(wingL);
+        root.add(body, antennae, pivotR, pivotL);
+        holder.add(root);
+
+        const phase = rand() * Math.PI * 2;
+        const anchors = [];
+        for (let a = 0; a < 4; a++) {
+          const aa = phase + a * (Math.PI / 2) + rand() * 0.7;
+          const ar = 1.12 + rand() * 0.42;
+          anchors.push(new THREE.Vector3(Math.cos(aa) * ar, 0.45 + rand() * 0.85,
+                                         Math.sin(aa) * ar * 0.8));
+        }
+        const side = i % 2 === 0 ? 1 : -1;
+        flies.push({
+          root, pivotR, pivotL,
+          phase, dir: rand() < 0.3 ? -1 : 1,
+          speed: (0.34 + rand() * 0.16) * (spec.flySpeed || 1),
+          radius: 1.42 + rand() * 0.62,
+          height: 0.22 + rand() * 0.88,
+          bobFreq: 0.85 + rand() * 0.55,
+          flapFreq: (spec.flap || 10) * (0.9 + rand() * 0.2),
+          flapPhase: rand() * Math.PI * 2,
+          amp: 0.85 + rand() * 0.25,
+          homeAngle: phase, anchors,
+          anchorPeriod: 2.1 + rand() * 0.9,
+          stagger: count === 1 ? 0 : (i / count) * 0.35,
+          entry: new THREE.Vector3(side * (2.75 + rand() * 0.7), -1.85 + rand() * 0.6,
+                                   0.85 + rand() * 0.55),
+          prevPos: new THREE.Vector3(), prevDir: new THREE.Vector3(0, 0, 1),
+          roll: 0, snap: true, hover: 0,
+        });
+      }
+      return { holder, flies, wingTex };
+    }
+
+    // Parametric flight paths. Writes into out; sets fly.hover for flap shaping.
+    const _path = new THREE.Vector3();
+    function flightPos(spec, fly, t, out) {
+      const s = fly.phase + fly.dir * t * fly.speed;
+      fly.hover = 0;
+      switch (spec.flight) {
+        case 'figure8': {
+          const a = fly.phase + fly.dir * t * fly.speed * 1.45;
+          out.set(Math.sin(a) * 1.58 * fly.amp,
+                  fly.height + Math.sin(a * 2) * 0.20 + Math.sin(t * fly.bobFreq + fly.phase) * 0.08,
+                  Math.sin(a) * Math.cos(a) * 1.30);
+          break;
+        }
+        case 'spiral': {
+          const r = fly.radius * (0.70 + 0.40 * Math.sin(t * 0.21 * (spec.flySpeed || 1) + fly.phase * 2));
+          out.set(Math.cos(s) * r,
+                  clampN(fly.height + Math.sin(t * 0.43 + fly.phase) * 0.58, -0.55, 1.75),
+                  Math.sin(s) * r * 0.82);
+          break;
+        }
+        case 'drift': {
+          const hx = Math.cos(fly.homeAngle) * 1.48, hz = Math.sin(fly.homeAngle) * 1.12;
+          const w = (spec.flySpeed || 1);
+          out.set(hx + Math.sin(t * 0.23 * w + fly.phase) * 0.52
+                     + Math.sin(t * 0.11 * w + fly.phase * 3) * 0.22,
+                  fly.height + Math.sin(t * 0.31 * w + fly.phase * 2) * 0.30,
+                  hz + Math.cos(t * 0.19 * w + fly.phase) * 0.42);
+          break;
+        }
+        case 'zigzag': {
+          const tri = Math.asin(Math.sin(t * 1.9 * (spec.flySpeed || 1) + fly.phase * 3)) * 2 / Math.PI;
+          const r = fly.radius + tri * 0.34;
+          out.set(Math.cos(s) * r,
+                  fly.height + Math.sin(t * fly.bobFreq * 1.6 + fly.phase) * 0.16 + tri * 0.13,
+                  Math.sin(s) * r * 0.82);
+          break;
+        }
+        case 'hover': {
+          const cycle = t / fly.anchorPeriod + fly.phase;
+          const idx = Math.floor(cycle) % fly.anchors.length;
+          const frac = cycle - Math.floor(cycle);
+          const from = fly.anchors[idx];
+          const to = fly.anchors[(idx + 1) % fly.anchors.length];
+          const move = smooth01(0.70, 1.0, frac);       // hover, then dart
+          fly.hover = 1 - move;
+          out.lerpVectors(from, to, move);
+          out.y += Math.sin(move * Math.PI) * 0.22
+                 + Math.sin(t * 2.3 + fly.phase * 5) * 0.035 * fly.hover;
+          out.x += Math.sin(t * 1.7 + fly.phase * 7) * 0.03 * fly.hover;
+          break;
+        }
+        default: { // orbit
+          const r = fly.radius + Math.sin(t * 0.37 + fly.phase) * 0.12;
+          out.set(Math.cos(s) * r,
+                  fly.height + Math.sin(t * fly.bobFreq + fly.phase) * 0.22,
+                  Math.sin(s) * r * 0.82);
+        }
+      }
+      return out;
+    }
+
+    const _vel = new THREE.Vector3(), _dir = new THREE.Vector3();
+    const _euler = new THREE.Euler(), _quat = new THREE.Quaternion();
+    function updateButterflies(entry, t, dt) {
+      const spec = entry.spec;
+      for (const fly of entry.flies) {
+        flightPos(spec, fly, t, _path);
+        // entrance: flutter in from low off-screen, staggered per butterfly
+        const e = reduced ? 1
+          : easeOutCubic(clampN((entranceP * 1.35 - fly.stagger) / 0.65, 0, 1));
+        if (e < 1) {
+          _path.lerpVectors(fly.entry, _path, e);
+          _path.y += Math.sin(e * Math.PI) * 0.38;
+        }
+        fly.root.position.copy(_path);
+
+        // heading from actual velocity (works for every style + entrance),
+        // banked by turn rate; smoothed so direction changes stay graceful.
+        if (fly.snap || dt <= 0) {
+          fly.prevPos.copy(_path);
+          if (fly.snap) {
+            flightPos(spec, fly, t + 0.05, _vel).sub(_path);
+            if (_vel.lengthSq() > 1e-6) fly.prevDir.copy(_vel.normalize());
+            const yaw0 = Math.atan2(fly.prevDir.x, fly.prevDir.z);
+            fly.root.quaternion.setFromEuler(_euler.set(0, yaw0, 0, 'YXZ'));
+            fly.snap = false;
+          }
+        } else {
+          _vel.copy(_path).sub(fly.prevPos).divideScalar(dt);
+          fly.prevPos.copy(_path);
+          const speed = _vel.length();
+          if (speed > 0.03) {
+            _dir.copy(_vel).divideScalar(speed);
+            const turn = (fly.prevDir.z * _dir.x - fly.prevDir.x * _dir.z) / Math.max(dt, 0.008);
+            const rollTarget = clampN(-turn * 0.16, -0.75, 0.75);
+            fly.roll = lerpN(fly.roll, rollTarget, 1 - Math.exp(-dt * 5));
+            fly.prevDir.lerp(_dir, 1 - Math.exp(-dt * 7)).normalize();
+            const yaw = Math.atan2(fly.prevDir.x, fly.prevDir.z);
+            const pitch = -Math.asin(clampN(fly.prevDir.y, -1, 1)) * 0.75;
+            _quat.setFromEuler(_euler.set(pitch, yaw, fly.roll, 'YXZ'));
+            fly.root.quaternion.slerp(_quat, 1 - Math.exp(-dt * 6.5));
+          }
+        }
+
+        // flap: glide moments on circling styles, fast small beats while
+        // hovering, harder beats during the entrance flutter-in.
+        let flapFreq = fly.flapFreq, amp = fly.amp, dihedral = 0.12;
+        if (spec.flight === 'orbit' || spec.flight === 'spiral' || spec.flight === 'figure8') {
+          const glide = smooth01(0.78, 0.96, 0.5 + 0.5 * Math.sin(t * 0.19 + fly.phase * 3));
+          amp *= 1 - 0.75 * glide;
+          dihedral += 0.38 * glide;
+          flapFreq *= 1 - 0.5 * glide;
+        }
+        if (fly.hover > 0) {
+          flapFreq *= 1 + 0.55 * fly.hover;
+          amp *= 1 - 0.45 * fly.hover;
+          dihedral += 0.15 * fly.hover;
+        }
+        if (e < 1) { flapFreq *= 1.35 - 0.35 * e; amp *= 1.12; }
+        if (reduced) {
+          fly.pivotR.rotation.z = 0.42;
+          fly.pivotL.rotation.z = -0.42;
+        } else {
+          fly.flapPhase += dt * flapFreq;
+          const angle = dihedral + Math.sin(fly.flapPhase) * amp;
+          fly.pivotR.rotation.z = angle;
+          fly.pivotL.rotation.z = -angle;
+        }
+      }
+    }
+
+    // ---------- build one variant's ambient group (cached) ----------
+    function buildVariant(variant) {
+      const slug = (variant && variant.slug) || 'flower';
+      if (cache.has(slug)) return cache.get(slug);
+      const spec = specFor(variant);
+      const rand = mulberry32(hashSeed('ambient-v3-' + slug));
+      const holder = new THREE.Group();
+      holder.name = 'ambient-' + slug;
+      holder.visible = false;
+
+      // backdrop glow sprite (replaces the dead kit.makeHalo branch in v2)
+      const glowTex = (kit && kit.makeGlowTexture) ? kit.makeGlowTexture() : getSprite('orb');
+      const glowMat = new THREE.SpriteMaterial({
+        map: glowTex, color: resolveColor(variant, spec.glow, variant && variant.accent),
+        transparent: true, opacity: (spec.glowStrength || 0.55) * 0.5,
+        depthWrite: false, blending: THREE.AdditiveBlending,
+      });
+      const glow = new THREE.Sprite(glowMat);
+      glow.position.set(0, 0.45, -1.9);
+      glow.scale.set(5.4, 5.4, 1);
+      glow.renderOrder = 0;
+      holder.add(glow);
+
+      const particles = buildParticles(variant, spec, rand);
+      holder.add(particles.points);
+      const butterflies = buildButterflies(variant, spec, rand);
+      holder.add(butterflies.holder);
+
+      group.add(holder);
+      const entry = {
+        slug, spec, holder, glow, glowMat,
+        glowBaseOpacity: glowMat.opacity,
+        particleMat: particles.mat, particleCount: particles.count,
+        flies: butterflies.flies, wingTex: butterflies.wingTex,
+        theme: themeFor(variant),
+      };
+      cache.set(slug, entry);
+      return entry;
+    }
+
+    // ---------- public API ----------
+    function setVariant(variant, setOpts) {
+      setOpts = setOpts || {};
+      const entry = buildVariant(variant);
+      if (current && current !== entry) current.holder.visible = false;
+      current = entry;
+      entry.holder.visible = true;
+      entry.particleMat.uniforms.uScale.value = viewportScale;
+      entry.flies.forEach((fly) => { fly.snap = true; });
+      const wantEntrance = setOpts.entrance !== undefined ? !!setOpts.entrance : true;
+      if (wantEntrance && !reduced) { entranceP = 0; entrancePlaying = true; }
+      else { entranceP = 1; entrancePlaying = false; }
+      update(clock, 0);                       // pose immediately, no first-frame jump
+      if (typeof opts.onTheme === 'function') opts.onTheme(entry.theme);
+      return entry.theme;
+    }
+
+    function update(t, dt) {
+      const step = normDt(dt);
+      if (typeof t === 'number' && Number.isFinite(t)) clock = t;
+      else clock += step;
+      if (!current || disposed) return;
+      if (entrancePlaying && !reduced) {
+        entranceP = Math.min(1, entranceP + step / entranceDuration);
+        if (entranceP >= 1) entrancePlaying = false;
+      }
+      // Reduced motion: frozen, settled scene — particles still drawn once
+      // at a fixed phase, butterflies perched mid-glide. update() is cheap
+      // and safe to call every frame regardless.
+      const time = reduced ? 12.0 : clock;
+      current.particleMat.uniforms.uTime.value = time;
+      current.glowMat.opacity = reduced ? current.glowBaseOpacity
+        : current.glowBaseOpacity * (0.92 + 0.08 * Math.sin(clock * 1.4));
+      updateButterflies(current, time, reduced ? 0 : step);
+    }
+
+    function setEntrance(p) {                 // scrub manually (intro sync)
+      entranceP = clampN(typeof p === 'number' ? p : 1, 0, 1);
+      entrancePlaying = false;
+      if (current) update(clock, 0);
+    }
+    function playEntrance() {
+      if (reduced) { entranceP = 1; entrancePlaying = false; return; }
+      entranceP = 0; entrancePlaying = true;
+      if (current) current.flies.forEach((fly) => { fly.snap = true; });
+    }
+    function setViewport(heightPx, fovDeg) {
+      if (!heightPx) return;
+      const fov = fovDeg || 42;
+      viewportScale = heightPx / (2 * Math.tan((fov * Math.PI / 180) / 2));
+      cache.forEach((entry) => { entry.particleMat.uniforms.uScale.value = viewportScale; });
+    }
+    function setReducedMotion(value) {
+      reduced = !!value;
+      if (reduced) { entranceP = 1; entrancePlaying = false; }
+      if (current) {
+        current.flies.forEach((fly) => { fly.snap = true; });
+        update(clock, 0);
+      }
+    }
+    function prebuild(variants) {
+      (variants || []).forEach((v) => buildVariant(v));
+    }
+    // Build remaining variants one per idle slice (mirrors pumpPrebuild).
+    function prebuildIdle(variants) {
+      const queue = (variants || []).filter((v) => v && !cache.has(v.slug));
+      let cancelled = false;
+      const stepFn = (deadline) => {
+        if (cancelled) return;
+        while (queue.length && (!deadline || deadline.timeRemaining() > 4 || deadline.didTimeout)) {
+          buildVariant(queue.shift());
+          if (!deadline) break;
+        }
+        if (queue.length) schedule();
+      };
+      const schedule = () => {
+        if (typeof requestIdleCallback !== 'undefined') {
+          requestIdleCallback(stepFn, { timeout: 800 });
+        } else {
+          setTimeout(() => stepFn(null), 60);
+        }
+      };
+      if (queue.length) schedule();
+      return () => { cancelled = true; };
+    }
+    function dispose() {
+      disposed = true;
+      if (group.parent) group.parent.remove(group);
+      cache.forEach((entry) => {
+        entry.holder.traverse((obj) => {
+          if (obj.geometry && !obj.geometry.userData.ambShared) obj.geometry.dispose();
+          if (obj.material) {
+            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+            mats.forEach((m) => {
+              if (m.map && !m.map.userData.ambShared && m.map !== (kit && kit.makeGlowTexture && kit.makeGlowTexture())) {
+                m.map.dispose();
+              }
+              m.dispose();
+            });
+          }
+        });
+      });
+      cache.clear();
+      current = null;
+      sharedDisposables.forEach((d) => d.dispose && d.dispose());
+      sharedDisposables.length = 0;
+      Object.keys(spriteTex).forEach((k) => delete spriteTex[k]);
+      wingGeo = bodyGeo = antennaGeo = null;
+    }
+
+    return {
+      group, setVariant, update, setEntrance, playEntrance,
+      setViewport, setReducedMotion, prebuild, prebuildIdle,
+      themeFor, dispose,
+      get currentSlug() { return current ? current.slug : null; },
+      get builtCount() { return cache.size; },
+      get reducedMotion() { return reduced; },
+    };
+  }
+
+  createAmbientSystem.AMBIENT_BY_SLUG = AMBIENT_BY_SLUG;
+  return createAmbientSystem;
+})();
+
+// Node / test harness only — inert in the browser.
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { createAmbientSystem, AMBIENT_BY_SLUG };
+}
+
 
 // interaction-module.js — bloom.2027 v2 interaction / smoothness module
 // Plain JS (ES module), no imports, no THREE dependency — numbers in, numbers out.
@@ -2016,7 +3850,7 @@ function createRenderGate(opts = {}) {
 
 const stageEl=document.getElementById("stage");
 const ghostEl=document.getElementById("ghost");
-let renderer,scene,camera,kit,drag,bouquets=[],current=null,sparkles,butterflies,halo;
+let renderer,scene,camera,kit,drag,bouquets=[],current=null,ambient;
 let bloomT=1,burstT=1,rafId=0,lastT=performance.now(),glOK=false;
 const clockStart=performance.now();
 
@@ -2029,10 +3863,17 @@ function showVariant(i){
   if(!glOK)return;
   const g=ensureBouquet(state.v);
   if(current&&current!==g)current.visible=false;
-  current=g;current.visible=true;
-  bloomT=0; /* instant swap, short bloom-in */
-  if(sparkles&&sparkles.material&&sparkles.material.color&&sparkles.material.color.set)sparkles.material.color.set(v.accent);
-  if(halo&&halo.material)halo.material.color.set(v.colors?v.colors.main:v.petal);
+  current=g;
+  const started=!window.__bloomGate||window.__bloomGate.started;
+  current.visible=started;
+  bloomT=started?0:0; /* instant swap, short bloom-in (intro ke baad gate start karega) */
+  if(ambient){
+    const theme=ambient.setVariant(v,{entrance:started});
+    const r=document.documentElement.style;
+    r.setProperty('--glow',theme.glow);
+    r.setProperty('--glow-soft',theme.glowSoft);
+    ambient.group.visible=started;
+  }
   prebuildNeighbours();
 }
 window.showVariant=showVariant;
@@ -2091,14 +3932,9 @@ async function initGL(){
   window.__rimLight=rim;
 
   kit=createFlowerKit(THREE);
-  sparkles=kit.makeSparkles(150,VARIANTS[state.v].accent);
-  scene.add(sparkles);
-  butterflies=kit.makeButterflies(4,VARIANTS[state.v].accent,VARIANTS[state.v].petal);
-  if(butterflies)scene.add(butterflies);
-  if(kit.makeHalo){
-    halo=kit.makeHalo(VARIANTS[state.v].colors?VARIANTS[state.v].colors.main:VARIANTS[state.v].petal);
-    halo.position.set(0,0.45,-1.6);scene.add(halo);
-  }
+  ambient=createAmbientSystem(THREE,kit,{reducedMotion:reduced});
+  ambient.group.scale.setScalar(0.88);
+  scene.add(ambient.group);
   drag=createDragController(stageEl,{
     isUIEventTarget:e=>!!(e.target&&e.target.closest&&e.target.closest("button,input,textarea,.sheet,.controls a")),
     onDoubleTap:()=>{burstT=0;if(drag.addSpin)drag.addSpin(2.4);}
@@ -2110,11 +3946,22 @@ async function initGL(){
   addEventListener("resize",resize);
   glOK=true;
   showVariant(state.v);
-  document.body.classList.add("ready");
+  if(ambient&&ambient.prebuildIdle)ambient.prebuildIdle(VARIANTS);
+  window.__onFlowerStart=()=>{
+    if(current)current.visible=true;
+    bloomT=0;burstT=0;
+    if(ambient){ambient.group.visible=true;ambient.playEntrance();}
+    document.body.classList.add("ready");
+  };
+  window.__onFlowerHold=()=>{
+    if(current)current.visible=false;
+    if(ambient)ambient.group.visible=false;
+  };
+  if(!window.__bloomGate||window.__bloomGate.started)document.body.classList.add("ready");
   lastT=performance.now();
   rafId=requestAnimationFrame(loop);
   window.__bloom={state,get rotation(){return drag?drag.state.rotY:0},get glOK(){return glOK},
-    get built(){return bouquets.filter(Boolean).length}};
+    get built(){return bouquets.filter(Boolean).length},get ambientBuilt(){return ambient?ambient.builtCount:0},get song(){return state.song}};
 }
 function resize(){
   if(!renderer)return;
@@ -2124,6 +3971,7 @@ function resize(){
   camera.position.z=camera.aspect<0.62?9.4:(camera.aspect<1?8.4:7.2);
   camera.updateProjectionMatrix();
   if(kit&&kit.setViewport)kit.setViewport(renderer.domElement.height,camera.fov);
+  if(ambient)ambient.setViewport(renderer.domElement.height,camera.fov);
 }
 function loop(now){
   rafId=requestAnimationFrame(loop);
@@ -2145,7 +3993,8 @@ function loop(now){
     current.position.y=-0.16+d.draggingAmount*0.3+(reduced?0:Math.sin(t*0.9)*0.045);
   }
   ghostEl.style.transform=`translate(calc(-50% + ${(-d.rotY*26).toFixed(1)}px),-50%)`;
-  if(kit.updateAmbient&&!reduced)kit.updateAmbient(t,dt);
+  if(kit.updateAmbient)kit.updateAmbient(t,dt);
+  if(ambient)ambient.update(t,dt);
   if(window.__rimLight)window.__rimLight.color.set(VARIANTS[state.v].accent);
   renderer.render(scene,camera);
 }

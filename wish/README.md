@@ -1,26 +1,39 @@
-# bloom.2027 — Happy New Year Wish Website (v2, 3D)
+# bloom.2027 — Happy New Year Wish Website (v3)
 
 Phone-first wish website: **24 code-made glowing 3D flower variants** (Three.js,
-koi stock photo nahi). Phool ko finger se drag karke ghumao — drag karte waqt
-saara text chhup jata hai, sirf paane wale aur bhejne wale ka naam dikhta hai.
-Naam + apne words + bhejne wale ka naam customise karke WhatsApp par link share
-karo. Jisko wish milegi, woh bhi naam aur quote badal kar aage kisi teesre ko
-bhej sakega. Double-tap par bloom burst, pinch par zoom.
+koi stock photo nahi). Animated heart logo brand hai.
+
+## Recipient experience
+1. Song laga ho to pehle **"Wish kholo"** tap screen (naam + animated heart) —
+   tap karte hi chuna hua YouTube song part bajta hai.
+2. Phir **full-screen quote animation** — words ek-ek karke cinematic style me
+   aate hain, padhne ke baad dissolve hote hain.
+3. Phir **3D phool bloom** hota hai, har flower ke apne butterflies aur visuals
+   (hearts, girti pankhudiyan, fireflies, bokeh, pollen, stars aadi).
+4. Phool ko finger se drag karke ghumao — drag karte waqt saara text chhup
+   jata hai, sirf paane wale aur bhejne wale ka naam dikhta hai.
 
 ## Kaise use karein
-1. Website kholo, phool ko drag karke idhar-udhar ghuma kar dekho.
-2. Arrows se ya editor me se 24 flower variants me se chuno (switch instant hai,
-   saare bouquets pehle se bane hue hain).
-3. **Naam likho** dabao — jisko wish karna hai uska naam, apne words aur apna naam likho.
+1. **Naam likho** dabao — naam, apne words, bhejne wale ka naam, flower chuno.
+2. **Song lagao (YouTube)** — song ka link paste karo, slider se best part ka
+   start aur 15/30/45/60 sec duration chuno (WhatsApp story jaisa),
+   "Yeh part suno" se test karo.
+3. **Preview dekho** — bhejne se pehle poora recipient experience dekho.
 4. **WhatsApp par bhejo** ya **Link copy karo**. Poster photo bhi download hoti hai.
+   Jisko wish milegi, woh naam/quote badal kar aage kisi teesre ko bhej sakega.
 
-Link me sab pack ho jata hai: `?v=rose&to=Priya&from=Sachin+Gautam&msg=...`
+## Chhota share link
+`?v=1&t=Priya&m=...&y=<youtube-id>&s=30&d=30` — variant number, short keys,
+default sender/quote omit. Purane lambe links (`?v=rose&to=&from=&msg=`) bhi
+chalte hain. Koi URL shortener nahi.
 
 ## Design / credits
+- Quote intro cinematic devotional-video style text reveal se inspired hai.
 - Glowing code-made phoolon ki feel ka reference: @arpita_techai ki
   floating-flower-garden reel aur Argupta99/creative-code-reels repo
-  (style inspiration only — yahan ka code scratch se likha hai, us project ka
-  code/assets use nahi hue).
+  (style inspiration only — code scratch se likha hai).
 - Layout MotionSites ke cinematic slider pattern se inspired hai.
-- 3D: Three.js (CDN), instanced petals, emissive glow + sparkles + butterflies,
-  koi heavy post-processing nahi taaki phone par smooth chale.
+- 3D: Three.js (CDN), instanced petals, emissive glow, per-variant
+  butterflies + ambient particles, koi heavy post-processing nahi.
+- Song YouTube ke official IFrame player se bajta hai; kuch videos embed
+  band rakhte hain, unme wish bina song ke chalti hai.
