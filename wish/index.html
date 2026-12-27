@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>bloom 2027 — Happy New Year Wish</title>
+<meta name="description" content="24 flower variants ke saath Happy New Year 2027 wish bhejo — naam aur apne words likh kar, WhatsApp par share karo.">
+<meta property="og:title" content="Happy New Year 2027 — aapke liye ek phoolon bhari wish">
+<meta property="og:description" content="Naam likho, flower chuno, apne words jodo aur wish aage bhejo.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://commons.wikimedia.org/wiki/Special:FilePath/Bouquet_of_red_roses.jpg?width=1080">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='38' r='24' fill='%23e5384f'/%3E%3Ccircle cx='30' cy='62' r='20' fill='%23ff8fa3'/%3E%3Ccircle cx='70' cy='62' r='20' fill='%23ffb3c1'/%3E%3Ccircle cx='50' cy='55' r='13' fill='%23f4c95d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+html,body{background:#16060c}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#16060c; --accent:#f4c95d; --petal:#ff8fa3;
+  --ink:#fff8ee; --ink80:rgba(255,248,238,.82); --ink60:rgba(255,248,238,.62); --ink40:rgba(255,248,238,.42);
+  --glass:rgba(20,12,16,.38); --line:rgba(255,248,238,.22);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+body{font-family:Poppins,system-ui,sans-serif;color:var(--ink);overflow:hidden;height:100vh;height:100dvh;
+  -webkit-font-smoothing:antialiased;transition:background .9s var(--ease)}
+::selection{background:var(--accent);color:#1c0d12}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- stage ---------- */
+.stage{position:fixed;inset:0;overflow:hidden;background:var(--bg);transition:background .9s var(--ease);touch-action:pan-y}
+.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;
+  opacity:0;transform:scale(1.07);transition:opacity .9s var(--ease),transform 2.2s var(--ease)}
+.photo.on{opacity:1;transform:scale(1)}
+.photo.wipe{clip-path:inset(0 0 0 100%)}
+.photo.wipe-in{clip-path:inset(0 0 0 0);transition:clip-path .95s cubic-bezier(.65,0,.35,1),opacity .2s,transform 2.2s var(--ease)}
+.photo.wipe-l{clip-path:inset(0 100% 0 0)}
+.photo.wipe-l-in{clip-path:inset(0 0 0 0);transition:clip-path .95s cubic-bezier(.65,0,.35,1),opacity .2s,transform 2.2s var(--ease)}
+.scrim{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(10,4,8,.62) 0%,rgba(10,4,8,.18) 26%,rgba(10,4,8,0) 44%,rgba(10,4,8,.08) 58%,rgba(10,4,8,.72) 100%)}
+.grain{position:absolute;inset:-40px;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+#petals{position:absolute;inset:0;pointer-events:none}
+.year-ghost{position:absolute;left:50%;top:15.5%;transform:translateX(-50%);font-family:"Playfair Display",serif;
+  font-size:min(34vw,300px);font-weight:500;letter-spacing:-.04em;line-height:.85;color:transparent;
+  -webkit-text-stroke:1px rgba(255,248,238,.30);pointer-events:none;white-space:nowrap}
+
+/* ---------- chrome ---------- */
+.topbar{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;justify-content:space-between;align-items:center;
+  padding:calc(14px + env(safe-area-inset-top)) 20px 0;text-shadow:0 2px 16px rgba(0,0,0,.45)}
+.wordmark{font-family:"Playfair Display",serif;font-size:22px;font-weight:600;letter-spacing:-.02em}
+.wordmark em{font-style:italic;color:var(--accent)}
+.index{font-size:11px;letter-spacing:.28em;color:var(--ink80);font-variant-numeric:tabular-nums}
+.index b{color:var(--ink);font-weight:600}
+
+/* ---------- wish text ---------- */
+.wish{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:calc(64px + env(safe-area-inset-top)) 24px calc(198px + env(safe-area-inset-bottom));pointer-events:none}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.42em;color:var(--ink80);text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.eyebrow::before,.eyebrow::after{content:"";display:inline-block;width:26px;height:1px;background:var(--accent);
+  vertical-align:middle;margin:0 12px 3px}
+.to-name{font-family:"Playfair Display",serif;font-style:italic;font-weight:500;
+  font-size:clamp(40px,11.5vw,84px);line-height:1.02;letter-spacing:-.02em;margin-top:10px;
+  text-shadow:0 10px 38px rgba(0,0,0,.45);max-width:100%;overflow-wrap:break-word}
+.hny{font-family:"Playfair Display",serif;font-size:clamp(24px,6.4vw,40px);font-weight:500;letter-spacing:.01em;
+  margin-top:6px;text-shadow:0 6px 26px rgba(0,0,0,.5)}
+.hny em{font-style:italic;color:var(--accent)}
+.year{font-family:"Playfair Display",serif;font-weight:500;font-size:clamp(58px,17vw,132px);line-height:.95;
+  letter-spacing:.02em;color:var(--accent);text-shadow:0 14px 44px rgba(0,0,0,.5);margin-top:2px}
+.spacer{flex:1}
+.quote-card{max-width:min(520px,100%);background:var(--glass);border:1px solid var(--line);border-radius:22px;
+  padding:16px 20px 14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 18px 44px rgba(0,0,0,.32)}
+.quote{font-family:"Playfair Display",serif;font-style:italic;font-size:clamp(16.5px,4.6vw,21px);line-height:1.45;color:var(--ink)}
+.from{margin-top:9px;font-size:11px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--ink80)}
+.from b{color:var(--accent);font-weight:600}
+.flower-tag{margin-top:12px;font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink60);
+  text-shadow:0 2px 12px rgba(0,0,0,.55)}
+
+/* entrance */
+.rise{opacity:0;transform:translateY(26px);filter:blur(8px)}
+body.ready .rise{animation:rise .95s var(--ease) forwards;animation-delay:var(--d,0s)}
+@keyframes rise{to{opacity:1;transform:none;filter:none}}
+.swap .rise{animation:rise .8s var(--ease) forwards;animation-delay:var(--d,0s)}
+
+/* ---------- bottom controls ---------- */
+.controls{position:absolute;left:0;right:0;bottom:0;z-index:7;background:linear-gradient(180deg,transparent,rgba(10,4,8,.55) 34%);
+  padding:14px 18px calc(16px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:12px}
+.variant-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.arrow{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--glass);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:grid;place-items:center;flex:none;
+  transition:transform .2s,background .25s}
+.arrow:active{transform:scale(.93)}
+.arrow svg{width:19px;height:19px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.variant-name{text-align:center;min-width:0}
+.variant-name .vn{font-family:"Playfair Display",serif;font-style:italic;font-size:19px;line-height:1.1;
+  text-shadow:0 4px 18px rgba(0,0,0,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.variant-name .vu{font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--ink60);margin-top:2px;
+  text-shadow:0 2px 10px rgba(0,0,0,.55)}
+.dots{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;max-width:300px;margin:0 auto}
+.dots i{width:5px;height:5px;border-radius:50%;background:rgba(255,248,238,.32);transition:all .35s}
+.dots i.on{background:var(--accent);width:16px;border-radius:3px}
+.cta-row{display:flex;gap:10px}
+.btn{flex:1;min-height:52px;border-radius:999px;font-size:14.5px;font-weight:600;letter-spacing:.01em;
+  display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .18s,box-shadow .25s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--ink);color:#1c0d12;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.btn.glass{background:var(--glass);border:1px solid var(--line);color:var(--ink);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- editor sheet ---------- */
+.sheet-wrap{position:fixed;inset:0;z-index:20;visibility:hidden}
+.sheet-wrap.open{visibility:visible}
+.sheet-bg{position:absolute;inset:0;background:rgba(8,3,6,.55);opacity:0;transition:opacity .4s}
+.sheet-wrap.open .sheet-bg{opacity:1}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:#171016;border-radius:28px 28px 0 0;border-top:1px solid rgba(255,248,238,.14);
+  padding:12px 20px calc(20px + env(safe-area-inset-bottom));
+  transform:translateY(104%);transition:transform .55s cubic-bezier(.32,.72,0,1)}
+.sheet-wrap.open .sheet{transform:none}
+.grab{width:44px;height:5px;border-radius:3px;background:rgba(255,248,238,.28);margin:2px auto 14px}
+.sheet h2{font-family:"Playfair Display",serif;font-size:26px;font-weight:600;letter-spacing:-.01em}
+.sheet h2 em{font-style:italic;color:var(--accent)}
+.sheet .sub{font-size:13px;color:var(--ink60);margin:4px 0 18px;line-height:1.55}
+label.fl{display:block;font-size:10.5px;font-weight:600;letter-spacing:.26em;text-transform:uppercase;
+  color:var(--ink60);margin:16px 0 8px}
+.field{width:100%;background:rgba(255,248,238,.06);border:1px solid rgba(255,248,238,.16);border-radius:16px;
+  padding:14px 16px;font:inherit;font-size:16px;color:var(--ink);resize:none}
+.field::placeholder{color:rgba(255,248,238,.35)}
+.field:focus{border-color:var(--accent);outline:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{font-size:12.5px;padding:8px 13px;border-radius:999px;border:1px solid rgba(255,248,238,.2);
+  color:var(--ink80);transition:all .2s}
+.chip:active{transform:scale(.96)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#1c0d12;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:4px}
+.thumb{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:3/4;border:2px solid transparent;
+  padding:0;text-align:left;transition:transform .2s,border-color .2s;background:#241820}
+.thumb:active{transform:scale(.96)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb span{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 7px;font-size:10.5px;font-weight:600;
+  line-height:1.15;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.78))}
+.thumb.on{border-color:var(--accent)}
+.share-row{display:flex;gap:10px;margin-top:20px}
+.btn.wa{background:#25d366;color:#07271a}
+.btn.copy{background:rgba(255,248,238,.08);border:1px solid rgba(255,248,238,.2);color:var(--ink)}
+.poster-btn{width:100%;margin-top:10px;min-height:48px;border-radius:999px;border:1px dashed rgba(255,248,238,.3);
+  color:var(--ink80);font-size:13.5px;font-weight:500}
+.toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translate(-50%,16px);
+  z-index:30;background:var(--ink);color:#1c0d12;font-size:13.5px;font-weight:600;padding:12px 20px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:all .4s var(--ease);box-shadow:0 16px 40px rgba(0,0,0,.4);white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.credits{margin-top:18px;font-size:10.5px;line-height:1.6;color:rgba(255,248,238,.38)}
+.credits a{color:rgba(255,248,238,.55)}
+
+@media(min-width:760px){
+  .wish{padding-top:84px}
+  .controls{max-width:560px;margin:0 auto;width:100%}
+  .sheet{left:50%;right:auto;width:min(620px,94vw);transform:translate(-50%,104%);border-radius:28px 28px 0 0}
+  .sheet-wrap.open .sheet{transform:translate(-50%,0)}
+  .grid{grid-template-columns:repeat(6,1fr)}
+  .year-ghost{top:12%}
+}
+@media(prefers-reduced-motion:reduce){
+  .rise{opacity:1;transform:none;filter:none;animation:none!important}
+  .photo{transition:opacity .2s;transform:none}
+  .sheet,.sheet-bg{transition:none}
+}
+</style>
+</head>
+<body>
+<main class="stage" id="stage" aria-label="Happy New Year 2027 flower wish">
+  <img class="photo" id="photoA" alt="">
+  <img class="photo" id="photoB" alt="">
+  <div class="scrim"></div>
+    <canvas id="petals" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="wordmark">bloom<em>.</em>2027</div>
+    <div class="index"><b id="idxNow">01</b> / 24</div>
+  </header>
+
+  <section class="wish" id="wish">
+    <div class="eyebrow rise" style="--d:.05s">WISHING YOU A</div>
+    <h1 class="to-name rise" id="toName" style="--d:.15s">Aapke liye</h1>
+    <div class="hny rise" style="--d:.28s">Happy <em>New Year</em></div>
+    <div class="year rise" style="--d:.4s">2027</div>
+    <div class="spacer"></div>
+    <div class="quote-card rise" style="--d:.55s">
+      <p class="quote" id="quoteText"></p>
+      <div class="from">— <b id="fromName">Sachin Gautam</b> ki taraf se</div>
+    </div>
+    <div class="flower-tag rise" id="flowerTag" style="--d:.65s"></div>
+  </section>
+
+  <nav class="controls" aria-label="Controls">
+    <div class="variant-row">
+      <button class="arrow" id="prevBtn" aria-label="Pichhla flower">
+        <svg viewBox="0 0 24 24"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="variant-name">
+        <div class="vn" id="variantName">Red Rose</div>
+        <div class="vu" id="variantUse">Family · Elders</div>
+      </div>
+      <button class="arrow" id="nextBtn" aria-label="Agla flower">
+        <svg viewBox="0 0 24 24"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="cta-row">
+      <button class="btn primary" id="customBtn">
+        <svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span id="customLabel">Naam likho</span>
+      </button>
+      <button class="btn glass" id="shareBtn">
+        <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4.2M8.6 13.4l6.8 4.2"/></svg>
+        Share karo
+      </button>
+    </div>
+  </nav>
+</main>
+
+<div class="sheet-wrap" id="sheetWrap" role="dialog" aria-modal="true" aria-label="Wish customise karo">
+  <div class="sheet-bg" id="sheetBg"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <h2>Apni wish <em>banao</em></h2>
+    <p class="sub">Naam aur apne words likho, flower chuno — phir link WhatsApp par bhej do. Jisko bhejoge, woh bhi naam badal kar aage kisi aur ko bhej sakega.</p>
+
+    <label class="fl" for="inTo">Jisko wish karna hai, uska naam</label>
+    <input class="field" id="inTo" type="text" maxlength="40" placeholder="Jaise — Priya, Mummy, Rahul Sir" autocomplete="off">
+
+    <label class="fl" for="inMsg">Apne words (quote)</label>
+    <textarea class="field" id="inMsg" rows="3" maxlength="180" placeholder="Apni dil ki baat likho..."></textarea>
+    <div class="chips" id="quoteChips"></div>
+
+    <label class="fl" for="inFrom">Bhejne wale ka naam (tumhara naam)</label>
+    <input class="field" id="inFrom" type="text" maxlength="40" placeholder="Tumhara naam" autocomplete="off">
+
+    <label class="fl">Flower variant chuno — 24 options</label>
+    <div class="grid" id="variantGrid"></div>
+
+    <div class="share-row">
+      <button class="btn wa" id="waBtn">WhatsApp par bhejo</button>
+      <button class="btn copy" id="copyBtn">Link copy karo</button>
+    </div>
+    <button class="poster-btn" id="posterBtn">Poster photo download karo (status ke liye)</button>
+    <p class="credits" id="credits"></p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const VARIANTS=[
+{slug:"rose",name:"Red Rose",use:"Family · Elders",bg:"#2a0710",accent:"#f4c95d",petal:"#ff8fa3",quote:"आपके जीवन में सुख, शांति और समृद्धि हमेशा बनी रहे।"},
+{slug:"peony",name:"Pink Peony",use:"Sister · Friend",bg:"#2e1020",accent:"#ffd9a0",petal:"#ffb3c9",quote:"May your year bloom with love, laughter and new beginnings."},
+{slug:"sunflower",name:"Sunflower",use:"Friend · Motivation",bg:"#2b1a04",accent:"#ffd23f",petal:"#ffcf5c",quote:"2027 mein har din suraj ki tarah chamko — full energy, full success!"},
+{slug:"lavender",name:"Lavender",use:"Teacher · Respect",bg:"#14102e",accent:"#c9b8ff",petal:"#b79ced",quote:"May peace and wisdom guide every step of your new year."},
+{slug:"tulip",name:"Orange Tulip",use:"Colleague · Student",bg:"#2b1406",accent:"#ffb25c",petal:"#ff9e5e",quote:"Nayi umang, nayi raah — 2027 aapke liye khushiyon bhara ho."},
+{slug:"lotus",name:"Lotus",use:"Elders · Spiritual",bg:"#0c2422",accent:"#ffd9a0",petal:"#ffb3c9",quote:"मन शांत रहे, जीवन कमल की तरह खिलता रहे।"},
+{slug:"marigold",name:"Marigold Genda",use:"Family · Traditional",bg:"#2b1c03",accent:"#ffcf5c",petal:"#ffb703",quote:"Ghar mein khushhali, dil mein roshni — Happy New Year!"},
+{slug:"orchid",name:"Purple Orchid",use:"Special Person",bg:"#220a2e",accent:"#f0abfc",petal:"#e879f9",quote:"You deserve a year as rare and beautiful as you are."},
+{slug:"lily",name:"White Lily",use:"Teacher · Grace",bg:"#12241c",accent:"#f4e3b2",petal:"#ffffff",quote:"May grace and goodness follow you through all of 2027."},
+{slug:"cherry-blossom",name:"Cherry Blossom",use:"Friend · Sweet",bg:"#2e1220",accent:"#ffc2d4",petal:"#ffb7c5",quote:"Chhoti chhoti khushiyan, bade bade sapne — yahi ho 2027!"},
+{slug:"hibiscus",name:"Hibiscus Gudhal",use:"Mother · Elders",bg:"#2a0a12",accent:"#ffb25c",petal:"#ff6b81",quote:"माँ के आशीर्वाद जैसा सुकून मिले आपको हर दिन।"},
+{slug:"daisy",name:"Daisy",use:"Student · Fresh Start",bg:"#14260f",accent:"#ffe45c",petal:"#ffffff",quote:"Fresh start, fresh dreams — make 2027 your year!"},
+{slug:"dahlia",name:"Dahlia",use:"Success · Career",bg:"#2a0a24",accent:"#f9a8d4",petal:"#f472b6",quote:"Mehnat rang laye, har manzil aasan ho — Happy 2027!"},
+{slug:"hydrangea",name:"Blue Hydrangea",use:"Calm · Best Friend",bg:"#0d1b33",accent:"#93c5fd",petal:"#a5b4fc",quote:"May your 2027 be calm, clear and full of good people."},
+{slug:"iris",name:"Iris",use:"Respect · Mentor",bg:"#1c1033",accent:"#f4c95d",petal:"#a78bfa",quote:"Aapke margdarshan ke liye dhanyavaad — naya saal mubarak!"},
+{slug:"jasmine",name:"Jasmine Mogra",use:"Family · Peace",bg:"#0a2018",accent:"#d9f99d",petal:"#ffffff",quote:"मोगरे की ख़ुशबू जैसी मीठी हो आपकी हर सुबह।"},
+{slug:"bougainvillea",name:"Bougainvillea",use:"Vibrant Friend",bg:"#2b0a1e",accent:"#f9a8d4",petal:"#ec4899",quote:"Rangon bhara saal ho — dhamaka har din, tension kabhi nahi!"},
+{slug:"poppy",name:"Poppy",use:"Courage · New Start",bg:"#2b1006",accent:"#ffb25c",petal:"#fb7185",quote:"Himmat se shuru karo, 2027 tumhara intezaar kar raha hai."},
+{slug:"carnation",name:"Carnation",use:"Love · Care",bg:"#2a0f1c",accent:"#fbcfe8",petal:"#f9a8d4",quote:"Sending you love and warm wishes for a beautiful 2027."},
+{slug:"magnolia",name:"Magnolia",use:"Elegant · Elder",bg:"#1c2412",accent:"#f4e3b2",petal:"#fff7ed",quote:"सादगी और सम्मान से भरा हो आपका नया वर्ष।"},
+{slug:"camellia",name:"Camellia",use:"Special · Premium",bg:"#240d14",accent:"#fda4af",petal:"#fb7185",quote:"A premium year for a premium person — Happy New Year 2027!"},
+{slug:"zinnia",name:"Zinnia",use:"Joy · Cousin",bg:"#2b1403",accent:"#ffd23f",petal:"#fb923c",quote:"Hasna, khelna, aage badhna — bas yahi ho poora 2027!"},
+{slug:"aster",name:"Aster",use:"Star · Achiever",bg:"#171233",accent:"#fde68a",petal:"#a78bfa",quote:"You are a star — 2027 mein aur zyada chamko!"},
+{slug:"delphinium",name:"Delphinium",use:"Dreamer · Student",bg:"#0b1e33",accent:"#93c5fd",petal:"#60a5fa",quote:"Sapne bade rakho, aasman chhoona hai 2027 mein!"}
+];
+const IMG={"rose":"https://commons.wikimedia.org/wiki/Special:FilePath/Bouquet_of_red_roses.jpg?width=1080","peony":"https://commons.wikimedia.org/wiki/Special:FilePath/Pink_Rose_in_Brooklyn_botanic_garden.jpg?width=1080","sunflower":"https://commons.wikimedia.org/wiki/Special:FilePath/Close-up_photographs_of_sunflowers_in_Bulacan_05.jpg?width=1080","lavender":"https://commons.wikimedia.org/wiki/Special:FilePath/Lavandula_angustifolia_-_lavender_-_Lavendel_-_01.jpg?width=1080","tulip":"https://commons.wikimedia.org/wiki/Special:FilePath/Giving_the_gift_of_graceful_tulips_%28Unsplash%29.jpg?width=1080","lotus":"https://commons.wikimedia.org/wiki/Special:FilePath/Lotus_flower_thailand.jpg?width=1080","marigold":"https://commons.wikimedia.org/wiki/Special:FilePath/Tagetes_patula_%28Orange_marigold%29%2C_Dhaka%2CBangladesh_111209_147.jpg?width=1080","orchid":"https://commons.wikimedia.org/wiki/Special:FilePath/Orchid_Flower_2026_02.tif?width=1080","lily":"https://commons.wikimedia.org/wiki/Special:FilePath/White_Lily_Flower_-_AFD.jpg?width=1080","cherry-blossom":"https://commons.wikimedia.org/wiki/Special:FilePath/Prunus_serrulata_Kanzan_blossom_Jardin_des_Plantes_2013-04-20_n1.jpg?width=1080","hibiscus":"https://commons.wikimedia.org/wiki/Special:FilePath/Red_hibiscus_flower%28tropical_hibiscus%29.jpg?width=1080","daisy":"https://commons.wikimedia.org/wiki/Special:FilePath/20240513_Ox-eye_daisy_Jastrun_w%C5%82a%C5%9Bciwy_Leucanthemum_vulgare_Franciscan_Garden_Panewniki.jpg?width=1080","dahlia":"https://commons.wikimedia.org/wiki/Special:FilePath/Dahlia_Flower_7.jpg?width=1080","hydrangea":"https://commons.wikimedia.org/wiki/Special:FilePath/Blue%2C_Purple%2C_and_Pink_Hydrangea.jpg?width=1080","iris":"https://commons.wikimedia.org/wiki/Special:FilePath/Iris_cv._bearded_dark_purple_%28X-2649-E%29_Flowers.JPG?width=1080","jasmine":"https://commons.wikimedia.org/wiki/Special:FilePath/Tabernaemontana_divaricata_flower_in_Dhaka%2C_Bangladesh.jpg?width=1080","bougainvillea":"https://commons.wikimedia.org/wiki/Special:FilePath/Bikashdebphotography_of_Pink_Bougainvillea.jpg?width=1080","poppy":"https://commons.wikimedia.org/wiki/Special:FilePath/Papaver_rhoeas_LC0050.jpg?width=1080","carnation":"https://commons.wikimedia.org/wiki/Special:FilePath/Carnation_%28Dianthus_Caryophilus%29_on_May_24%2C_2023.jpg?width=1080","magnolia":"https://commons.wikimedia.org/wiki/Special:FilePath/Southern_Magnolia_%27Little_Gem%27_flower_summer.jpg?width=1080","camellia":"https://commons.wikimedia.org/wiki/Special:FilePath/Camellia_japonica_flower_with_raindrops_in_the_sun.jpg?width=1080","zinnia":"https://commons.wikimedia.org/wiki/Special:FilePath/Painted_lady_on_zinnia_in_BBG_%2884611%29.jpg?width=1080","aster":"https://commons.wikimedia.org/wiki/Special:FilePath/Symphyotrichum_novae-angliae3.jpg?width=1080","delphinium":"https://commons.wikimedia.org/wiki/Special:FilePath/Delphinium_elatum_%27Guardian_Blue%27_JRVdH_01.jpg?width=1080"};
+const READY_QUOTES=[
+"आपके जीवन में सुख, शांति और समृद्धि हमेशा बनी रहे।",
+"Naya saal, nayi ummeed — har din khushiyon se bhara ho!",
+"May 2027 bring you health, happiness and everything you wished for.",
+"मेहनत रंग लाए, हर मंज़िल आसान हो — Happy New Year!",
+"Phoolon ki tarah khilte raho, khushbu ki tarah failte raho.",
+"Wishing you 365 days of laughter, love and success!"
+];
+
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const state={
+  v:Math.max(0,VARIANTS.findIndex(x=>x.slug===params.get("v"))),
+  to:(params.get("to")||"").slice(0,40),
+  from:(params.get("from")||"Sachin Gautam").slice(0,40),
+  msg:(params.get("msg")||"").slice(0,180),
+  received:params.has("to")||params.has("msg")
+};
+if(state.v<0)state.v=0;
+let front=$("photoA"),back=$("photoB"),animating=false;
+
+function imgSrc(v){return IMG[v.slug]}
+function applyTheme(v){
+  document.documentElement.style.setProperty("--bg",v.bg);
+  document.documentElement.style.setProperty("--accent",v.accent);
+  document.documentElement.style.setProperty("--petal",v.petal);
+  document.body.style.background=v.bg;
+  $("stage").style.background=v.bg;
+}
+function renderText(){
+  const v=VARIANTS[state.v];
+  $("toName").textContent=state.to?state.to:"Aapke liye";
+  $("quoteText").textContent=state.msg||v.quote;
+  $("fromName").textContent=state.from||"Sachin Gautam";
+  $("variantName").textContent=v.name;
+  $("variantUse").textContent=v.use;
+  $("flowerTag").textContent="✦ "+v.name+" ✦";
+  $("idxNow").textContent=String(state.v+1).padStart(2,"0");
+  document.querySelectorAll(".dots i").forEach((d,i)=>d.classList.toggle("on",i===state.v));
+  document.querySelectorAll(".thumb").forEach((t,i)=>t.classList.toggle("on",i===state.v));
+  document.title=(state.to?state.to+" ke liye — ":"")+"Happy New Year 2027 · bloom.2027";
+}
+function showVariant(i,dir=1,first=false){
+  state.v=(i+VARIANTS.length)%VARIANTS.length;
+  const v=VARIANTS[state.v];
+  applyTheme(v);renderText();petalColor=v.petal;
+  if(first){
+    front.src=imgSrc(v);front.alt=v.name+" flower";
+    front.onload=()=>{front.classList.add("on");document.body.classList.add("ready")};
+    if(front.complete&&front.naturalWidth){front.classList.add("on");document.body.classList.add("ready")}
+    return;
+  }
+  if(animating)return;animating=true;
+  back.src=imgSrc(v);back.alt=v.name+" flower";
+  const start=()=>{
+    back.className="photo on "+(dir>0?"wipe":"wipe-l");
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      back.classList.add(dir>0?"wipe-in":"wipe-l-in");
+      const wish=$("wish");wish.classList.remove("swap");void wish.offsetWidth;wish.classList.add("swap");
+      setTimeout(()=>{
+        front.className="photo";front.removeAttribute("src");
+        [front,back]=[back,front];
+        front.className="photo on";
+        animating=false;
+      },1000);
+    }));
+  };
+  if(back.complete&&back.naturalWidth)start();else back.onload=start;
+  /* preload neighbours */
+  [1,-1].forEach(d=>{const im=new Image();im.src=imgSrc(VARIANTS[(state.v+d+VARIANTS.length)%VARIANTS.length])});
+}
+
+/* dots + grid + chips */
+$("dots").innerHTML=VARIANTS.map(()=>"<i></i>").join("");
+$("variantGrid").innerHTML=VARIANTS.map((v,i)=>
+  `<button class="thumb" data-i="${i}" aria-label="${v.name} chuno"><img loading="lazy" src="${imgSrc(v)}" alt="${v.name}"><span>${v.name}</span></button>`).join("");
+$("quoteChips").innerHTML=READY_QUOTES.map((q,i)=>`<button class="chip" data-q="${i}">${["Hindi wish","Nayi ummeed","English","Mehnat","Phool","365 din"][i]}</button>`).join("");
+$("credits").innerHTML='Flower photos: Wikimedia Commons ke photographers (CC / public domain). Credits: <a href="CREDITS.md">CREDITS.md</a>. Design MotionSites ke cinematic slider pattern se inspired hai.';
+
+document.querySelectorAll(".thumb").forEach(t=>t.addEventListener("click",()=>{
+  const i=+t.dataset.i;showVariant(i,i>state.v?1:-1);
+}));
+document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{
+  state.msg=READY_QUOTES[+c.dataset.q];$("inMsg").value=state.msg;renderText();markChips();
+}));
+function markChips(){
+  document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",READY_QUOTES[+c.dataset.q]===state.msg));
+}
+
+/* editor */
+const sheetWrap=$("sheetWrap");
+function openSheet(chain=false){
+  if(chain){ /* recipient becomes sender for the next person */
+    state.from=state.to||state.from;state.to="";state.msg="";
+  }
+  $("inTo").value=state.to;$("inFrom").value=state.from;$("inMsg").value=state.msg;
+  markChips();renderText();
+  sheetWrap.classList.add("open");
+  setTimeout(()=>$("inTo").focus({preventScroll:true}),450);
+}
+function closeSheet(){sheetWrap.classList.remove("open")}
+$("sheetBg").addEventListener("click",closeSheet);
+$("customBtn").addEventListener("click",()=>openSheet(state.received));
+if(state.received)$("customLabel").textContent="Apna wish banao";
+$("inTo").addEventListener("input",e=>{state.to=e.target.value.slice(0,40);renderText()});
+$("inFrom").addEventListener("input",e=>{state.from=e.target.value.slice(0,40);renderText()});
+$("inMsg").addEventListener("input",e=>{state.msg=e.target.value.slice(0,180);renderText();markChips()});
+
+/* share */
+function shareURL(){
+  const u=new URL(location.href.split("?")[0].split("#")[0]);
+  u.searchParams.set("v",VARIANTS[state.v].slug);
+  if(state.to)u.searchParams.set("to",state.to);
+  if(state.from)u.searchParams.set("from",state.from);
+  if(state.msg)u.searchParams.set("msg",state.msg);
+  return u.toString();
+}
+function shareText(){
+  const who=state.to?state.to+", ":"";
+  return who+"aapke liye ek phoolon bhari Happy New Year 2027 wish hai 🌸\n"+shareURL();
+}
+let toastTimer;
+function toast(msg){
+  const t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600);
+}
+async function copyLink(){
+  try{await navigator.clipboard.writeText(shareURL());toast("Link copy ho gaya ✓ Ab bhej do")}
+  catch(e){
+    const ta=document.createElement("textarea");ta.value=shareURL();document.body.appendChild(ta);
+    ta.select();document.execCommand("copy");ta.remove();toast("Link copy ho gaya ✓");
+  }
+}
+$("copyBtn").addEventListener("click",copyLink);
+$("waBtn").addEventListener("click",()=>{
+  window.open("https://wa.me/?text="+encodeURIComponent(shareText()),"_blank");
+});
+$("shareBtn").addEventListener("click",async()=>{
+  if(navigator.share){
+    try{await navigator.share({title:"Happy New Year 2027",text:shareText(),url:shareURL()});return}
+    catch(e){if(e.name==="AbortError")return}
+  }
+  copyLink();
+});
+
+/* poster download */
+$("posterBtn").addEventListener("click",async()=>{
+  toast("Poster ban raha hai...");
+  const v=VARIANTS[state.v],W=1080,H=1920;
+  const c=document.createElement("canvas");c.width=W;c.height=H;
+  const x=c.getContext("2d");
+  const im=new Image();im.crossOrigin="anonymous";im.src=imgSrc(v);
+  await im.decode().catch(()=>new Promise(r=>{im.onload=r}));
+  const s=Math.max(W/im.naturalWidth,H/im.naturalHeight);
+  x.drawImage(im,(W-im.naturalWidth*s)/2,(H-im.naturalHeight*s)/2,im.naturalWidth*s,im.naturalHeight*s);
+  const g=x.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,"rgba(10,4,8,.66)");g.addColorStop(.32,"rgba(10,4,8,.12)");
+  g.addColorStop(.6,"rgba(10,4,8,.05)");g.addColorStop(1,"rgba(10,4,8,.78)");
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.textAlign="center";x.fillStyle="#fff8ee";
+  x.font="600 34px Poppins";x.fillText("W I S H I N G   Y O U   A",W/2,190);
+  x.font="italic 500 104px 'Playfair Display'";
+  x.fillText(state.to||"Aapke liye",W/2,320,W-120);
+  x.font="500 62px 'Playfair Display'";x.fillText("Happy New Year",W/2,410);
+  x.font="500 210px 'Playfair Display'";x.fillStyle=v.accent;x.fillText("2027",W/2,620);
+  x.fillStyle="#fff8ee";x.font="italic 500 46px 'Playfair Display'";
+  const words=(state.msg||v.quote).split(" ");let line="",ly=1560;
+  const lines=[];
+  for(const w of words){if(x.measureText(line+" "+w).width>W-200){lines.push(line);line=w}else line=line?line+" "+w:w}
+  lines.push(line);
+  lines.slice(0,4).forEach(l=>{x.fillText(l,W/2,ly);ly+=62});
+  x.font="600 32px Poppins";x.fillStyle=v.accent;
+  x.fillText("— "+(state.from||"Sachin Gautam").toUpperCase()+" KI TARAF SE",W/2,ly+36,W-140);
+  const a=document.createElement("a");
+  a.download="happy-new-year-2027-"+v.slug+".jpg";
+  a.href=c.toDataURL("image/jpeg",.92);a.click();
+  toast("Poster download ho gaya ✓");
+});
+
+/* navigation */
+$("nextBtn").addEventListener("click",()=>showVariant(state.v+1,1));
+$("prevBtn").addEventListener("click",()=>showVariant(state.v-1,-1));
+addEventListener("keydown",e=>{
+  if(e.key==="ArrowRight")showVariant(state.v+1,1);
+  if(e.key==="ArrowLeft")showVariant(state.v-1,-1);
+  if(e.key==="Escape")closeSheet();
+});
+let tx=0,ty=0;
+$("stage").addEventListener("pointerdown",e=>{tx=e.clientX;ty=e.clientY});
+$("stage").addEventListener("pointerup",e=>{
+  const dx=e.clientX-tx,dy=e.clientY-ty;
+  if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy))showVariant(state.v+(dx<0?1:-1),dx<0?1:-1);
+});
+
+/* falling petals */
+const pc=$("petals"),px=pc.getContext("2d");
+let petalColor=VARIANTS[state.v].petal,petals=[];
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function sizePetals(){
+  pc.width=innerWidth*devicePixelRatio;pc.height=innerHeight*devicePixelRatio;
+  px.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+}
+function makePetals(){
+  petals=Array.from({length:26},()=>({
+    x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+    r:4+Math.random()*7,a:Math.random()*Math.PI*2,
+    vy:.35+Math.random()*.75,ph:Math.random()*Math.PI*2,sw:.6+Math.random()*1.4,
+    o:.28+Math.random()*.42
+  }));
+}
+function drawPetals(t){
+  px.clearRect(0,0,innerWidth,innerHeight);
+  for(const p of petals){
+    p.y+=p.vy;p.a+=.008;p.x+=Math.sin(t/1400*p.sw+p.ph)*.55;
+    if(p.y>innerHeight+24){p.y=-24;p.x=Math.random()*innerWidth}
+    px.save();px.translate(p.x,p.y);px.rotate(p.a);px.globalAlpha=p.o;
+    px.fillStyle=petalColor;
+    px.beginPath();
+    px.moveTo(0,-p.r);
+    px.bezierCurveTo(p.r*.85,-p.r*.45,p.r*.7,p.r*.65,0,p.r);
+    px.bezierCurveTo(-p.r*.7,p.r*.65,-p.r*.85,-p.r*.45,0,-p.r);
+    px.fill();px.restore();
+  }
+  if(!reduced)requestAnimationFrame(drawPetals);
+}
+sizePetals();makePetals();
+addEventListener("resize",()=>{sizePetals();makePetals()});
+if(reduced)drawPetals(0);else requestAnimationFrame(drawPetals);
+
+showVariant(state.v,1,true);
+setTimeout(()=>document.body.classList.add("ready"),1600); /* failsafe */
+</script>
+</body>
+</html>
