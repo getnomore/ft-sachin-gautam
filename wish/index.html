@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- SAM-WISH-V6 — 3-layer mixed particles, 30 alag butterflies poori screen, quote->particles+swarm+light->flower transition (v5: naam upar+clamped, song video sirf editor me, detailed flowers+adaptive, aurora bg; v4: SAM+fullscreen+ghost naam; v3: intro+song+short link) — v5 marker tha:  naam upar+clamped, song video sirf editor me, detailed flowers+adaptive quality, moving aurora background (v4: SAM wordmark + fullscreen + ghost naam; v3: intro quote + butterflies + song + short link) -->
+<!-- SAM-WISH-V7 — Birthday mode (10 detailed cakes, cake cut -> gift box photo, confetti/balloon transition, occasion selector, o=b short link) + v6:  — 3-layer mixed particles, 30 alag butterflies poori screen, quote->particles+swarm+light->flower transition (v5: naam upar+clamped, song video sirf editor me, detailed flowers+adaptive, aurora bg; v4: SAM+fullscreen+ghost naam; v3: intro+song+short link) — v5 marker tha:  naam upar+clamped, song video sirf editor me, detailed flowers+adaptive quality, moving aurora background (v4: SAM wordmark + fullscreen + ghost naam; v3: intro quote + butterflies + song + short link) -->
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SAM — Happy New Year 2027 Wish</title>
+<title>SAM — aapke liye ek wish</title>
 <meta name="theme-color" content="#16060c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,8 +12,8 @@
 <meta name="apple-mobile-web-app-title" content="SAM">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.svg">
-<meta name="description" content="24 3D flower variants ke saath Happy New Year 2027 wish bhejo — phool ko drag karke ghumao, naam aur apne words likho, WhatsApp par share karo.">
-<meta property="og:title" content="SAM · Happy New Year 2027 — aapke liye ek phoolon bhari wish">
+<meta name="description" content="3D phoolon ke saath New Year wish ya detailed cake ke saath Birthday wish bhejo — naam, apne words, gaana aur photo gift, WhatsApp par share karo.">
+<meta property="og:title" content="SAM · aapke liye ek khaas wish — khol kar dekho">
 <meta property="og:description" content="3D phool ko drag karke dekho, naam likho, apne words jodo aur wish aage bhejo.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='38' r='24' fill='%23e5384f'/%3E%3Ccircle cx='30' cy='62' r='20' fill='%23ff8fa3'/%3E%3Ccircle cx='70' cy='62' r='20' fill='%23ffb3c1'/%3E%3Ccircle cx='50' cy='55' r='13' fill='%23f4c95d'/%3E%3C/svg%3E">
@@ -518,10 +518,233 @@ body.dragging .fs-btn{opacity:0;pointer-events:none}
   .heart-beat,.heart-orbit,.tap-open{animation:none!important}
 }
 
+/* ===== v7 mode UI ===== */ block ko main <style> ke end me paste karo (sheet CSS ke baad).
+    2) OCCASION SELECTOR ko sheet me <div class="grab"></div> ke turant baad,
+       <h2> se PEHLE paste karo.
+    3) BIRTHDAY PHOTO BLOCK ko variantGrid wale block ke BAAD aur song-box
+       wale <label class="fl" for="ytLink"> se PEHLE paste karo.
+       Default hidden hai — sirf occasion==='bd' par hidden hatao.
+    4) CAKE KAATO button ko </main> ke BAAD (tapScreen se pehle) paste karo.
+       Default hidden — birthday recipient/preview me intro khatm hone par
+       dikhao, cut ho jaane par phir chhupao.
+  Koi nayi dependency nahi. Rang/font site ke existing CSS vars se aate hain
+  (--accent variant ke hisaab se badalta hai, isliye selected state hamesha
+  current flower/cake ke accent me dikhega).
+======================================================================= -->
+<style>
+/* ===== v7: occasion selector (New Year / Birthday) ===== */
+.occ-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 16px}
+.occ-card{position:relative;min-height:76px;border-radius:20px;padding:14px 14px 12px;text-align:left;
+  border:1px solid rgba(255,248,238,.16);background:rgba(255,248,238,.05);color:var(--ink80);
+  display:flex;flex-direction:column;gap:3px;transition:transform .18s,border-color .18s,background .18s}
+.occ-card:active{transform:scale(.97)}
+.occ-card svg{width:26px;height:26px;fill:none;stroke:var(--ink60);stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round;margin-bottom:4px;transition:stroke .18s}
+.occ-card .occ-name{font-family:"Playfair Display",serif;font-size:19px;font-weight:600;
+  line-height:1.1;color:var(--ink)}
+.occ-card .occ-sub{font-size:11px;line-height:1.4;color:var(--ink60)}
+.occ-card .occ-check{position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:50%;
+  border:1px solid rgba(255,248,238,.28);display:grid;place-items:center;
+  font-size:11px;font-weight:600;color:transparent;transition:all .18s}
+.occ-card.on{border-color:var(--accent);
+  background:linear-gradient(160deg,rgba(255,248,238,.11),rgba(255,248,238,.04));
+  box-shadow:0 10px 28px rgba(0,0,0,.32),inset 0 0 0 1px var(--accent)}
+.occ-card.on svg{stroke:var(--accent)}
+.occ-card.on .occ-check{background:var(--accent);border-color:var(--accent);color:#1c0d12}
+@media(max-width:360px){.occ-card .occ-name{font-size:17px}.occ-card{padding:12px}}
+
+/* ===== v7: birthday photo gift (editor, sirf bd mode) ===== */
+.bd-photo[hidden]{display:none}
+.bd-photo-box{border:1px solid rgba(255,248,238,.14);border-radius:20px;padding:16px;
+  background:rgba(255,248,238,.04)}
+.bd-upload{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+  min-height:52px;border-radius:999px;border:1px dashed rgba(255,248,238,.34);
+  color:var(--ink);font-size:14px;font-weight:600;cursor:pointer;padding:0 16px;text-align:center;
+  transition:transform .16s,border-color .16s}
+.bd-upload:active{transform:scale(.98)}
+.bd-upload svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--accent);
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bd-photo-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap}
+.bd-photo-input:focus-visible+.bd-upload{outline:2px solid var(--accent);outline-offset:2px}
+.bd-preview-row{display:flex;gap:12px;align-items:center;margin-top:14px}
+.bd-preview-row[hidden]{display:none}
+.bd-thumb{width:64px;height:64px;flex:none;border-radius:16px;object-fit:cover;
+  border:1px solid rgba(255,248,238,.22);background:rgba(255,248,238,.06)}
+.bd-preview-meta{min-width:0;flex:1}
+.bd-preview-meta .bd-ok{font-size:13px;font-weight:600;color:var(--ink)}
+.bd-preview-meta .bd-ok-sub{font-size:11.5px;line-height:1.45;color:var(--ink60);margin-top:2px}
+.bd-remove{min-height:44px;padding:0 14px;border-radius:999px;flex:none;
+  border:1px solid rgba(255,248,238,.22);color:var(--ink80);font-size:12.5px;font-weight:600}
+.bd-remove:active{transform:scale(.96)}
+.bd-caption{margin-top:14px}
+.bd-status{font-size:12px;line-height:1.55;color:var(--ink60);margin-top:10px;min-height:18px}
+.bd-status.warn{color:#ffb25c}
+.bd-status.ok{color:var(--accent)}
+.bd-privacy{font-size:11.5px;line-height:1.55;color:var(--ink40);margin-top:6px}
+
+/* ===== v7: recipient "Cake kaato" button =====
+   Stage ke upar, controls ke theek upar centre me. .hideable class ki wajah
+   se drag ke dauraan khud gayab ho jata hai (existing body.dragging rule). */
+.cake-cut{position:fixed;left:50%;z-index:9;
+  bottom:calc(196px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  min-height:56px;padding:0 30px;border-radius:999px;white-space:nowrap;
+  background:var(--ink);color:#1c0d12;font-size:15.5px;font-weight:600;
+  display:flex;align-items:center;gap:10px;
+  box-shadow:0 16px 40px rgba(0,0,0,.45),0 0 0 1px rgba(255,248,238,.25);
+  animation:cakeCutPulse 2.2s ease-in-out infinite}
+.cake-cut[hidden]{display:none}
+.cake-cut svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round}
+.cake-cut:active{transform:translateX(-50%) scale(.96)}
+body.dragging .cake-cut{transform:translateX(-50%) translateY(8px)}
+@keyframes cakeCutPulse{
+  0%,100%{box-shadow:0 16px 40px rgba(0,0,0,.45),0 0 0 0 rgba(255,248,238,.28)}
+  50%{box-shadow:0 16px 40px rgba(0,0,0,.45),0 0 0 12px rgba(255,248,238,0)}}
+@media(prefers-reduced-motion:reduce){
+  .occ-card,.bd-upload,.bd-remove{transition:none}
+  .cake-cut{animation:none}
+}
+
+/* ===== v7 gift ===== */
+/* SAM wish v7 — Birthday gift/cake/photo. All classes bd- prefixed.
+   Dark premium, phone-first. Coordinator: paste into index.html <style>. */
+
+.bd-gift-overlay{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:18px;padding:24px 18px;
+  background:radial-gradient(120% 90% at 50% 0%,rgba(90,40,120,.55),rgba(8,6,18,.94) 65%);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  opacity:0;transition:opacity .28s ease;overflow:hidden}
+.bd-gift-overlay.bd-open{opacity:1}
+.bd-gift-close{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;
+  width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.28);
+  background:rgba(255,255,255,.08);color:#fff;font-size:18px;cursor:pointer;z-index:5}
+.bd-gift-close:focus-visible,.bd-gift-box:focus-visible,.bd-cake:focus-visible,
+.bd-cake-done:focus-visible{outline:2px solid #ffd166;outline-offset:3px}
+
+/* ---- gift box ---- */
+.bd-gift-stage{position:relative;display:flex;align-items:center;justify-content:center;
+  transition:opacity .4s ease,transform .4s ease}
+.bd-gift-stage-hide{opacity:0;transform:scale(.7) translateY(30px);pointer-events:none;
+  position:absolute}
+.bd-gift-glow{position:absolute;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,209,102,.5),rgba(255,93,143,.18) 55%,transparent 72%);
+  animation:bd-pulse 2.2s ease-in-out infinite}
+@keyframes bd-pulse{0%,100%{transform:scale(.92);opacity:.75}50%{transform:scale(1.08);opacity:1}}
+.bd-gift-box{position:relative;width:190px;height:200px;background:none;border:0;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;animation:bd-wiggle 1.6s ease-in-out infinite;
+  transform-origin:50% 90%}
+@keyframes bd-wiggle{0%,100%{transform:rotate(0)}8%{transform:rotate(-3.5deg)}
+  16%{transform:rotate(3.5deg)}24%{transform:rotate(-2deg)}32%{transform:rotate(0)}}
+.bd-gift-body{position:absolute;left:12px;right:12px;bottom:0;height:138px;border-radius:10px;
+  background:linear-gradient(160deg,#ff5d8f,#c9184a 70%);
+  box-shadow:inset 0 -18px 28px rgba(0,0,0,.35),inset 14px 0 24px rgba(255,255,255,.14),
+  0 24px 44px rgba(0,0,0,.5);overflow:hidden}
+.bd-gift-ribbon-v{position:absolute;top:0;bottom:0;left:50%;width:34px;transform:translateX(-50%);
+  background:linear-gradient(90deg,#e8a90c,#ffd166 45%,#fff3c4 55%,#ffd166)}
+.bd-gift-lid{position:absolute;left:0;right:0;bottom:132px;height:52px;border-radius:10px;z-index:2;
+  background:linear-gradient(160deg,#ff7aa8,#e53888 70%);
+  box-shadow:inset 0 -10px 18px rgba(0,0,0,.3),0 10px 22px rgba(0,0,0,.4);
+  transition:transform .75s cubic-bezier(.2,1.4,.4,1),opacity .6s ease}
+.bd-gift-lid::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:34px;
+  transform:translateX(-50%);background:linear-gradient(90deg,#e8a90c,#ffd166 45%,#fff3c4 55%,#ffd166)}
+.bd-gift-bow{position:absolute;left:50%;top:-26px;width:64px;height:34px;transform:translateX(-50%)}
+.bd-gift-bow::before,.bd-gift-bow::after{content:"";position:absolute;top:2px;width:34px;height:30px;
+  border:7px solid #ffd166;border-radius:50% 50% 50% 50%/60% 60% 40% 40%}
+.bd-gift-bow::before{left:-4px;transform:rotate(-24deg)}
+.bd-gift-bow::after{right:-4px;transform:rotate(24deg)}
+.bd-gift-box.bd-gift-opened{animation:none;cursor:default}
+.bd-gift-box.bd-gift-opened .bd-gift-lid{transform:translate(120px,-190px) rotate(38deg);opacity:0}
+.bd-gift-hint{color:#ffe9f3;font-size:17px;font-weight:600;letter-spacing:.02em;
+  text-shadow:0 2px 14px rgba(0,0,0,.6);transition:opacity .3s ease;text-align:center}
+.bd-gift-hint-hide{opacity:0}
+
+/* ---- reveal: polaroid / card ---- */
+.bd-gift-reveal{display:flex;justify-content:center;max-height:100%;
+  opacity:0;transform:translateY(46px) scale(.92) rotate(-2deg);
+  transition:opacity .55s ease,transform .65s cubic-bezier(.2,1.3,.4,1)}
+.bd-gift-reveal-show{opacity:1;transform:translateY(0) scale(1) rotate(-1.2deg)}
+.bd-polaroid{margin:0;background:#fffdf7;padding:12px 12px 16px;border-radius:6px;
+  width:min(86vw,340px);box-shadow:0 30px 60px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.06)}
+.bd-polaroid-img{display:block;width:100%;max-height:52vh;object-fit:cover;border-radius:3px;
+  background:#eee}
+.bd-polaroid-cap{margin-top:12px;text-align:center;color:#33272e;font-size:19px;font-weight:700;
+  font-family:"Segoe Script","Comic Sans MS",cursive,sans-serif;overflow-wrap:anywhere}
+.bd-gift-card{background:linear-gradient(165deg,#fff8ec,#ffe3ef);border-radius:18px;
+  width:min(86vw,340px);padding:30px 24px;text-align:center;
+  box-shadow:0 30px 60px rgba(0,0,0,.55)}
+.bd-gift-card-emoji{font-size:54px;line-height:1}
+.bd-gift-card-quote{margin-top:14px;color:#4a2438;font-size:19px;line-height:1.55;font-weight:600}
+.bd-gift-from{margin-top:12px;text-align:center;color:#8a5a72;font-size:15px;font-weight:600;
+  overflow-wrap:anywhere}
+.bd-polaroid .bd-gift-from{color:#9a7b8a}
+
+/* ---- confetti + balloons ---- */
+.bd-confetti-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.bd-balloon-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+.bd-balloon{position:absolute;bottom:-130px;border-radius:50% 50% 50% 50%/55% 55% 45% 45%;
+  opacity:.92;animation:bd-balloon-rise linear forwards}
+.bd-balloon::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:56px;
+  background:rgba(255,255,255,.55)}
+.bd-balloon::before{content:"";position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);
+  border:5px solid transparent;border-bottom:7px solid rgba(0,0,0,.18)}
+@keyframes bd-balloon-rise{0%{transform:translate(0,0) rotate(-3deg)}
+  50%{transform:translate(var(--bd-sway,20px),-58vh) rotate(3deg)}
+  100%{transform:translate(calc(var(--bd-sway,20px) * -1),-118vh) rotate(-3deg)}}
+
+/* ---- cake ---- */
+.bd-cake-title{color:#fff;font-size:clamp(24px,7vw,38px);font-weight:800;text-align:center;
+  text-shadow:0 3px 20px rgba(255,93,143,.65);overflow-wrap:anywhere}
+.bd-cake{position:relative;width:min(78vw,300px);height:300px;background:none;border:0;
+  cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bd-candles{position:absolute;left:0;right:0;bottom:238px;display:flex;justify-content:center;gap:26px}
+.bd-candle{position:relative;width:9px;height:44px;border-radius:3px;
+  background:repeating-linear-gradient(45deg,#7bdff2 0 6px,#fff 6px 12px)}
+.bd-flame{position:absolute;left:50%;top:-19px;width:13px;height:19px;transform:translateX(-50%);
+  background:radial-gradient(circle at 50% 78%,#fff6c9,#ffb703 55%,#fb8500);
+  border-radius:50% 50% 50% 50%/62% 62% 38% 38%;
+  box-shadow:0 0 18px 6px rgba(255,183,3,.55);
+  animation:bd-flicker .5s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes bd-flicker{from{transform:translateX(-50%) scale(1) rotate(-3deg)}
+  to{transform:translateX(-52%) scale(1.12,1.2) rotate(3deg)}}
+.bd-cake-tier{position:absolute;left:50%;transform:translateX(-50%);border-radius:12px;
+  box-shadow:inset 0 -14px 22px rgba(0,0,0,.28),inset 12px 0 20px rgba(255,255,255,.16)}
+.bd-cake-top{bottom:176px;width:52%;height:64px;background:linear-gradient(165deg,#ffd6e8,#ff8fb8)}
+.bd-cake-mid{bottom:112px;width:72%;height:68px;background:linear-gradient(165deg,#cdb4f6,#9d6bf3)}
+.bd-cake-base{bottom:40px;width:94%;height:76px;background:linear-gradient(165deg,#7bdff2,#4361ee)}
+.bd-cake-tier::before{content:"";position:absolute;top:0;left:0;right:0;height:16px;
+  border-radius:12px 12px 50% 50%/12px 12px 14px 14px;background:rgba(255,255,255,.85)}
+.bd-cake-plate{position:absolute;left:50%;bottom:22px;width:112%;height:20px;
+  transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(ellipse at 50% 35%,#ffffff,#b9c4d6 75%);
+  box-shadow:0 16px 30px rgba(0,0,0,.45)}
+.bd-cake-slice{position:absolute;right:2%;bottom:44px;width:0;height:0;opacity:0;
+  border-left:26px solid transparent;border-right:6px solid #ffe3ef;
+  border-bottom:66px solid #ff8fb8;filter:drop-shadow(0 10px 14px rgba(0,0,0,.4));
+  transition:transform .8s cubic-bezier(.2,1.2,.4,1),opacity .4s ease}
+.bd-cake.bd-cake-cut{cursor:default}
+.bd-cake.bd-cake-cut .bd-flame{opacity:0;transform:translateX(-50%) scale(.2);
+  transition:opacity .3s ease,transform .3s ease;animation:none}
+.bd-cake.bd-cake-cut .bd-cake-slice{opacity:1;transform:translate(64px,-16px) rotate(14deg)}
+.bd-cake-done{padding:14px 30px;border:0;border-radius:999px;cursor:pointer;
+  background:linear-gradient(135deg,#ffd166,#ff8fa3);color:#4a1030;
+  font-size:17px;font-weight:800;box-shadow:0 14px 32px rgba(255,93,143,.45)}
+
+@media (max-height:560px){
+  .bd-gift-box{transform:scale(.78)}
+  .bd-cake{transform:scale(.8)}
+  .bd-polaroid-img{max-height:42vh}
+}
+@media (prefers-reduced-motion:reduce){
+  .bd-gift-box,.bd-gift-glow,.bd-flame,.bd-balloon{animation:none!important}
+  .bd-gift-overlay,.bd-gift-lid,.bd-gift-reveal,.bd-cake-slice{transition-duration:.01s!important}
+}
+
+.occ-row{width:100%}.occ-card{width:100%}.cake-cut{bottom:calc(308px + env(safe-area-inset-bottom))}
 </style>
 <script>
 (function(){var p=new URLSearchParams(location.search);
-if((p.has('to')||p.has('t')||p.has('msg')||p.has('m'))&&!p.has('y'))document.documentElement.classList.add('intro-armed');})();
+if((p.has('to')||p.has('t')||p.has('msg')||p.has('m')||p.get('o')==='b')&&!p.has('y'))document.documentElement.classList.add('intro-armed');})();
 </script>
 </head>
 <body>
@@ -560,17 +783,17 @@ if((p.has('to')||p.has('t')||p.has('msg')||p.has('m'))&&!p.has('y'))document.doc
       </span>
       <span class="brand-sam">S<em>A</em>M</span>
     </div>
-    <div class="index"><b id="idxNow">01</b> / 24</div>
+    <div class="index"><b id="idxNow">01</b> <span id="idxTotal">/ 24</span></div>
   </header>
 
   <section class="wish" id="wish">
     <div class="hideable up">
-      <div class="eyebrow rise" style="--d:.05s">WISHING YOU A</div>
+      <div class="eyebrow rise" id="occEyebrow" style="--d:.05s">WISHING YOU A</div>
       <h1 class="to-name rise" id="toName" style="--d:.14s">Aapke liye</h1>
-      <div class="hny rise" style="--d:.24s">Happy <em>New Year</em> <span class="yr">2027</span></div>
+      <div class="hny rise" id="occHeading" style="--d:.24s">Happy <em>New Year</em> <span class="yr">2027</span></div>
       <div class="drag-hint rise" style="--d:.34s">
         <svg viewBox="0 0 24 24"><path d="M8 12H3m0 0l3-3M3 12l3 3M16 12h5m0 0l-3-3m3 3l-3 3"/></svg>
-        Phool ko drag karke ghumao
+        <span id="dragHintText">Phool ko drag karke ghumao</span>
       </div>
     </div>
     <div class="spacer"></div>
@@ -609,6 +832,16 @@ if((p.has('to')||p.has('t')||p.has('msg')||p.has('m'))&&!p.has('y'))document.doc
     </div>
   </nav>
 </main>
+<button class="cake-cut hideable" id="cakeCutBtn" type="button" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 20.5h16M5.5 20.5v-4.6A1.9 1.9 0 017.4 14h9.2a1.9 1.9 0 011.9 1.9v4.6"/>
+    <path d="M5.5 17.2c1.3 1 2.6 1 3.9 0s2.6-1 3.9 0 2.6 1 3.9 0 1.1-.6 1.3-.4"/>
+    <path d="M9 14V9.8M15 14V9.8"/>
+    <path d="M9 6.4c.7.8.7 1.7 0 2.5-.7-.8-.7-1.7 0-2.5zM15 6.4c.7.8.7 1.7 0 2.5-.7-.8-.7-1.7 0-2.5z"/>
+    <path d="M19.5 3.5L14 12" opacity=".55"/>
+  </svg>
+  Cake kaato
+</button>
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Aapke liye ek wish" aria-hidden="true">
   <div class="intro-particles" aria-hidden="true">
     <div class="intro-orb" style="width:190px;height:190px;left:-60px;top:8%"></div>
@@ -638,7 +871,7 @@ if((p.has('to')||p.has('t')||p.has('msg')||p.has('m'))&&!p.has('y'))document.doc
     </svg>
     <span class="heart-orbit" aria-hidden="true"><i></i><i></i><i></i></span>
   </div>
-  <div class="tap-for">Aapke liye ek wish hai</div>
+  <div class="tap-for" id="tapFor">Aapke liye ek wish hai</div>
   <div class="tap-name" id="tapName">Aapke liye</div>
   <p class="tap-sub" id="tapSub">Gaane ke saath aapke words aur phool khilenge.</p>
   <button class="tap-open" id="tapOpen">Wish kholo</button>
@@ -660,8 +893,31 @@ if((p.has('to')||p.has('t')||p.has('msg')||p.has('m'))&&!p.has('y'))document.doc
   <div class="sheet-bg" id="sheetBg"></div>
   <div class="sheet">
     <div class="grab"></div>
-    <h2>Apni wish <em>banao</em></h2>
-    <p class="sub">Naam aur apne words likho, flower chuno — phir link WhatsApp par bhej do. Jisko bhejoge, woh phool ko drag karke ghuma sakega, aur naam badal kar aage kisi aur ko bhi bhej sakega.</p>
+<div class="occ-row" id="occRow" role="radiogroup" aria-label="Wish kis ke liye hai — occasion chuno">
+  <button class="occ-card on" id="occBtnNy" type="button" role="radio" aria-checked="true" data-occasion="ny">
+    <span class="occ-check" aria-hidden="true">✓</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>
+      <circle cx="12" cy="12" r="2.4"/>
+    </svg>
+    <span class="occ-name">New Year</span>
+    <span class="occ-sub">2027 · 24 phool</span>
+  </button>
+  <button class="occ-card" id="occBtnBd" type="button" role="radio" aria-checked="false" data-occasion="bd">
+    <span class="occ-check" aria-hidden="true">✓</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 4.5v2.2"/>
+      <path d="M12 2.2c.7.8.7 1.6 0 2.3-.7-.7-.7-1.5 0-2.3z"/>
+      <path d="M5 20.5h14M6 20.5v-5.2a1.8 1.8 0 011.8-1.8h8.4A1.8 1.8 0 0118 15.3v5.2"/>
+      <path d="M6 16.6c1.2 1 2.4 1 3.6 0s2.4-1 3.6 0 2.4 1 3.6 0 1-.6 1.2-.5"/>
+      <path d="M8.5 13.5v-2M12 13.5V9.6M15.5 13.5v-2"/>
+    </svg>
+    <span class="occ-name">Birthday</span>
+    <span class="occ-sub">Cake + photo gift</span>
+  </button>
+</div>
+    <h2 id="sheetTitle">Apni wish <em>banao</em></h2>
+    <p class="sub" id="sheetSub">Naam aur apne words likho, flower chuno — phir link WhatsApp par bhej do. Jisko bhejoge, woh phool ko drag karke ghuma sakega, aur naam badal kar aage kisi aur ko bhi bhej sakega.</p>
 
     <label class="fl" for="inTo">Jisko wish karna hai, uska naam</label>
     <input class="field" id="inTo" type="text" maxlength="40" placeholder="Jaise — Priya, Mummy, Rahul Sir" autocomplete="off">
@@ -673,10 +929,42 @@ if((p.has('to')||p.has('t')||p.has('msg')||p.has('m'))&&!p.has('y'))document.doc
     <label class="fl" for="inFrom">Bhejne wale ka naam (tumhara naam)</label>
     <input class="field" id="inFrom" type="text" maxlength="40" placeholder="Tumhara naam" autocomplete="off">
 
-    <label class="fl">Flower variant chuno — 24 options</label>
+    <label class="fl" id="variantLabel">Flower variant chuno — 24 options</label>
     <div class="grid" id="variantGrid"></div>
 
     
+    <div class="bd-photo" id="bdPhotoBlock" hidden>
+  <label class="fl" for="bdPhotoInput">Photo gift — optional, cake katne par khulega</label>
+  <div class="bd-photo-box">
+    <input class="bd-photo-input" id="bdPhotoInput" type="file" accept="image/*">
+    <label class="bd-upload" for="bdPhotoInput">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="6" width="18" height="14" rx="2.5"/>
+        <circle cx="9" cy="11" r="1.8"/>
+        <path d="M4 18l5-4.5 3.5 3L16 13l4 3.5"/>
+        <path d="M12 2.8v3M10.2 4.6L12 2.8l1.8 1.8" opacity="0"/>
+      </svg>
+      <span id="bdUploadLabel">Photo chuno — yaadon wali</span>
+    </label>
+
+    <div class="bd-preview-row" id="bdPreviewRow" hidden>
+      <img class="bd-thumb" id="bdPhotoPreview" alt="Chuni hui photo ka preview">
+      <div class="bd-preview-meta">
+        <div class="bd-ok">Photo lag gayi ✓</div>
+        <div class="bd-ok-sub">Cake katne par yahi photo khulegi.</div>
+      </div>
+      <button class="bd-remove" id="bdPhotoRemove" type="button">Hatao</button>
+    </div>
+
+    <input class="field bd-caption" id="bdCaption" type="text" maxlength="60"
+      placeholder="Photo ke neeche ek line — jaise: Woh wali shaam yaad hai?"
+      autocomplete="off" aria-label="Photo ke neeche likhne wali line">
+
+    <p class="bd-status" id="bdPhotoStatus" aria-live="polite"></p>
+    <p class="bd-privacy">Dhyaan do: photo ek free public host par upload hogi — wish ka link jiske paas hoga, woh photo dekh sakega, aur upload ke baad delete ka option nahi hota. Private photo mat lagao. Photo na lagao to bhi birthday wish poori chalegi, gift me card khulega.</p>
+  </div>
+</div>
+
     <label class="fl" for="ytLink">Song lagao (YouTube) — optional</label>
     <div class="song-box">
       <div class="song-row">
@@ -774,6 +1062,2174 @@ const READY_QUOTES=[
 "Phoolon ki tarah khilte raho, khushbu ki tarah failte raho.",
 "Wishing you 365 days of laughter, love and success!"
 ];
+/* ===== v7 cakes data+builder ===== */
+// cakes.js — v7 Birthday mode: 10 detailed 3D cakes (plain script fragment, no imports).
+// Coordinator inlines this into the module script next to the flower kit and passes THREE in.
+//
+// API:
+//   const CAKES = [10 variant-shaped entries]      // slug/name/use/bg/accent/petal/quote/ghost/colors
+//                                                  // + cake{...} — VARIANTS-compatible fields, so
+//                                                  // applyTheme/aurora/particles/ghost work as-is.
+//   buildCake(THREE, cfg, quality) -> THREE.Group  // cfg = one CAKES entry; quality = tier 0..3
+//                                                  // (0 best, site QUALITY tier; undefined -> 0).
+//   cutCake(THREE, group, t)                       // t 0..1: slice wedge slides out (+Z local),
+//                                                  // down + slight forward tilt; inner cut faces
+//                                                  // appear once t > 0.015; t=0 fully resets.
+//   setCandlesLit(group, lit)                      // flames on/off (blow-out / relight).
+//   flickerFlames(group, timeSeconds)              // per-frame flame wobble (no-op when unlit).
+//
+// Geometry conventions:
+//   Origin = plate base centre, cake axis = +Y, slice wedge (60 deg) centred on +Z (camera side
+//   at rotation 0). Total height ~2.1 units incl. flames, cake radius ~1.05, plate radius 1.30.
+//   Bouquet is ~3.3 tall with origin at centre, so coordinator likely wants
+//   cake.scale ~1.25-1.35 and cake.position.y ~ -1.35 (tune against ghost name / quote).
+//   Deterministic per slug (seeded RNG) — rebuilds are identical. Shared geometries are cached
+//   module-wide and marked geometry.userData.shared = true (site disposeObject skips those).
+//   InstancedMeshes have frustumCulled = false; sprinkle/shaving instanced meshes carry
+//   userData.fullCount so applyDensityToGroup can thin them (random order = prefix-safe).
+//
+// group.userData:
+//   slug, slice (THREE.Group wedge), sliceParts [slice], main (THREE.Group rest of cake),
+//   flames [{group, inner, glow, phase, baseY}]  (group = flame root at wick tip),
+//   candleTips [THREE.Vector3]  (wick-tip positions, group-local space),
+//   innerLayers [Mesh]          (cut-face planes, main + slice; visible only while cut),
+//   lit (bool), cutT (0..1), topY (frosting surface Y), radius (max cake radius), height (~2.1)
+
+const CAKES = [
+  {"slug":"chocolate-truffle","name":"Chocolate Truffle","use":"Best Friend · Chocolate Lover","bg":"#1d0b06","accent":"#f4c95d","petal":"#d99a63","quote":"Janamdin mubarak! Zindagi chocolate ki tarah meethi aur rich ho.","ghost":"CHOCOLATE",
+   "colors":{"main":"#6b3410","deep":"#2e1408","light":"#c47b42","center":"#f4c95d"},
+   "cake":{"layers":[{"r":1.05,"h":0.24,"color":"#4a2410","frost":"#2e1408"},{"r":1.05,"h":0.22,"color":"#54300f","frost":"#2e1408"},{"r":0.84,"h":0.20,"color":"#4a2410","frost":"#2e1408"},{"r":0.84,"h":0.18,"color":"#54300f","frost":"#3a1c0a"}],
+     "drip":"#241005","coat":"#3a1c0a","swirl":"#5a2e12","top":"shard","topColor":"#1f0d04","side":null,"candles":5,"candleColor":"#f4c95d","plate":"gold"}},
+  {"slug":"strawberry-cream","name":"Strawberry Cream","use":"Sister · Sweet Tooth","bg":"#2b0f1c","accent":"#ffd9a0","petal":"#ffb3c9","quote":"Happy Birthday! Har din strawberry jaisi fresh khushiyan milein.","ghost":"STRAWBERRY",
+   "colors":{"main":"#ec407a","deep":"#ad1457","light":"#ffc1d6","center":"#ffd54f"},
+   "cake":{"layers":[{"r":1.05,"h":0.24,"color":"#f7e3c8","frost":"#ffb3c9"},{"r":1.05,"h":0.22,"color":"#f9d7e0","frost":"#ff8fab"},{"r":0.84,"h":0.20,"color":"#f7e3c8","frost":"#ffb3c9"},{"r":0.84,"h":0.18,"color":"#f9d7e0","frost":"#fff0f3"}],
+     "drip":"#ff5c8a","coat":"#fff0f3","swirl":"#ffffff","top":"strawberry","topColor":"#e01e3c","side":null,"candles":5,"candleColor":"#ff7aa8","plate":"white"}},
+  {"slug":"red-velvet","name":"Red Velvet","use":"Special Person · Premium","bg":"#26060f","accent":"#f4c95d","petal":"#ff8fa3","quote":"जन्मदिन की शुभकामनाएँ! आपका साल red velvet jaisa soft aur khaas ho.","ghost":"VELVET",
+   "colors":{"main":"#c8102e","deep":"#7a0a1e","light":"#ff5a6e","center":"#fff3e0"},
+   "cake":{"layers":[{"r":1.02,"h":0.30,"color":"#a30f2a","frost":"#fff6ec"},{"r":1.02,"h":0.28,"color":"#b3122f","frost":"#fff6ec"},{"r":1.02,"h":0.26,"color":"#a30f2a","frost":"#fff6ec"}],
+     "drip":"#e2607a","coat":"#fff9f2","swirl":"#ffffff","top":"cream","topColor":"#a30f2a","chunk":"crumb","side":"crumbs","candles":5,"candleColor":"#d81b3a","plate":"rose"}},
+  {"slug":"butterscotch","name":"Butterscotch","use":"Family · Classic Taste","bg":"#2b1a04","accent":"#ffd23f","petal":"#ffcf5c","quote":"Birthday mubarak ho! Butterscotch jaisi crunch bhari success mile.","ghost":"BUTTERSCOTCH",
+   "colors":{"main":"#e89b3c","deep":"#9c5a10","light":"#ffd9a0","center":"#fff3e0"},
+   "cake":{"layers":[{"r":1.02,"h":0.30,"color":"#f3dfba","frost":"#f7c873"},{"r":1.02,"h":0.28,"color":"#eed3a4","frost":"#e89b3c"},{"r":1.02,"h":0.26,"color":"#f3dfba","frost":"#fff3e0"}],
+     "drip":"#c97a1e","coat":"#fff3e0","swirl":"#fff8ec","top":"shard","topColor":"#9c5a10","side":"nuts","candles":5,"candleColor":"#e89b3c","plate":"gold"}},
+  {"slug":"pineapple","name":"Pineapple","use":"Friend · Fresh Vibes","bg":"#26200a","accent":"#ffe45c","petal":"#fff3b0","quote":"Happy Birthday! Pineapple jaisi fresh energy se saal bhar chamko.","ghost":"PINEAPPLE",
+   "colors":{"main":"#f9c74f","deep":"#c98a12","light":"#ffe9a8","center":"#7fb069"},
+   "cake":{"layers":[{"r":1.02,"h":0.30,"color":"#f7e8c3","frost":"#ffe9a8"},{"r":1.02,"h":0.28,"color":"#f3ddae","frost":"#f9c74f"},{"r":1.02,"h":0.26,"color":"#f7e8c3","frost":"#ffffff"}],
+     "drip":"#f9c74f","coat":"#ffffff","swirl":"#ffffff","top":"cream","topColor":"#f0a500","chunk":"cube","side":null,"candles":5,"candleColor":"#ffd23f","plate":"white"}},
+  {"slug":"black-forest","name":"Black Forest","use":"Chocolate Lover · Celebration","bg":"#160a10","accent":"#ff8fa3","petal":"#ffb3c9","quote":"Janamdin mubarak! Black Forest jaisi layers bhari khushiyan aayein.","ghost":"BLACK FOREST",
+   "colors":{"main":"#8e2434","deep":"#3a0d16","light":"#e2607a","center":"#fff6ec"},
+   "cake":{"layers":[{"r":1.02,"h":0.30,"color":"#3a1c10","frost":"#fff6ec"},{"r":1.02,"h":0.28,"color":"#45220f","frost":"#c8102e"},{"r":1.02,"h":0.26,"color":"#3a1c10","frost":"#fff6ec"}],
+     "drip":"#2e1408","coat":"#fff9f2","swirl":"#ffffff","top":"cherry","topColor":"#b30f2e","side":"shavings","candles":5,"candleColor":"#e53935","plate":"silver"}},
+  {"slug":"mango-delight","name":"Mango Delight","use":"Summer Birthday · Mango Fan","bg":"#2b1604","accent":"#ffb25c","petal":"#ffcf87","quote":"Happy Birthday! Aam ke season jaisi meethi khushiyan hamesha rahein.","ghost":"MANGO",
+   "colors":{"main":"#f59e0b","deep":"#b45309","light":"#ffd9a0","center":"#7fb069"},
+   "cake":{"layers":[{"r":1.02,"h":0.30,"color":"#f7e3ba","frost":"#ffc46b"},{"r":1.02,"h":0.28,"color":"#f3d9a4","frost":"#f59e0b"},{"r":1.02,"h":0.26,"color":"#f7e3ba","frost":"#fff3e0"}],
+     "drip":"#f08c0a","coat":"#fff6e6","swirl":"#fffaf0","top":"mango","topColor":"#f59e0b","side":null,"candles":5,"candleColor":"#ff8a3d","plate":"gold"}},
+  {"slug":"blueberry-cheesecake","name":"Blueberry Cheesecake","use":"Elegant · Cheesecake Lover","bg":"#14102e","accent":"#c9b8ff","petal":"#b79ced","quote":"Birthday mubarak! Blueberry jaisi chhoti khushiyan badi muskurahat dein.","ghost":"BLUEBERRY",
+   "colors":{"main":"#6a5acd","deep":"#372a7a","light":"#b8a9f0","center":"#fff6ec"},
+   "cake":{"layers":[{"r":1.02,"h":0.13,"color":"#b98a52","frost":"#a5763f"},{"r":1.02,"h":0.62,"color":"#fdf3dd","frost":"#fdf3dd"}],
+     "drip":"#6a5acd","coat":null,"swirl":"#ffffff","top":"blueberry","topColor":"#4a3a8e","side":null,"candles":3,"candleColor":"#9a7bff","plate":"silver"}},
+  {"slug":"choco-candy","name":"Choco Candy","use":"Kids · Candy Party","bg":"#200d18","accent":"#f9a8d4","petal":"#ffb3d9","quote":"Happy Birthday! Candy jaisi rang-birangi khushiyon se din bhar jaye.","ghost":"CANDY",
+   "colors":{"main":"#d81b7a","deep":"#6d0e3f","light":"#f78fc0","center":"#ffd23f"},
+   "cake":{"layers":[{"r":1.02,"h":0.30,"color":"#4a2410","frost":"#7a3a16"},{"r":1.02,"h":0.28,"color":"#54300f","frost":"#7a3a16"},{"r":1.02,"h":0.26,"color":"#4a2410","frost":"#5a2e12"}],
+     "drip":"#3a1c0a","coat":"#4a2410","swirl":"#5a2e12","top":"candy","topColor":"#d81b7a","side":"kitkat","candles":6,
+     "candleColor":["#ff5a6e","#ffd23f","#4fc3f7","#7fb069","#f78fc0","#ff8a3d"],"plate":"white"}},
+  {"slug":"rainbow-sprinkle","name":"Rainbow Sprinkle","use":"Kids · Colourful Party","bg":"#101a2e","accent":"#93c5fd","petal":"#a5c8fc","quote":"Janamdin mubarak! Rainbow jaisi har rang ki khushi tumhare saath ho.","ghost":"RAINBOW",
+   "colors":{"main":"#ec407a","deep":"#5e35b1","light":"#a5c8fc","center":"#ffd23f"},
+   "cake":{"layers":[{"r":1.05,"h":0.22,"color":"#7ec8f7","frost":"#ffffff"},{"r":1.05,"h":0.21,"color":"#8fe3b0","frost":"#ffffff"},{"r":0.84,"h":0.20,"color":"#ffe066","frost":"#ffffff"},{"r":0.84,"h":0.19,"color":"#ff9ec4","frost":"#ffffff"}],
+     "drip":"#ff5c8a","coat":"#ffffff","swirl":"#ffffff","top":"sprinkle","topColor":"#ec407a","side":"sprinkle","candles":6,
+     "candleColor":["#ff5a6e","#ff8a3d","#ffd23f","#7fb069","#4fc3f7","#b79ced"],"plate":"white"}}
+];
+
+const CAKE_SLICE_ANGLE = Math.PI / 3;        // 60 deg wedge, centred on +Z
+const CAKE_GEO_CACHE = new Map();            // shared geometries, userData.shared = true
+let CAKE_GLOW_TEX = null;                    // shared flame-glow sprite texture (browser only)
+const CAKE_STRIPE_TEX = new Map();           // candle stripe textures per colour (browser only)
+
+function cakeRng(seedStr) {                  // deterministic mulberry32 from slug
+  let h = 2166136261;
+  for (let i = 0; i < seedStr.length; i++) { h ^= seedStr.charCodeAt(i); h = Math.imul(h, 16777619); }
+  let a = h >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function cakeNormAngle(a) { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; }
+function cakeInSlice(theta) { return Math.abs(cakeNormAngle(theta)) < CAKE_SLICE_ANGLE / 2; }
+function cakePos(theta, r, y) { return [Math.sin(theta) * r, y, Math.cos(theta) * r]; } // theta=0 -> +Z
+
+function cakeGeo(key, make) {
+  let g = CAKE_GEO_CACHE.get(key);
+  if (!g) { g = make(); g.userData.shared = true; CAKE_GEO_CACHE.set(key, g); }
+  return g;
+}
+// Sector cylinder: 'main' = rest of cake (300 deg), 'slice' = 60 deg wedge on +Z, 'full'.
+function cakeSectorGeo(THREE, rTop, rBot, h, seg, sector, open) {
+  const key = ['sec', rTop, rBot, h, seg, sector, open ? 1 : 0].join('|');
+  return cakeGeo(key, () => {
+    const eps = 0.0025; // slice a hair narrower so closed cut faces never z-fight
+    let start = 0, len = Math.PI * 2;
+    if (sector === 'slice') { start = -CAKE_SLICE_ANGLE / 2 + eps; len = CAKE_SLICE_ANGLE - eps * 2; }
+    if (sector === 'main') { start = CAKE_SLICE_ANGLE / 2; len = Math.PI * 2 - CAKE_SLICE_ANGLE; }
+    return new THREE.CylinderGeometry(rTop, rBot, h, seg, 1, !!open, start, len);
+  });
+}
+// Torus arc aligned to the same theta convention (theta=0 -> +Z).
+function cakeTorusArcGeo(THREE, r, tube, radialSeg, arcSeg, sector) {
+  const key = ['tor', r, tube, radialSeg, arcSeg, sector].join('|');
+  return cakeGeo(key, () => {
+    let arc = Math.PI * 2, thetaStart = 0;
+    if (sector === 'slice') { arc = CAKE_SLICE_ANGLE; thetaStart = -CAKE_SLICE_ANGLE / 2; }
+    if (sector === 'main') { arc = Math.PI * 2 - CAKE_SLICE_ANGLE; thetaStart = CAKE_SLICE_ANGLE / 2; }
+    const g = new THREE.TorusGeometry(r, tube, radialSeg, arcSeg, arc);
+    g.rotateX(Math.PI / 2);                       // XY plane -> XZ plane
+    g.rotateY(thetaStart - (Math.PI / 2 - arc));  // arc start -> thetaStart
+    return g;
+  });
+}
+// Merge transformed copies of simple geometries (position/normal/uv only) into one geometry.
+function cakeMergeGeo(THREE, parts) {
+  let total = 0;
+  const prepared = parts.map(p => {
+    let g = p.geo.index ? p.geo.toNonIndexed() : p.geo.clone();
+    if (p.matrix) g.applyMatrix4(p.matrix);
+    total += g.attributes.position.count;
+    return g;
+  });
+  const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3), uv = new Float32Array(total * 2);
+  let o3 = 0, o2 = 0;
+  for (const g of prepared) {
+    pos.set(g.attributes.position.array, o3);
+    nor.set(g.attributes.normal.array, o3);
+    if (g.attributes.uv) uv.set(g.attributes.uv.array, o2);
+    o3 += g.attributes.position.count * 3;
+    o2 += g.attributes.position.count * 2;
+    g.dispose();
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  out.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  return out;
+}
+function cakeGlowTexture(THREE) {
+  if (CAKE_GLOW_TEX) return CAKE_GLOW_TEX;
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d');
+  const grad = x.createRadialGradient(64, 64, 2, 64, 64, 64);
+  grad.addColorStop(0, 'rgba(255,214,140,0.95)');
+  grad.addColorStop(0.35, 'rgba(255,160,60,0.45)');
+  grad.addColorStop(1, 'rgba(255,120,40,0)');
+  x.fillStyle = grad; x.fillRect(0, 0, 128, 128);
+  CAKE_GLOW_TEX = new THREE.CanvasTexture(c);
+  return CAKE_GLOW_TEX;
+}
+function cakeStripeTexture(THREE, color) {
+  if (CAKE_STRIPE_TEX.has(color)) return CAKE_STRIPE_TEX.get(color);
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const x = c.getContext('2d');
+  x.fillStyle = '#fffaf2'; x.fillRect(0, 0, 64, 64);
+  x.fillStyle = color;
+  for (let i = -2; i < 6; i++) {
+    x.beginPath();
+    x.moveTo(i * 16, 64); x.lineTo(i * 16 + 32, 0); x.lineTo(i * 16 + 40, 0); x.lineTo(i * 16 + 8, 64);
+    x.closePath(); x.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 1);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  CAKE_STRIPE_TEX.set(color, tex);
+  return tex;
+}
+
+function buildCake(THREE, cfg, quality) {
+  const tier = Math.max(0, Math.min(3, Math.round(
+    (quality && typeof quality === 'object' ? quality.tier : quality) || 0)));
+  const cake = (cfg && cfg.cake) || {};
+  const colors = (cfg && cfg.colors) || {};
+  const rand = cakeRng((cfg && cfg.slug) || 'cake');
+  const layers = (cake.layers && cake.layers.length) ? cake.layers
+    : [{ r: 1.02, h: 0.84, color: colors.main || '#f7e3c8', frost: '#ffffff' }];
+  const dripColor = cake.drip || colors.main || '#ff5c8a';
+  const swirlColor = cake.swirl || '#ffffff';
+  const topColor = cake.topColor || colors.main || '#e01e3c';
+  const radial = [56, 44, 36, 28][tier];
+  const segMain = Math.round(radial * 5 / 6), segSlice = Math.max(6, Math.round(radial / 6));
+  const densityF = [1, 0.85, 0.7, 0.55][tier];
+
+  const group = new THREE.Group();
+  group.name = 'cake-' + ((cfg && cfg.slug) || 'custom');
+  const mainGroup = new THREE.Group(); mainGroup.name = 'cake-main';
+  const sliceGroup = new THREE.Group(); sliceGroup.name = 'cake-slice';
+  group.add(mainGroup, sliceGroup);
+
+  // ---- materials (cached per build; slight self-emissive so cakes pop on dark bg like flowers)
+  const matCache = new Map();
+  function mat(color, rough, opts) {
+    opts = opts || {};
+    const key = [color, rough, opts.flat ? 1 : 0, opts.metal || 0, opts.side || 0, opts.emissiveK].join('|');
+    let m = matCache.get(key);
+    if (!m) {
+      const c = new THREE.Color(color);
+      m = new THREE.MeshStandardMaterial({
+        color: c, roughness: rough, metalness: opts.metal || 0,
+        flatShading: !!opts.flat,
+        emissive: c.clone().multiplyScalar(opts.emissiveK != null ? opts.emissiveK : 0.13),
+        side: opts.side || THREE.FrontSide
+      });
+      matCache.set(key, m);
+    }
+    return m;
+  }
+  function lighten(hex, k) { return '#' + new THREE.Color(hex).lerp(new THREE.Color('#ffffff'), k).getHexString(); }
+
+  function addMesh(parent, geo, material, x, y, z, rx, ry, rz) {
+    const mesh = new THREE.Mesh(geo, material);
+    mesh.position.set(x || 0, y || 0, z || 0);
+    mesh.rotation.set(rx || 0, ry || 0, rz || 0);
+    parent.add(mesh);
+    return mesh;
+  }
+  // Instanced items split across main/slice by their angle, so slice toppings travel with it.
+  // items: {p:[x,y,z], rx,ry,rz, s:number|[sx,sy,sz], c:hexColor?}
+  function addInstanced(geo, material, items, densitySafe) {
+    const buckets = { main: [], slice: [] };
+    for (const it of items) {
+      const theta = Math.atan2(it.p[0], it.p[2]);
+      buckets[cakeInSlice(theta) ? 'slice' : 'main'].push(it);
+    }
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(),
+      e = new THREE.Euler(), v = new THREE.Vector3(), sv = new THREE.Vector3();
+    for (const name of ['main', 'slice']) {
+      const list = buckets[name];
+      if (!list.length) continue;
+      const im = new THREE.InstancedMesh(geo, material, list.length);
+      im.frustumCulled = false;
+      list.forEach((it, i) => {
+        e.set(it.rx || 0, it.ry || 0, it.rz || 0); q.setFromEuler(e);
+        v.set(it.p[0], it.p[1], it.p[2]);
+        if (Array.isArray(it.s)) sv.set(it.s[0], it.s[1], it.s[2]);
+        else sv.setScalar(it.s || 1);
+        m4.compose(v, q, sv);
+        im.setMatrixAt(i, m4);
+        if (it.c) im.setColorAt(i, new THREE.Color(it.c));
+      });
+      if (im.instanceColor) im.instanceColor.needsUpdate = true;
+      if (densitySafe) im.userData.fullCount = list.length; // applyDensityToGroup may thin these
+      (name === 'slice' ? sliceGroup : mainGroup).add(im);
+    }
+  }
+  const sphereGeo = (w, h) => cakeGeo('sph|' + w + '|' + h,
+    () => new THREE.SphereGeometry(1, w, h));
+  const boxGeo = cakeGeo('box', () => new THREE.BoxGeometry(1, 1, 1));
+
+  // ---- cake stand / plate (stays whole; only the board wedge travels with the slice)
+  const plateKind = cake.plate || 'white';
+  const plateMat = plateKind === 'gold' ? mat('#d9a441', 0.32, { metal: 0.85, emissiveK: 0.06 })
+    : plateKind === 'rose' ? mat('#d98a7a', 0.32, { metal: 0.85, emissiveK: 0.06 })
+    : plateKind === 'silver' ? mat('#c9ccd4', 0.28, { metal: 0.9, emissiveK: 0.05 })
+    : mat('#f7f2ea', 0.35, { emissiveK: 0.08 });
+  addMesh(mainGroup, cakeGeo('standBase', () => new THREE.CylinderGeometry(0.52, 0.66, 0.07, 32)),
+    plateMat, 0, 0.035, 0);
+  addMesh(mainGroup, cakeGeo('standStem', () => new THREE.CylinderGeometry(0.13, 0.20, 0.34, 24)),
+    plateMat, 0, 0.24, 0);
+  addMesh(mainGroup, cakeGeo('standCollar', () => new THREE.TorusGeometry(0.17, 0.035, 8, 24).rotateX(Math.PI / 2)),
+    plateMat, 0, 0.40, 0);
+  addMesh(mainGroup, cakeGeo('plateDisc', () => new THREE.CylinderGeometry(1.30, 1.16, 0.07, 48)),
+    plateMat, 0, 0.435, 0);
+  addMesh(mainGroup, cakeGeo('plateRim', () => new THREE.TorusGeometry(1.285, 0.032, 8, 48).rotateX(Math.PI / 2)),
+    plateMat, 0, 0.47, 0);
+
+  // ---- layer stack
+  const boardY = 0.47, cakeBaseY = 0.50;
+  const maxR = Math.max.apply(null, layers.map(l => l.r));
+  const boardMat = mat('#e8c97a', 0.4, { metal: 0.6, emissiveK: 0.07 });
+  addMesh(mainGroup, cakeSectorGeo(THREE, maxR + 0.09, maxR + 0.09, 0.03, segMain, 'main'), boardMat, 0, boardY + 0.015, 0);
+  addMesh(sliceGroup, cakeSectorGeo(THREE, maxR + 0.09, maxR + 0.09, 0.03, segSlice, 'slice'), boardMat, 0, boardY + 0.015, 0);
+
+  const innerLayers = [];
+  const cutMatCache = new Map();
+  function cutFace(parent, theta, r, yBot, h, color) {
+    // Radial plane from axis to rim at angle theta; DoubleSide, hidden until cut.
+    let m = cutMatCache.get(color);
+    if (!m) { m = mat(color, 0.92, { side: THREE.DoubleSide, emissiveK: 0.10 }); cutMatCache.set(color, m); }
+    const geo = cakeGeo('cut|' + r.toFixed(3) + '|' + h.toFixed(3),
+      () => new THREE.PlaneGeometry(r, h));
+    const p = cakePos(theta, r / 2, yBot + h / 2);
+    const mesh = addMesh(parent, geo, m, p[0], p[1], p[2], 0, theta - Math.PI / 2, 0);
+    mesh.visible = false;
+    mesh.name = 'cut-face';
+    innerLayers.push(mesh);
+    return mesh;
+  }
+  const HALF = CAKE_SLICE_ANGLE / 2, EPS = 0.0025;
+  function addCutFaces(r, yBot, h, color) {
+    cutFace(mainGroup, HALF, r, yBot, h, color);
+    cutFace(mainGroup, -HALF, r, yBot, h, color);
+    cutFace(sliceGroup, HALF - EPS, r, yBot, h, color);
+    cutFace(sliceGroup, -HALF + EPS, r, yBot, h, color);
+  }
+
+  let y = cakeBaseY;
+  const layerTops = []; // {r, yTop} per layer, for drip rings on exposed tier ledges
+  layers.forEach((layer, i) => {
+    const isTop = i === layers.length - 1;
+    const spongeMat = mat(layer.color, 0.95);
+    addMesh(mainGroup, cakeSectorGeo(THREE, layer.r, layer.r, layer.h, segMain, 'main'), spongeMat, 0, y + layer.h / 2, 0);
+    addMesh(sliceGroup, cakeSectorGeo(THREE, layer.r, layer.r, layer.h, segSlice, 'slice'), spongeMat, 0, y + layer.h / 2, 0);
+    addCutFaces(layer.r + (cake.coat ? 0.024 : 0.002), y, layer.h, lighten(layer.color, 0.16));
+    y += layer.h;
+    layerTops.push({ r: layer.r, yTop: y });
+    if (!isTop) { // frosting band between layers, slightly proud of the sponge
+      const fh = 0.045, fr = layer.r + 0.014;
+      const frostMat = mat(layer.frost || '#ffffff', 0.6);
+      addMesh(mainGroup, cakeSectorGeo(THREE, fr, fr, fh, segMain, 'main'), frostMat, 0, y + fh / 2, 0);
+      addMesh(sliceGroup, cakeSectorGeo(THREE, fr, fr, fh, segSlice, 'slice'), frostMat, 0, y + fh / 2, 0);
+      addCutFaces(fr + (cake.coat ? 0.01 : 0), y, fh, layer.frost || '#ffffff');
+      y += fh;
+    }
+    if (cake.coat) { // outer frosting shell segment following this layer's radius
+      const coatH = layer.h + (isTop ? 0.02 : 0.045);
+      const coatMat = mat(cake.coat, 0.55);
+      const yBot = y - coatH + (isTop ? 0.02 : 0);
+      addMesh(mainGroup, cakeSectorGeo(THREE, layer.r + 0.022, layer.r + 0.022, coatH, segMain, 'main', true),
+        coatMat, 0, yBot + coatH / 2, 0);
+      addMesh(sliceGroup, cakeSectorGeo(THREE, layer.r + 0.022, layer.r + 0.022, coatH, segSlice, 'slice', true),
+        coatMat, 0, yBot + coatH / 2, 0);
+    }
+  });
+  const cakeTopY = y;
+  const topR = layers[layers.length - 1].r;
+
+  // ---- top frosting + drip edge (top tier, plus any exposed lower-tier ledge)
+  const dripMat = mat(dripColor, 0.35, { emissiveK: 0.16 });
+  function dripRing(r, yEdge, blobCount) {
+    addMesh(mainGroup, cakeTorusArcGeo(THREE, r + 0.008, 0.042, 8, segMain, 'main'), dripMat, 0, yEdge, 0);
+    addMesh(sliceGroup, cakeTorusArcGeo(THREE, r + 0.008, 0.042, 8, segSlice, 'slice'), dripMat, 0, yEdge, 0);
+    const items = [];
+    const n = Math.round(blobCount * densityF);
+    for (let i = 0; i < n; i++) {
+      const theta = (i / n) * Math.PI * 2 + (rand() - 0.5) * 0.10;
+      const len = 0.07 + Math.pow(rand(), 1.6) * 0.20;      // most short, a few long drips
+      const w = 0.040 + rand() * 0.020;
+      items.push({ p: cakePos(theta, r + 0.020, yEdge - len / 2 + 0.015), s: [w, len / 2 + 0.02, w] });
+    }
+    addInstanced(sphereGeo(8, 6), dripMat, items, false);
+  }
+  addMesh(mainGroup, cakeSectorGeo(THREE, topR + 0.026, topR + 0.026, 0.06, segMain, 'main'), dripMat, 0, cakeTopY + 0.03, 0);
+  addMesh(sliceGroup, cakeSectorGeo(THREE, topR + 0.026, topR + 0.026, 0.06, segSlice, 'slice'), dripMat, 0, cakeTopY + 0.03, 0);
+  addCutFaces(topR + 0.026, cakeTopY, 0.06, lighten(dripColor, 0.12));
+  const topY = cakeTopY + 0.06; // frosting surface; toppings/candles sit here
+  dripRing(topR + 0.012, topY - 0.015, 30);
+  layerTops.forEach((lt, i) => {
+    const next = layers[i + 1];
+    if (next && next.r < lt.r - 0.05) dripRing(lt.r + 0.012, lt.yTop + 0.045, 26); // tier ledge
+  });
+
+  // ---- piped cream swirls (ring on top edge + shell border at base)
+  const swirlGeo = cakeGeo('swirl', () => {
+    const m = new THREE.Matrix4();
+    return cakeMergeGeo(THREE, [
+      { geo: new THREE.ConeGeometry(1, 1, 10), matrix: m.clone().makeTranslation(0, 0.5, 0) },
+      { geo: new THREE.SphereGeometry(0.66, 10, 7), matrix: m.clone().makeScale(1, 0.72, 1).setPosition(0, 0.72, 0) },
+      { geo: new THREE.SphereGeometry(0.36, 8, 6), matrix: m.clone().makeScale(1, 0.8, 1).setPosition(0, 1.08, 0) }
+    ]);
+  });
+  const swirlMat = mat(swirlColor, 0.5);
+  function swirlRing(r, yBase, count, s) {
+    const items = [];
+    for (let i = 0; i < count; i++) {
+      const theta = (i / count) * Math.PI * 2 + 0.13;
+      items.push({ p: cakePos(theta, r, yBase), ry: rand() * Math.PI * 2, s: [s, s * 1.25, s] });
+    }
+    addInstanced(swirlGeo, swirlMat, items, false);
+  }
+  swirlRing(topR - 0.135, topY - 0.01, Math.round(15 * (0.7 + 0.3 * densityF)), 0.098);
+  if (cake.side !== 'kitkat') { // shell border around the base
+    const items = [];
+    const n = Math.round(30 * densityF);
+    for (let i = 0; i < n; i++) {
+      const theta = (i / n) * Math.PI * 2;
+      items.push({ p: cakePos(theta, maxR + 0.030, cakeBaseY + 0.045), s: [0.052, 0.042, 0.052] });
+    }
+    addInstanced(sphereGeo(8, 6), swirlMat, items, false);
+  }
+
+  // ---- side decoration
+  const cakeH = cakeTopY - cakeBaseY;
+  if (cake.side === 'kitkat') { // chocolate fingers all around
+    const items = [], n = 26;
+    const shades = ['#6b3a1a', '#7a4420', '#5f3315', '#71401d'];
+    for (let i = 0; i < n; i++) {
+      const theta = (i / n) * Math.PI * 2;
+      const sy = cakeH * (0.97 + rand() * 0.05);
+      items.push({
+        p: cakePos(theta, maxR + 0.045, cakeBaseY + sy / 2),
+        ry: theta, rz: (rand() - 0.5) * 0.03,
+        s: [0.215, sy, 0.055], c: shades[i % shades.length]
+      });
+    }
+    addInstanced(boxGeo, mat('#ffffff', 0.45, { emissiveK: 0.03 }), items, false);
+  } else if (cake.side === 'shavings') { // chocolate shavings pressed into the coat
+    const items = [], n = Math.round(130 * densityF);
+    for (let i = 0; i < n; i++) {
+      const theta = rand() * Math.PI * 2;
+      items.push({
+        p: cakePos(theta, maxR + 0.030, cakeBaseY + 0.06 + rand() * (cakeH - 0.12)),
+        ry: theta, rz: (rand() - 0.5) * 1.2,
+        s: [0.06, 0.105, 0.012], c: ['#3a1c0a', '#4a2410', '#2e1408'][i % 3]
+      });
+    }
+    addInstanced(boxGeo, mat('#ffffff', 0.6, { emissiveK: 0.03 }), items, true);
+  } else if (cake.side === 'nuts' || cake.side === 'crumbs') {
+    const items = [], n = Math.round((cake.side === 'nuts' ? 60 : 70) * densityF);
+    const cols = cake.side === 'nuts' ? ['#d9a85c', '#c98f3e', '#e8c07a'] : ['#c8102e', '#a30f2a', '#e01e3c'];
+    for (let i = 0; i < n; i++) {
+      const theta = rand() * Math.PI * 2;
+      const yy = cakeBaseY + 0.03 + Math.pow(rand(), 1.8) * cakeH * 0.55; // denser near base
+      items.push({
+        p: cakePos(theta, maxR + 0.032, yy),
+        rx: rand() * 3, ry: rand() * 3, rz: rand() * 3,
+        s: cake.side === 'nuts' ? [0.038, 0.028, 0.038] : [0.045, 0.02, 0.045],
+        c: cols[i % cols.length]
+      });
+    }
+    addInstanced(cake.side === 'nuts' ? sphereGeo(7, 5) : boxGeo,
+      mat('#ffffff', 0.8, { emissiveK: 0.03 }), items, true);
+  }
+
+  // ---- toppings
+  const RAINBOW = ['#ff5a6e', '#ff8a3d', '#ffd23f', '#7fb069', '#4fc3f7', '#b79ced', '#f78fc0'];
+  const top = cake.top || 'cream';
+  const ringR = topR - 0.135; // on the swirl ring
+  function sprinkleItems(count, rMax, yBase, sideToo) {
+    const items = [];
+    for (let i = 0; i < count; i++) {
+      if (sideToo && i % 3 === 2) { // a third pressed into the coat
+        const theta = rand() * Math.PI * 2;
+        items.push({
+          p: cakePos(theta, maxR + 0.032, cakeBaseY + 0.08 + rand() * (cakeH - 0.16)),
+          rx: rand() * 3, ry: theta, rz: rand() * 3,
+          s: [1, 1, 1], c: RAINBOW[i % RAINBOW.length]
+        });
+      } else {
+        const theta = rand() * Math.PI * 2, r = Math.sqrt(rand()) * rMax;
+        items.push({
+          p: cakePos(theta, r, yBase + rand() * 0.015),
+          rx: Math.PI / 2 + (rand() - 0.5) * 0.7, ry: rand() * Math.PI, rz: 0,
+          s: [1, 1, 1], c: RAINBOW[i % RAINBOW.length]
+        });
+      }
+    }
+    return items;
+  }
+  const sprinkleGeo = cakeGeo('sprinkle', () => new THREE.CylinderGeometry(0.015, 0.015, 0.062, 5, 1, true));
+  const sprinkleMat = mat('#ffffff', 0.4, { emissiveK: 0.06 });
+
+  if (top === 'cherry') {
+    const cherries = [], stems = [];
+    const spots = [];
+    for (let i = 0; i < 9; i++) spots.push({ theta: (i / 9) * Math.PI * 2 + 0.13, r: ringR, y: topY + 0.115 });
+    spots.push({ theta: 0.6, r: 0.16, y: topY + 0.075 }, { theta: 2.7, r: 0.17, y: topY + 0.075 },
+      { theta: 4.8, r: 0.15, y: topY + 0.075 }, { theta: 3.6, r: 0.02, y: topY + 0.14 });
+    for (const s of spots) {
+      const p = cakePos(s.theta, s.r, s.y);
+      cherries.push({ p, s: [0.082, 0.076, 0.082] });
+      stems.push({ p: [p[0] + 0.02, p[1] + 0.085, p[2]], rz: -0.45, s: [1, 1, 1] });
+    }
+    addInstanced(sphereGeo(14, 10), mat(topColor, 0.22, { emissiveK: 0.18 }), cherries, false);
+    addInstanced(cakeGeo('stem', () => new THREE.CylinderGeometry(0.007, 0.009, 0.13, 5)),
+      mat('#4a2c14', 0.8), stems, false);
+  } else if (top === 'strawberry') {
+    const berries = [], leaves = [];
+    const spots = [];
+    for (let i = 0; i < 8; i++) spots.push({ theta: (i / 8) * Math.PI * 2 + 0.13, r: ringR, y: topY + 0.13 });
+    spots.push({ theta: 1.2, r: 0.18, y: topY + 0.09 }, { theta: 3.4, r: 0.18, y: topY + 0.09 },
+      { theta: 5.5, r: 0.16, y: topY + 0.09 });
+    for (const s of spots) {
+      const p = cakePos(s.theta, s.r, s.y);
+      const tilt = 0.35; // lean outward, point down into the cream
+      berries.push({ p, rx: Math.cos(s.theta) * tilt, rz: -Math.sin(s.theta) * tilt, s: [1, 1, 1] });
+      leaves.push({ p: [p[0], p[1] + 0.095, p[2]], s: [1, 1, 1] });
+    }
+    const berryGeo = cakeGeo('strawberry', () => { // rounded shoulders tapering to a point
+      const m = new THREE.Matrix4();
+      return cakeMergeGeo(THREE, [
+        { geo: new THREE.SphereGeometry(0.086, 14, 10), matrix: m.clone().makeScale(1, 0.88, 0.94).setPosition(0, 0.035, 0) },
+        { geo: new THREE.ConeGeometry(0.072, 0.13, 14), matrix: m.clone().makeRotationX(Math.PI).setPosition(0, -0.045, 0) }
+      ]);
+    });
+    addInstanced(berryGeo, mat(topColor, 0.3, { emissiveK: 0.16 }), berries, false);
+    addInstanced(cakeGeo('berryLeaf', () => new THREE.ConeGeometry(0.07, 0.055, 7)),
+      mat('#3e7d3a', 0.7), leaves, false);
+    addInstanced(sprinkleGeo, mat('#ffd9e2', 0.5), sprinkleItems(Math.round(40 * densityF), topR - 0.2, topY + 0.01, false), true);
+  } else if (top === 'shard') {
+    const shards = [];
+    for (let i = 0; i < 7; i++) { // centre cluster, fanned
+      const theta = (i / 7) * Math.PI * 2 + rand() * 0.4;
+      shards.push({
+        p: cakePos(theta, 0.17 + rand() * 0.08, topY + 0.15),
+        rx: (rand() - 0.5) * 0.55, ry: theta, rz: (rand() - 0.5) * 0.55,
+        s: [0.125, 0.30 + rand() * 0.09, 0.018],
+        c: i % 3 === 0 ? lighten(topColor, 0.22) : topColor
+      });
+    }
+    for (let i = 0; i < 5; i++) { // smaller shards on the swirl ring
+      const theta = (i / 5) * Math.PI * 2 + 0.5;
+      shards.push({
+        p: cakePos(theta, ringR, topY + 0.13),
+        rx: (rand() - 0.5) * 0.7, ry: theta, rz: (rand() - 0.5) * 0.7,
+        s: [0.11, 0.22, 0.016], c: topColor
+      });
+    }
+    addInstanced(boxGeo, mat('#ffffff', 0.35, { flat: true, emissiveK: 0.03 }), shards, false);
+    if (cake.side === 'nuts') { // butterscotch praline nuts scattered on top
+      const nuts = [];
+      for (let i = 0; i < Math.round(28 * densityF); i++) {
+        const theta = rand() * Math.PI * 2, r = 0.25 + Math.sqrt(rand()) * (topR - 0.42);
+        nuts.push({ p: cakePos(theta, r, topY + 0.025), rx: rand() * 3, ry: rand() * 3,
+          s: [0.042, 0.03, 0.042], c: ['#d9a85c', '#c98f3e', '#e8c07a'][i % 3] });
+      }
+      addInstanced(sphereGeo(7, 5), mat('#ffffff', 0.8, { emissiveK: 0.03 }), nuts, true);
+    } else { // chocolate curls
+      const curls = [];
+      for (let i = 0; i < Math.round(10 * densityF); i++) {
+        const theta = rand() * Math.PI * 2, r = 0.28 + Math.sqrt(rand()) * (topR - 0.45);
+        curls.push({ p: cakePos(theta, r, topY + 0.035), rx: rand() * 3, ry: rand() * 3, rz: rand() * 3, s: [1, 1, 1] });
+      }
+      addInstanced(cakeGeo('curl', () => new THREE.TorusGeometry(0.045, 0.015, 5, 9, Math.PI * 1.25)),
+        mat(lighten(topColor, 0.15), 0.4), curls, true);
+    }
+  } else if (top === 'mango' || top === 'blueberry') {
+    const isMango = top === 'mango';
+    const items = [], n = Math.round((isMango ? 30 : 24) * (0.75 + 0.25 * densityF));
+    const shades = isMango ? ['#e67e00', '#f08c0a', '#c95f00', '#ffa41f']
+      : ['#7a68c8', '#8a78d8', '#6553b8', '#9a8ae0'];
+    for (let i = 0; i < n; i++) { // mounded pile: ring + centre heap
+      const theta = rand() * Math.PI * 2;
+      const r = Math.sqrt(rand()) * (topR - 0.30);
+      const mound = Math.max(0, 1 - r / (topR - 0.1)) * 0.10;
+      const s = isMango ? 0.105 + rand() * 0.035 : 0.058 + rand() * 0.014;
+      items.push({
+        p: cakePos(theta, r, topY + s * 0.55 + mound + rand() * 0.02),
+        rx: rand() * 0.9, ry: rand() * Math.PI, rz: rand() * 0.9,
+        s: isMango ? [s, s * 0.82, s] : [s, s * 0.92, s],
+        c: shades[i % shades.length]
+      });
+    }
+    addInstanced(isMango ? boxGeo : sphereGeo(12, 9),
+      mat('#ffffff', isMango ? 0.35 : 0.3, { flat: isMango, emissiveK: 0.03 }), items, false);
+    if (!isMango) { // blueberry crowns
+      const crowns = items.slice(0, 14).map(it => ({
+        p: [it.p[0], it.p[1] + it.s[1] * 0.88, it.p[2]], s: [0.02, 0.008, 0.02]
+      }));
+      addInstanced(sphereGeo(7, 5), mat('#2a1f52', 0.7), crowns, false);
+    }
+    const mint = [];
+    for (let i = 0; i < 6; i++) {
+      const theta = (i / 6) * Math.PI * 2 + 0.4;
+      mint.push({ p: cakePos(theta, topR - 0.24, topY + 0.045), rx: -0.5, ry: theta, s: [0.085, 0.018, 0.05] });
+    }
+    addInstanced(sphereGeo(8, 6), mat('#3e7d3a', 0.65), mint, false);
+  } else if (top === 'candy') {
+    const gems = [], n = Math.round(30 * (0.75 + 0.25 * densityF));
+    for (let i = 0; i < n; i++) {
+      const theta = rand() * Math.PI * 2, r = Math.sqrt(rand()) * (topR - 0.28);
+      const mound = Math.max(0, 1 - r / (topR - 0.1)) * 0.09;
+      gems.push({
+        p: cakePos(theta, r, topY + 0.045 + mound),
+        s: [0.056, 0.042, 0.056], c: RAINBOW[i % RAINBOW.length]
+      });
+    }
+    addInstanced(sphereGeo(12, 9), mat('#ffffff', 0.25, { emissiveK: 0.04 }), gems, false);
+    // two lollipops stuck in at a jaunty angle (back half, clear of the slice)
+    const stickGeo = cakeGeo('lolliStick', () => new THREE.CylinderGeometry(0.016, 0.016, 0.42, 8));
+    const discGeo = cakeGeo('lolliDisc', () => new THREE.CylinderGeometry(0.115, 0.115, 0.035, 24));
+    [[2.5, '#ff5c8a'], [3.9, '#4fc3f7']].forEach(([theta, col]) => {
+      const base = cakePos(theta, 0.42, topY);
+      const tiltX = Math.cos(theta) * 0.38, tiltZ = -Math.sin(theta) * 0.38;
+      const holder = new THREE.Group();
+      holder.position.set(base[0], base[1], base[2]);
+      holder.rotation.set(tiltX, 0, tiltZ);
+      addMesh(holder, stickGeo, mat('#fffaf2', 0.5), 0, 0.18, 0);
+      const disc = addMesh(holder, discGeo, mat(col, 0.3, { emissiveK: 0.18 }), 0, 0.44, 0, Math.PI / 2.6, 0, 0);
+      addMesh(disc, cakeGeo('lolliSwirl', () => new THREE.TorusGeometry(0.065, 0.016, 8, 24)),
+        mat('#ffffff', 0.35), 0, 0.02, 0, Math.PI / 2, 0, 0);
+      (cakeInSlice(theta) ? sliceGroup : mainGroup).add(holder);
+    });
+  } else if (top === 'sprinkle') {
+    addInstanced(sprinkleGeo, sprinkleMat,
+      sprinkleItems(Math.round(190 * densityF), topR - 0.16, topY + 0.012, cake.side === 'sprinkle'), true);
+  } else { // cream: centre swirl + fruit chunks / crumbs
+    const centre = [{ p: [0, topY - 0.01, 0], ry: rand() * 3, s: [0.17, 0.21, 0.17] }];
+    addInstanced(swirlGeo, swirlMat, centre, false);
+    if (cake.chunk) {
+      const items = [], n = Math.round(26 * densityF);
+      const isCube = cake.chunk === 'cube';
+      for (let i = 0; i < n; i++) {
+        const theta = rand() * Math.PI * 2, r = 0.30 + Math.sqrt(rand()) * (topR - 0.48);
+        const s = isCube ? 0.085 + rand() * 0.03 : 0.05 + rand() * 0.025;
+        items.push({
+          p: cakePos(theta, r, topY + s * 0.4),
+          rx: rand() * 0.8, ry: rand() * Math.PI, rz: rand() * 0.8,
+          s: [s, s * 0.7, s],
+          c: i % 3 === 0 ? lighten(topColor, 0.25) : topColor
+        });
+      }
+      addInstanced(boxGeo, mat('#ffffff', 0.45, { flat: true, emissiveK: 0.03 }), items, true);
+      if (isCube) { // single cherry crowning the centre swirl (pineapple classic)
+        addMesh(mainGroup, sphereGeo(14, 10), mat('#b30f2e', 0.22, { emissiveK: 0.18 }),
+          0, topY + 0.235, 0).scale.set(0.075, 0.07, 0.075);
+      }
+    }
+  }
+
+  // ---- candles (arc over the main body only, so the slice pulls out unobstructed)
+  const candleCount = Math.max(0, Math.min(9, cake.candles != null ? cake.candles : 5));
+  const candleColors = Array.isArray(cake.candleColor) ? cake.candleColor
+    : [cake.candleColor || '#f4c95d'];
+  const flames = [], candleTips = [];
+  const candleGeo = cakeGeo('candle', () => new THREE.CylinderGeometry(0.042, 0.045, 1, 14));
+  const holderGeo = cakeGeo('candleHolder', () => new THREE.CylinderGeometry(0.07, 0.078, 0.022, 18));
+  const wickGeo = cakeGeo('wick', () => new THREE.CylinderGeometry(0.006, 0.006, 0.035, 5));
+  const flameGeo = cakeGeo('flame', () => {
+    const g = new THREE.ConeGeometry(0.043, 0.17, 12);
+    g.translate(0, 0.085, 0); // origin at wick, tip up
+    g.scale(1, 1, 0.72);
+    return g;
+  });
+  const flameInnerGeo = cakeGeo('flameInner', () => {
+    const g = new THREE.ConeGeometry(0.021, 0.10, 10);
+    g.translate(0, 0.05, 0);
+    return g;
+  });
+  const flameMat = new THREE.MeshStandardMaterial({
+    color: '#ff9a2e', emissive: '#ff7a00', emissiveIntensity: 2.4,
+    roughness: 0.4, transparent: true, opacity: 0.92
+  });
+  const flameInnerMat = new THREE.MeshStandardMaterial({
+    color: '#fff3c4', emissive: '#ffd76a', emissiveIntensity: 3.2, roughness: 0.4
+  });
+  const glowTex = cakeGlowTexture(THREE);
+  const arcStart = HALF + 0.42, arcEnd = Math.PI * 2 - HALF - 0.42;
+  for (let i = 0; i < candleCount; i++) {
+    const theta = candleCount === 1 ? Math.PI
+      : arcStart + (arcEnd - arcStart) * (i / (candleCount - 1));
+    const col = candleColors[i % candleColors.length];
+    const h = 0.36 + ((i * 37) % 5) * 0.016; // gentle height stagger, deterministic
+    const p = cakePos(theta, topR * 0.54, topY);
+    const holder = new THREE.Group();
+    holder.position.set(p[0], p[1], p[2]);
+    addMesh(holder, holderGeo, plateMat, 0, 0.011, 0);
+    const stripeTex = cakeStripeTexture(THREE, col);
+    const candleMat = stripeTex
+      ? new THREE.MeshStandardMaterial({ map: stripeTex, roughness: 0.45, emissive: new THREE.Color(col).multiplyScalar(0.10) })
+      : mat(col, 0.45);
+    const candle = addMesh(holder, candleGeo, candleMat, 0, 0.02 + h / 2, 0);
+    candle.scale.y = h;
+    // wax drip blob at the rim
+    const drip = addMesh(holder, sphereGeo(8, 6), mat('#fffaf2', 0.4), 0.028, 0.02 + h - 0.03, 0.012);
+    drip.scale.set(0.02, 0.045, 0.02);
+    addMesh(holder, wickGeo, mat('#2a1a10', 0.9), 0, 0.02 + h + 0.012, 0);
+    const flameGroup = new THREE.Group();
+    flameGroup.position.set(0, 0.02 + h + 0.028, 0);
+    const outer = addMesh(flameGroup, flameGeo, flameMat, 0, 0, 0);
+    const inner = addMesh(flameGroup, flameInnerGeo, flameInnerMat, 0, 0.004, 0);
+    let glow = null;
+    if (glowTex) {
+      glow = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: glowTex, blending: THREE.AdditiveBlending,
+        depthWrite: false, transparent: true, opacity: 0.45
+      }));
+      glow.scale.set(0.34, 0.34, 1);
+      glow.position.y = 0.07;
+      flameGroup.add(glow);
+    }
+    holder.add(flameGroup);
+    mainGroup.add(holder);
+    flames.push({ group: flameGroup, outer, inner, glow, phase: i * 1.37 + rand() * 2, baseY: flameGroup.position.y });
+    candleTips.push(new THREE.Vector3(p[0], topY + 0.02 + h + 0.028, p[2]));
+  }
+
+  group.userData = {
+    slug: (cfg && cfg.slug) || 'custom',
+    slice: sliceGroup,
+    sliceParts: [sliceGroup],
+    main: mainGroup,
+    flames, candleTips, innerLayers,
+    lit: true, cutT: 0,
+    topY, radius: maxR, height: 2.12
+  };
+  return group;
+}
+
+// t 0..1 — slice slides toward +Z (local), drops and tilts forward like a served piece.
+// Inner cut faces (sponge/frosting stripes) show as soon as the wedge starts moving.
+function cutCake(THREE, group, t) {
+  if (!group || !group.userData || !group.userData.slice) return group;
+  const clamped = Math.max(0, Math.min(1, t || 0));
+  const e = clamped * clamped * (3 - 2 * clamped); // smoothstep
+  const slice = group.userData.slice;
+  slice.position.set(0, -0.18 * e * e, 0.62 * e);
+  slice.rotation.x = 0.10 * e;
+  const showInner = clamped > 0.015;
+  for (const m of group.userData.innerLayers || []) m.visible = showInner;
+  group.userData.cutT = clamped;
+  return group;
+}
+
+function setCandlesLit(group, lit) {
+  if (!group || !group.userData) return group;
+  group.userData.lit = !!lit;
+  for (const f of group.userData.flames || []) f.group.visible = !!lit;
+  return group;
+}
+
+// Per-frame flame wobble. timeSeconds = elapsed clock; cheap, allocation-free.
+function flickerFlames(group, timeSeconds) {
+  if (!group || !group.userData || !group.userData.lit) return;
+  const t = timeSeconds || 0;
+  for (const f of group.userData.flames || []) {
+    const w = Math.sin(t * 11 + f.phase) * 0.5 + Math.sin(t * 17.3 + f.phase * 2.1) * 0.5;
+    f.group.scale.set(1 + w * 0.07, 1 + w * 0.13, 1 + w * 0.07);
+    f.group.rotation.z = Math.sin(t * 7.1 + f.phase) * 0.06;
+    f.group.rotation.x = Math.cos(t * 6.3 + f.phase * 1.7) * 0.045;
+    if (f.glow) f.glow.material.opacity = 0.43 + w * 0.08;
+  }
+}
+
+/* ===== v7 mode data ===== */
+/* ======================================================================
+   v7 MODE DATA — Birthday quotes, occasion texts, share-link params
+   Coordinator: is poori file ko pehle <script> me READY_QUOTES ke turant
+   BAAD paste karo (state banne se pehle), taaki state init me
+   occasionFromParams(params) aur parsePhotoParam() use ho sakein.
+   Koi DOM access nahi hai yahan — sirf data + pure functions.
+   ====================================================================== */
+
+/* Birthday ready quotes — editor chips ke liye.
+   Existing READY_QUOTES string-array hai + labels alag inline array me;
+   yahan {label,text} jodi hai taaki label/text kabhi alag na hon.
+   Adapter (notes §4): const list = occasion==='bd' ? BIRTHDAY_QUOTES
+     : READY_QUOTES.map((t,i)=>({label:NY_LABELS[i],text:t})); */
+const BIRTHDAY_QUOTES = [
+  { label: "Hindi wish",  text: "जन्मदिन की हार्दिक शुभकामनाएँ — आपका जीवन खुशियों से भरा रहे।" },
+  { label: "Cake wala",   text: "Cake kaato, wish maango — aaj ka din sirf tumhara hai. Happy Birthday!" },
+  { label: "English",     text: "Wishing you a year as wonderful as you make every day for everyone else." },
+  { label: "Dua",         text: "हर साल यूँ ही मुस्कुराते रहो, हर सपना पूरा हो — जन्मदिन मुबारक!" },
+  { label: "Dosti",       text: "Party kab hai bhai? Janamdin mubarak — hamesha aise hi haste raho!" },
+  { label: "Saal bhar",   text: "May this birthday start your best year yet — health, success and lots of cake!" }
+];
+
+/* Dono occasion ke saare dikhne wale texts ek jagah.
+   {to} / {from} placeholders coordinator .replace() se bharega —
+   user text hamesha textContent se lagao, innerHTML se nahi
+   (sirf headingHtml / sheetTitleHtml fixed strings hain, unme user
+   text kabhi mat milao).
+   NY values v6 ke current texts se EXACT copy hain — NY mode me
+   kuch nahi badlega. */
+const OCCASION_TEXTS = {
+  ny: {
+    /* stage (.wish) */
+    eyebrow: "WISHING YOU A",
+    headingHtml: 'Happy <em>New Year</em> <span class="yr">2027</span>',
+    dragHint: "Phool ko drag karke ghumao",
+    stageAria: "Happy New Year 2027 3D flower wish — phool ko drag karke ghumao",
+    glFallbackBig: "Phool yahan khilna tha...",
+    /* tap screen */
+    tapFor: "Aapke liye ek wish hai",
+    tapSub: "{from} ne aapke liye gaane ke saath ek wish bheji hai.",
+    tapSubNoSong: "Aapke words aur phool khilne wale hain.",
+    tapOpen: "Wish kholo",
+    /* intro overlay */
+    introEyebrow: "Happy New Year · 2027",
+    introTapHint: "Tap karo · phool khilne wala hai",
+    introFallbackMsg: "Happy New Year 2027!",
+    /* editor sheet */
+    sheetTitleHtml: "Apni wish <em>banao</em>",
+    sheetSub: "Naam aur apne words likho, flower chuno — phir link WhatsApp par bhej do. Jisko bhejoge, woh phool ko drag karke ghuma sakega, aur naam badal kar aage kisi aur ko bhi bhej sakega.",
+    variantLabel: "Flower variant chuno — 24 options",
+    msgPlaceholder: "Apni dil ki baat likho...",
+    ytSearchQuery: "happy new year song",
+    /* share / poster / title */
+    shareTitle: "Happy New Year 2027",
+    shareLine: "{to}aapke liye ek Happy New Year 2027 wish hai — khol kar dekho!",
+    posterEyebrow: "W I S H I N G   Y O U   A",
+    posterTitle: "Happy New Year 2027",
+    posterFilePrefix: "happy-new-year-2027-",
+    docTitle: "{to}Happy New Year 2027 · SAM",
+    /* variant ke paas dikhne wala tag: "✦ Red Rose ✦" (renderText) */
+    tagWrap: ["✦ ", " ✦"]
+  },
+  bd: {
+    eyebrow: "AAJ KA DIN TUMHARA",
+    headingHtml: 'Happy <em>Birthday</em> <span class="yr">to You</span>',
+    dragHint: "Cake ko drag karke ghumao",
+    stageAria: "Happy Birthday 3D cake wish — cake ko drag karke ghumao",
+    glFallbackBig: "Cake yahan aana tha...",
+    tapFor: "Tumhare birthday ke liye kuch khaas hai",
+    tapSub: "{from} ne tumhare birthday par gaane ke saath ek wish bheji hai.",
+    tapSubNoSong: "Tumhare liye cake aur kuch khaas khulne wala hai.",
+    tapOpen: "Wish kholo",
+    introEyebrow: "Happy Birthday · Tumhara Din",
+    introTapHint: "Tap karo · cake aane wala hai",
+    introFallbackMsg: "Happy Birthday to You!",
+    sheetTitleHtml: "Birthday wish <em>banao</em>",
+    sheetSub: "Naam aur apne words likho, cake chuno, chaaho to ek photo gift bhi lagao — phir link WhatsApp par bhej do. Jisko bhejoge, woh cake kaat kar photo khol sakega, aur naam badal kar aage kisi aur ko bhi bhej sakega.",
+    variantLabel: "Cake chuno — 10 options",
+    msgPlaceholder: "Birthday par dil ki baat likho...",
+    ytSearchQuery: "happy birthday song",
+    shareTitle: "Happy Birthday",
+    shareLine: "{to}aapke birthday par ek khaas wish hai — cake kaat kar dekho!",
+    posterEyebrow: "A A J   K A   D I N   T U M H A R A",
+    posterTitle: "Happy Birthday to You",
+    posterFilePrefix: "happy-birthday-",
+    docTitle: "{to}Happy Birthday · SAM",
+    tagWrap: ["✦ ", " ✦"]
+  }
+};
+
+/* Chhota helper: texts[state.occasion] har jagah likhne ki jagah.
+   state global hai; coordinator chahe to ise chhod bhi sakta hai. */
+function occTexts() {
+  return OCCASION_TEXTS[(typeof state !== "undefined" && state.occasion) || "ny"];
+}
+
+/* ---- Occasion param -------------------------------------------------
+   o=b  => birthday. o absent / kuch aur => new year (purane saare
+   links bina o ke hain, woh hamesha NY hi khulenge). */
+function occasionFromParams(params) {
+  return params && params.get("o") === "b" ? "bd" : "ny";
+}
+
+/* ---- Photo param (p=) ------------------------------------------------
+   Link chhota rakhna hai, isliye photo ka POORA url nahi:
+   - Upload host ek short id de (jaise catbox file code "abc123.jpg"
+     ya imgbb id) to state.photoId me rakho — p= me wahi jayega.
+   - Sirf full URL ho to "https://" hata kar bacha hua hissa p= me
+     jayega (URLSearchParams baaki encoding khud karega).
+   Parse par: value me "/" ya "." wala host jaisa pattern ho to
+   https:// jod kar URL banao; warna use host-id samjho aur
+   coordinator apne host ke base se URL banaye (photoHostBase). */
+function encodePhotoParam(state) {
+  if (state.photoId) return String(state.photoId).slice(0, 80);
+  if (state.photoUrl) return String(state.photoUrl).replace(/^https?:\/\//, "").slice(0, 300);
+  return "";
+}
+function parsePhotoParam(raw, photoHostBase) {
+  if (!raw) return { photoId: "", photoUrl: "" };
+  const v = String(raw).slice(0, 300);
+  if (/^https?:\/\//.test(v)) return { photoId: "", photoUrl: v };
+  /* "/" hai aur pehla hissa host jaisa hai (dot wala) => bina-scheme URL.
+     Bina "/" wali value hamesha bare id hai — "abc123.jpg" ka .jpg host
+     nahi hai, file extension hai. */
+  if (v.indexOf("/") > -1 && v.split("/")[0].indexOf(".") > -1)
+    return { photoId: "", photoUrl: "https://" + v };
+  /* bare id — host base coordinator dega, jaise "https://files.catbox.moe/" */
+  return { photoId: v, photoUrl: photoHostBase ? photoHostBase + v : "" };
+}
+
+/* ---- Share params ----------------------------------------------------
+   Existing v6 format (shareURL, line ~955):
+     v=<1-24 flower>  t=<to>  f=<from, "Sachin Gautam" ho to omit>
+     m=<msg, variant ke default quote ke barabar ho to omit>
+     y=<11-char YT id>  s=<start sec, 0 ho to omit>  d=<dur, 30 ho to omit>
+   v7 additions — SAB optional, NY link bilkul v6 jaisa hi banta hai:
+     o=b        sirf birthday par. NY par kabhi nahi.
+     v=<1-10>   o=b ke saath v cake number hai (alag c= param NAHI —
+                ek hi v, occasion batata hai flower hai ya cake.
+                Isse purana parseVariantParam sirf range check badal
+                kar chal jata hai, aur link ek param chhota rehta hai.)
+     p=<photo>  sirf bd + photo lagi ho. encodePhotoParam() dekho.
+     g=<caption> sirf bd + photo + caption ho (max 60). Bina photo ke
+                caption akela link me nahi jata.
+   state shape jo ye function expect karta hai:
+     { occasion:'ny'|'bd', v:<flower idx 0-23>, cake:<cake idx 0-9>,
+       to, from, msg, song:{id,start,dur}|null,
+       photoId, photoUrl, caption }
+   opts.defaultQuote: current variant/cake ka default quote — msg uske
+   barabar ho to m= omit (v6 behaviour). Coordinator VARIANTS[state.v].quote
+   ya CAKES[state.cake].quote pass kare.
+   Return: URLSearchParams — shareURL() ise base URL par laga de. */
+function buildShareParams(state, opts) {
+  opts = opts || {};
+  const bd = state.occasion === "bd";
+  const u = new URLSearchParams();
+  if (bd) u.set("o", "b");
+  u.set("v", String((bd ? (state.cake || 0) : (state.v || 0)) + 1));
+  if (state.to) u.set("t", String(state.to).slice(0, 40));
+  if (state.from && state.from !== "Sachin Gautam")
+    u.set("f", String(state.from).slice(0, 40));
+  if (state.msg && state.msg !== opts.defaultQuote)
+    u.set("m", String(state.msg).slice(0, 180));
+  if (bd) {
+    const p = encodePhotoParam(state);
+    if (p) {
+      u.set("p", p);
+      if (state.caption) u.set("g", String(state.caption).slice(0, 60));
+    }
+  }
+  if (state.song && /^[\w-]{11}$/.test(state.song.id || "")) {
+    u.set("y", state.song.id);
+    if (state.song.start > 0) u.set("s", String(state.song.start));
+    if (state.song.dur && state.song.dur !== 30) u.set("d", String(state.song.dur));
+  }
+  return u;
+}
+
+/* Param order note: upar o= sabse pehle hai taaki link dekh kar hi
+   mode samajh aaye (?o=b&v=3&t=...). Order se parsing par koi farak
+   nahi padta. NY link: ?v=1&t=... bilkul v6 jaisa. */
+
+/* ---- Chain-share reset rules (openSheet(chain=true)) -----------------
+   Recipient "Apna wish banao" dabaye to:
+     from  = purana to (woh ab bhejne wala hai)   [v6 behaviour]
+     to    = ""                                    [v6]
+     msg   = ""  (dono occasion ke saved msg bhi)  [v6 + v7]
+     occasion = WAHI rahe jo link se aaya tha — birthday wish aage
+                birthday hi jayegi; selector se badal sakta hai.
+     v / cake = dono index WAISE hi (jo mode khula tha wahi variant
+                selected dikhega, doosra mode bhi yaad rahega).
+     photoId/photoUrl/caption = CLEAR. Photo pichhle bande ke liye
+                personal gift thi — chain me aage jana privacy galti
+                hogi. Editor me photo block khaali dikhe.
+     song  = v6 ki tarah rehne do (editor me dikhta hai, hata sakta hai).
+   Ye function wahi rules code me hai — openSheet isey call kare. */
+function chainResetState(state) {
+  state.from = state.to || state.from;
+  state.to = "";
+  state.msg = "";
+  if (state.msgs) { state.msgs.ny = ""; state.msgs.bd = ""; }
+  state.photoId = "";
+  state.photoUrl = "";
+  state.caption = "";
+  /* occasion, v, cake, song: untouched */
+  return state;
+}
+
+/* ===== v7 birthday fx ===== */
+// birthday-fx.js — SAM wish v7 Birthday mode: particles + transition + candle
+// flicker + 3D balloon field. Plain fragment, no imports, paste-safe.
+// Coordinator: paste BEFORE the v3-ambient module (createAmbientSystem) if
+// particleMixFor() is going to read BIRTHDAY_PARTICLE_SETS, and anywhere
+// before playIntro's dissolve() runs for birthdayTransition().
+// Only 6 globals are declared: BIRTHDAY_PARTICLE_SETS, BIRTHDAY_TYPE_MAP,
+// BIRTHDAY_PARTICLE_TYPES_EXTRA, birthdayParticleMix, birthdayTransition,
+// flickerFlames, makeBalloonField. (7 — count them, sab bday-prefixed ya
+// birthday-named hain, index.html ke helpers se collide nahi karenge.)
+//
+// =====================================================================
+// 1) PARTICLE SETS — existing format, mirrored EXACTLY
+// =====================================================================
+// Existing layer tuple (PARTICLE_MIX_BY_SLUG -> buildParticleLayer):
+//   [ type, count, colorKey, depth, sizeMul, speedMul, opacityMul ]
+//     type       key of PARTICLE_TYPES (unknown name -> 'sparkles' fallback)
+//     count      points in layer, clamped 6..180 by buildParticleLayer
+//     colorKey   'main'|'deep'|'light'|'center' (variant.colors.*),
+//                'accent'|'petal' (variant.*), ya literal '#hex'
+//                — resolveColor() teeno samajhta hai
+//     depth      'back'|'mid'|'front' (PARTICLE_DEPTHS band; renderOrder
+//                10.6/11.0/11.4, butterflies 12 ke neeche)
+//     sizeMul    PARTICLE_TYPES[type].size range ka multiplier
+//     speedMul   spec.pSpeed ke saath multiply hota hai (uSpeed)
+//     opacityMul PARTICLE_TYPES[type].opacity ka multiplier
+// Ek 8th element hum jodte hain: concept tag ('confetti'|'balloons'|...).
+// buildParticleLayer sirf [0..6] padhta hai, [7] ignore hota hai — isliye
+// ye tuples aaj ke code me bina kisi change ke chalenge, aur kal jab naye
+// sprite types merge hon to birthdayParticleMix(i, true) tag se type swap
+// kar dega (notes me shader/sprite snippet hai).
+//
+// Birthday concept -> existing type (jo shader aaj support karta hai):
+//   confetti       -> 'petals'   normal blend, girta hai (rise -0.16, wrap),
+//                                spin 1.6, sway 0.22 — rang-biranga girta
+//                                tukda; shape teardrop hai, rect nahi
+//   streamers      -> 'petals'   bada sizeMul (1.7-2.1), dheema speedMul —
+//                                lambi ribbon ka sabse kareeb existing
+//   sprinkles      -> 'snow'     chhote dot, normal blend, dheere girte
+//                                (rise -0.11), zyada sway — upar se chhidke
+//                                hue sprinkles jaisa
+//   stars          -> 'stars'    exact: star sprite, twinkle, upar band
+//   candle-glow    -> 'motes'    orb, additive, dheere upar (rise 0.025),
+//                                poori screen ka y-band — mom-batti ki
+//                                garam roshni ke kan
+//   candle-sparks  -> 'embers'   additive, tez upar (rise 0.34), shrink —
+//                                lau se udti chingari
+//   glow-blink     -> 'fireflies' blink 1 — lau ke aas-paas timtimahat
+//   balloons       -> 'bubbles'  gol outline + highlight, rise 0.16,
+//                                wobble 1, pulse — chhota gubbara sprite;
+//                                sizeMul 1.6-2.4 se bada karo
+//   glitter        -> 'sparkles' additive chamak, twinkle
+//   hearts         -> 'hearts'   exact (romantic cake ke liye)
+//   soft-glow      -> 'bokeh'    bade dhundhle orb, hamesha back (zBack)
+//
+// Cake variant object se ummeed (flower variant jaisa hi shape):
+//   { slug:'cake-…', colors:{main,deep,light,center}, accent, petal? }
+// slug flower slugs se alag rakho ('cake-' prefix) warna ambient cache
+// (buildVariant, slug-keyed) flower entry se takra jayega.
+// Har set ka total 130-215 points hai (flower sets 124-224) — applyQuality
+// 'ambient-particles' prefix se drawRange ghataata hai (tier factors
+// 1.00/0.70/0.45/0.25), isliye tier 3 par bhi ~35-55 points bachte hain.
+
+const BIRTHDAY_TYPE_MAP = {
+  confetti: 'petals', streamers: 'petals', sprinkles: 'snow',
+  stars: 'stars', 'candle-glow': 'motes', 'candle-sparks': 'embers',
+  'glow-blink': 'fireflies', balloons: 'bubbles', glitter: 'sparkles',
+  hearts: 'hearts', 'soft-glow': 'bokeh',
+};
+
+// Per cake index 0..9, 3 layers [back, mid, front] — flower mixes jaisa hi
+// rhythm: back = mahaul, mid = cake ki pehchan, front = chamak/gubbare.
+const BIRTHDAY_PARTICLE_SETS = [
+  // 0 — Classic Confetti: har taraf confetti, upar glitter
+  [['motes',    52, 'accent',  'back',  1.10, 0.55, 0.80, 'candle-glow'],
+   ['petals',   72, 'main',    'mid',   0.80, 1.05, 0.95, 'confetti'],
+   ['sparkles', 64, 'center',  'front', 0.85, 0.95, 0.85, 'glitter']],
+  // 1 — Golden Candle: lau ki roshni + chingari, halki confetti
+  [['bokeh',    16, '#ffd9a0', 'back',  1.00, 0.55, 0.95, 'soft-glow'],
+   ['embers',   78, '#ffb347', 'mid',   0.95, 0.90, 1.00, 'candle-sparks'],
+   ['petals',   34, 'accent',  'front', 0.75, 0.85, 0.85, 'confetti']],
+  // 2 — Pastel Balloons: gubbare upar uthte hue, sprinkles girte hue
+  [['motes',    48, 'light',   'back',  1.10, 0.55, 0.80, 'candle-glow'],
+   ['bubbles',  40, 'main',    'mid',   1.90, 0.75, 0.90, 'balloons'],
+   ['snow',     72, 'accent',  'front', 0.90, 0.85, 0.85, 'sprinkles']],
+  // 3 — Starry Night: taare + timtimati lau, dheemi confetti
+  [['stars',    92, 'accent',  'back',  0.95, 0.60, 0.90, 'stars'],
+   ['fireflies',48, '#ffd9a0', 'mid',   1.00, 0.85, 1.00, 'glow-blink'],
+   ['petals',   30, 'light',   'front', 0.80, 0.75, 0.80, 'confetti']],
+  // 4 — Sprinkle Pop: sprinkles ki baarish, beech me gubbare
+  [['snow',     88, 'light',   'back',  0.85, 0.70, 0.85, 'sprinkles'],
+   ['bubbles',  30, 'accent',  'mid',   1.70, 0.80, 0.90, 'balloons'],
+   ['sparkles', 68, 'main',    'front', 0.85, 1.00, 0.90, 'glitter']],
+  // 5 — Rose Hearts: dil upar, garam motes, sunehri chamak
+  [['motes',    56, 'accent',  'back',  1.10, 0.55, 0.85, 'candle-glow'],
+   ['hearts',   40, 'main',    'mid',   1.00, 0.85, 0.95, 'hearts'],
+   ['sparkles', 60, 'center',  'front', 0.80, 0.90, 0.85, 'glitter']],
+  // 6 — Rainbow Streamers: badi dheemi ribbons, confetti saath me
+  [['motes',    48, 'light',   'back',  1.10, 0.55, 0.80, 'candle-glow'],
+   ['petals',   44, 'main',    'mid',   1.90, 0.60, 0.90, 'streamers'],
+   ['petals',   52, 'accent',  'front', 0.75, 1.00, 0.90, 'confetti']],
+  // 7 — Mint Fresh: thande sprinkles, gubbare, halki chamak
+  [['bokeh',    16, 'light',   'back',  1.00, 0.55, 0.90, 'soft-glow'],
+   ['snow',     84, 'main',    'mid',   0.90, 0.80, 0.90, 'sprinkles'],
+   ['bubbles',  26, 'accent',  'front', 2.10, 0.70, 0.85, 'balloons']],
+  // 8 — Royal Purple: taare, chingari, gehri confetti
+  [['stars',    84, 'light',   'back',  0.95, 0.65, 0.90, 'stars'],
+   ['embers',   62, 'center',  'mid',   0.90, 0.95, 0.95, 'candle-sparks'],
+   ['petals',   40, 'deep',    'front', 0.85, 0.90, 0.90, 'confetti']],
+  // 9 — Grand Finale: sab kuch — confetti + gubbare + glitter, sabse ghana
+  [['motes',    56, 'accent',  'back',  1.10, 0.60, 0.85, 'candle-glow'],
+   ['petals',   80, 'main',    'mid',   0.80, 1.10, 1.00, 'confetti'],
+   ['bubbles',  34, 'light',   'front', 1.80, 0.80, 0.90, 'balloons']],
+];
+
+// Optional naye types — PARTICLE_TYPES me merge karne ke liye, fields bilkul
+// wahi (tex/size/opacity/blend/rise/wrap/sway/drift/twinkle/blink/spin/
+// pulse/wobble/shrink/white/y/r). Inke tex ('confetti'|'streamer'|
+// 'balloon'|'sprinkle') ke liye getSprite() me naye branches chahiye —
+// snippet birthday-fx-notes.md me hai. Bina merge kiye ye naam use mat
+// karo: buildParticleLayer unknown type ko 'sparkles' bana dega (safe
+// fallback, par confetti chamak ban jayegi). Isliye sets upar existing
+// types par hain; upgraded=true sirf merge ke baad.
+const BIRTHDAY_PARTICLE_TYPES_EXTRA = {
+  confetti:  { tex: 'confetti', size: [0.055, 0.105], opacity: 0.95, blend: 'normal', rise: -0.20, wrap: 1, sway: 0.26, drift: 0.3, twinkle: 0,    blink: 0, spin: 2.4,  pulse: 0,    wobble: 1, shrink: 0, white: 0.20, y: [-1.75, 2.25], r: [0.35, 2.20] },
+  streamer:  { tex: 'streamer', size: [0.160, 0.260], opacity: 0.92, blend: 'normal', rise: -0.13, wrap: 1, sway: 0.30, drift: 0.3, twinkle: 0,    blink: 0, spin: 0.9,  pulse: 0,    wobble: 1, shrink: 0, white: 0.25, y: [-1.75, 2.25], r: [0.40, 2.20] },
+  balloon:   { tex: 'balloon',  size: [0.150, 0.240], opacity: 0.95, blend: 'normal', rise: 0.15,  wrap: 1, sway: 0.14, drift: 0.3, twinkle: 0,    blink: 0, spin: 0.12, pulse: 0.08, wobble: 1, shrink: 0, white: 0.18, y: [-1.70, 2.20], r: [0.50, 2.30] },
+  sprinkle:  { tex: 'sprinkle', size: [0.035, 0.065], opacity: 0.92, blend: 'normal', rise: -0.14, wrap: 1, sway: 0.24, drift: 0.3, twinkle: 0,    blink: 0, spin: 2.0,  pulse: 0,    wobble: 0, shrink: 0, white: 0.30, y: [-1.75, 2.30], r: [0.40, 2.40] },
+};
+const BIRTHDAY_UPGRADED_TYPE = {
+  confetti: 'confetti', streamers: 'streamer',
+  balloons: 'balloon', sprinkles: 'sprinkle',
+};
+
+// particleMixFor() jaisa helper: cake index -> 3-layer mix (copy, taaki
+// caller mutate kare to table na bigde). upgraded=true tabhi jab
+// BIRTHDAY_PARTICLE_TYPES_EXTRA PARTICLE_TYPES me merge ho chuka ho.
+function birthdayParticleMix(cakeIndex, upgraded) {
+  const n = BIRTHDAY_PARTICLE_SETS.length;
+  const i = ((Math.round(cakeIndex) || 0) % n + n) % n;
+  return BIRTHDAY_PARTICLE_SETS[i].map((layer) => {
+    const out = layer.slice();
+    if (upgraded && BIRTHDAY_UPGRADED_TYPE[out[7]]) {
+      out[0] = BIRTHDAY_UPGRADED_TYPE[out[7]];
+      // Naye types ke size range pehle se bade hain — purana sizeMul
+      // (bubbles ke liye 1.7-2.1) dohra bada kar dega, isliye 1 par lao.
+      out[4] = 1;
+    }
+    return out;
+  });
+}
+
+// =====================================================================
+// 2) BIRTHDAY TRANSITION — quote-end par confetti + balloons + streamers
+// =====================================================================
+// v6 __wishTransition ka birthday bhai: wahi layer (z 42 canvas), wahi
+// focal point (50%, 42%), wahi skip/reduced/visibility vyavhaar — bas
+// shabd particles+swarm ki jagah confetti burst, neeche se gubbare,
+// upar se streamers aur light burst. Pure canvas 2D, koi DOM sprite nahi.
+//
+//   const cancel = birthdayTransition({
+//     overlay,            // .intro element (optional; 'trans' class yahi
+//                         //   lagata/hatata hai, v6 jaisa — opt-out:
+//                         //   addTransClass:false)
+//     wordEls, nameEls,   // confetti inke rects se phootegi (optional;
+//                         //   na mile to centre se)
+//     palette,            // ['#hex',...] confetti/balloon rang (optional;
+//                         //   default festive + --accent CSS var)
+//     quality,            // 0..3 (default window.__bloomQuality || 1)
+//     reduced,            // bool (default matchMedia se)
+//     onMid,              // ~850ms par: cake bloom START karo (gate.start)
+//     onDone,             // ~1600ms par: sab saaf, intro cleanup caller kare
+//   });
+//   cancel();             // skip: onMid+onDone turant (ek-ek baar), 260ms fade
+//   cancel.teardown();    // replay/cancel: bina callback ke sab saaf
+//
+// Ek time par ek hi run; naya call purane ko silently teardown karta hai
+// (uske callbacks nahi chalenge — playIntro cancel jaisa contract).
+// Reduced-motion: koi confetti nahi, sirf halki light fade, onMid ~60ms,
+// onDone ~420ms. Tab chhup jaye to finish() — frozen canvas par atko mat.
+
+const birthdayTransition = (() => {
+  'use strict';
+  // Timeline (ms, quote-end se) — kul ~1.6s, cake 850 par khulta hai
+  const T_BALLOONS = 120;    // gubbare neeche se uthna shuru
+  const T_STREAMERS = 260;   // streamers upar se girna shuru (staggered)
+  const T_LIGHT = 620;       // light burst start (peak ~950, cake ke saath)
+  const T_MID = 850;         // onMid -> cake bloom-in
+  const T_END = 1600;        // canvas remove + onDone
+  const T_REDUCED_MID = 60;
+  const T_REDUCED_END = 420;
+
+  const DEFAULT_PALETTE = ['#ff5d8f', '#ffd166', '#6ee7ff', '#9b5de5',
+                           '#7bf1a8', '#ff9f6e', '#fff3e0'];
+  // Quality tier 0..3 par counts (v6 particle caps jaisi soch: ek-shot
+  // canvas hai, isliye tier 3 par bhi party dikhe, bas halki)
+  const COUNTS = [
+    { confetti: 220, balloons: 14, streamers: 26 },
+    { confetti: 170, balloons: 11, streamers: 20 },
+    { confetti: 120, balloons: 8,  streamers: 14 },
+    { confetti: 80,  balloons: 6,  streamers: 9 },
+  ];
+
+  let active = null; // chal raha run, ek hi
+
+  const clampB = (v, a, b) => Math.max(a, Math.min(b, v));
+  const randB = (a, b) => a + Math.random() * (b - a);
+
+  function reducedNow(opts) {
+    if (typeof opts.reduced === 'boolean') return opts.reduced;
+    return !!(typeof matchMedia !== 'undefined' &&
+              matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function paletteFor(opts) {
+    if (Array.isArray(opts.palette) && opts.palette.length) return opts.palette;
+    const pal = DEFAULT_PALETTE.slice();
+    try {
+      const acc = getComputedStyle(document.documentElement)
+        .getPropertyValue('--accent').trim();
+      if (/^#[0-9a-f]{6}$/i.test(acc)) pal.unshift(acc);
+    } catch (e) { /* CSS var na mile to default palette hi sahi */ }
+    return pal;
+  }
+
+  function spawnConfetti(rects, W, H, cap, pal) {
+    const parts = [];
+    let totalArea = 0;
+    rects.forEach((r) => { totalArea += Math.max(1, r.width * r.height); });
+    const push = (x, y) => {
+      const dx = x - W / 2, dy = y - H * 0.42;
+      const d = Math.max(30, Math.hypot(dx, dy));
+      parts.push({
+        kind: 'confetti', x, y,
+        vx: (dx / d) * randB(60, 240) + randB(-70, 70),
+        vy: randB(-320, -110),              // upar ki taraf phoota
+        w: randB(5, 10), h: randB(3, 6),
+        rot: randB(0, 6.283), vr: randB(-9, 9),
+        phase: randB(0, 6.283), flutter: randB(2.2, 4.2),
+        round: Math.random() < 0.3,
+        col: pal[(Math.random() * pal.length) | 0],
+      });
+    };
+    if (rects.length && totalArea > 0) {
+      rects.forEach((r) => {
+        const n = Math.max(4, Math.round(cap * (r.width * r.height) / totalArea));
+        for (let j = 0; j < n && parts.length < cap; j++) {
+          push(r.left + Math.random() * r.width,
+               r.top + r.height * (0.15 + Math.random() * 0.7));
+        }
+      });
+    }
+    while (parts.length < cap) {           // rects na mile / kam pade
+      push(W / 2 + randB(-W * 0.22, W * 0.22), H * 0.42 + randB(-40, 40));
+    }
+    return parts;
+  }
+
+  function spawnBalloons(W, H, count, pal) {
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      // Kinaro par zyada, beech me kam — cake ka chehra dhake nahi
+      const side = i % 2 ? 1 : -1;
+      const edgeBias = Math.pow(Math.random(), 0.6);
+      out.push({
+        kind: 'balloon',
+        x: W / 2 + side * (W * 0.16 + edgeBias * W * 0.36),
+        y: H + randB(30, 190),              // neeche se, staggered entry
+        r: randB(17, 34) * (W < 520 ? 0.85 : 1),
+        vy: randB(-235, -150), sway: randB(14, 30),
+        phase: randB(0, 6.283), col: pal[(Math.random() * pal.length) | 0],
+      });
+    }
+    return out;
+  }
+
+  function spawnStreamers(W, H, count, pal) {
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      out.push({
+        kind: 'streamer',
+        x: randB(W * 0.04, W * 0.96), y: randB(-H * 0.35, -30),
+        len: randB(52, 96), vy: randB(105, 175), vx: randB(-22, 22),
+        phase: randB(0, 6.283), wave: randB(2.4, 3.8),
+        col: pal[(Math.random() * pal.length) | 0],
+      });
+    }
+    return out;
+  }
+
+  function birthdayTransition(opts) {
+    opts = opts || {};
+    if (active) active.teardown();          // purana run bina callback saaf
+    const W = window.innerWidth, H = window.innerHeight;
+    const reduced = reducedNow(opts);
+    const q = clampB(Math.round(
+      typeof opts.quality === 'number' ? opts.quality
+        : (typeof window.__bloomQuality === 'number' ? window.__bloomQuality : 1)
+    ), 0, 3);
+    const counts = COUNTS[q];
+    const pal = paletteFor(opts);
+    const fx = W / 2, fy = H * 0.42;       // v6 focal point hi rakha
+
+    const S = {
+      timers: [], raf: 0, canvas: null, overlay: opts.overlay || null,
+      midFired: false, doneFired: false, finished: false, dead: false,
+      onMid: typeof opts.onMid === 'function' ? opts.onMid : function () {},
+      onDone: typeof opts.onDone === 'function' ? opts.onDone : function () {},
+      t0: performance.now(),
+    };
+    active = S;
+
+    const later = (fn, ms) => { const id = setTimeout(fn, ms); S.timers.push(id); };
+    // Note: fireMid/fireDone S.dead nahi dekhte — cleanup() ke turant baad
+    // fireDone() chalta hai (natural end), aur teardown timers saaf karke
+    // inhe kabhi bulata hi nahi. Ek-baari once-flag hi kaafi hai.
+    const fireMid = () => {
+      if (S.midFired) return;
+      S.midFired = true;
+      window.__bloomFromTransition = true; // playEntrance suppress (v6 jaisa)
+      if (S.overlay) S.overlay.classList.add('trans-done'); // drag ab cake par
+      try { S.onMid(); } catch (e) { if (window.console) console.error('birthdayTransition onMid:', e); }
+    };
+    const fireDone = () => {
+      if (S.doneFired) return;
+      S.doneFired = true;
+      try { S.onDone(); } catch (e) { if (window.console) console.error('birthdayTransition onDone:', e); }
+    };
+    const cleanup = () => {
+      if (S.dead) return;
+      S.dead = true;
+      S.timers.forEach(clearTimeout);
+      if (S.raf) cancelAnimationFrame(S.raf);
+      document.removeEventListener('visibilitychange', onVis);
+      if (S.canvas && S.canvas.parentNode) S.canvas.parentNode.removeChild(S.canvas);
+      S.canvas = null;
+      if (S.overlay && opts.addTransClass !== false) {
+        S.overlay.classList.remove('trans', 'trans-fast', 'trans-done');
+      }
+      if (opts.hideControls !== false) document.body.classList.remove('wish-transition');
+      // v6 flags: showVariant guard + playEntrance suppress yahin band hote
+      // hain (__onFlowerStart bloom ke time flag padh chuka hota hai)
+      window.__wishTransitionActive = false;
+      window.__bloomFromTransition = false;
+      if (active === S) active = null;
+    };
+    // Skip: cake turant, canvas 260ms me ghul ke saaf (v6 finish jaisa)
+    const finish = () => {
+      if (S.finished || S.dead) return;
+      S.finished = true;
+      S.timers.forEach(clearTimeout); S.timers = [];
+      fireMid();
+      if (S.overlay && opts.addTransClass !== false) {
+        S.overlay.classList.remove('trans');
+        S.overlay.classList.add('trans-fast');
+      }
+      if (S.canvas) {
+        S.canvas.style.transition = 'opacity .26s ease';
+        S.canvas.style.opacity = '0';
+      }
+      later(() => { cleanup(); fireDone(); }, 300);
+    };
+    const teardown = () => { cleanup(); };  // bina onMid/onDone
+    const onVis = () => { if (document.hidden) finish(); };
+    S.teardown = teardown;
+
+    if (opts.hideControls !== false) document.body.classList.add('wish-transition');
+    window.__wishTransitionActive = true; // showVariant switch guard (v6 jaisa)
+    document.addEventListener('visibilitychange', onVis);
+
+    // Shabd rects 'trans' class se PEHLE napo (transform abhi none hai)
+    const rects = [];
+    (opts.wordEls || []).concat(opts.nameEls || []).forEach((el) => {
+      if (!el || !el.getBoundingClientRect) return;
+      const r = el.getBoundingClientRect();
+      if (r.width > 2 && r.height > 2) rects.push(r);
+    });
+    if (S.overlay && opts.addTransClass !== false) S.overlay.classList.add('trans');
+
+    // Canvas: .wt-canvas wali jagah (z 42, intro 40 ke upar, skip 44 ke
+    // neeche) — inline style, taaki CSS na bhi ho to sahi baithe
+    const canvas = document.createElement('canvas');
+    canvas.className = 'wt-canvas bday-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    const dpr = Math.min(window.devicePixelRatio || 1, q >= 2 ? 1.5 : 2);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    canvas.style.cssText = 'position:fixed;inset:0;z-index:42;pointer-events:none;' +
+      'width:' + W + 'px;height:' + H + 'px';
+    document.body.appendChild(canvas);
+    S.canvas = canvas;
+    const ctx = canvas.getContext('2d');
+    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    if (reduced || !ctx) {
+      // Short fade: sirf halki roshni, koi udta-girta samaan nahi
+      if (ctx) {
+        const g = ctx.createRadialGradient(fx, fy, 0, fx, fy, Math.max(W, H) * 0.55);
+        g.addColorStop(0, 'rgba(255,248,238,0.35)');
+        g.addColorStop(1, 'rgba(255,248,238,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+        canvas.style.transition = 'opacity .38s ease';
+        requestAnimationFrame(() => { canvas.style.opacity = '0'; });
+      }
+      later(fireMid, T_REDUCED_MID);
+      later(() => { cleanup(); fireDone(); }, T_REDUCED_END);
+    } else {
+      const confetti = spawnConfetti(rects, W, H,
+        W < 520 ? Math.min(counts.confetti, 190) : counts.confetti, pal);
+      const balloons = spawnBalloons(W, H, counts.balloons, pal);
+      const streamers = spawnStreamers(W, H, counts.streamers, pal);
+      let last = performance.now();
+
+      const frame = (now) => {
+        if (S.dead || S.canvas !== canvas) return;
+        const t = now - S.t0;
+        if (t >= T_END + 80) { ctx.clearRect(0, 0, W, H); return; }
+        const dt = clampB((now - last) / 1000, 0.001, 0.033);
+        last = now;
+        const fadeOut = 1 - clampB((t - 1280) / 320, 0, 1);
+        ctx.clearRect(0, 0, W, H);
+
+        // Light burst (cake focal par, 'lighter' — v6 .wt-light ka canvas roop)
+        if (t >= T_LIGHT) {
+          const u = clampB((t - T_LIGHT) / 700, 0, 1);
+          const peak = Math.sin(u * Math.PI);
+          const R = (0.25 + 0.85 * u) * Math.max(W, H) * 0.62;
+          const g = ctx.createRadialGradient(fx, fy, 0, fx, fy, R);
+          g.addColorStop(0, 'rgba(255,250,240,' + (0.55 * peak * fadeOut).toFixed(3) + ')');
+          g.addColorStop(0.45, 'rgba(255,217,160,' + (0.22 * peak * fadeOut).toFixed(3) + ')');
+          g.addColorStop(1, 'rgba(255,217,160,0)');
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, W, H);
+          ctx.globalCompositeOperation = 'source-over';
+        }
+
+        // Streamers: lehrati ribbon, upar se dheere girti hui
+        if (t >= T_STREAMERS) {
+          ctx.lineCap = 'round';
+          for (const s of streamers) {
+            s.y += s.vy * dt;
+            s.x += (s.vx + Math.sin(now / 420 + s.phase) * 26) * dt;
+            if (s.y - s.len > H + 20) continue;
+            ctx.globalAlpha = 0.9 * fadeOut;
+            ctx.strokeStyle = s.col;
+            ctx.lineWidth = 4.5;
+            ctx.beginPath();
+            const SEG = 7;
+            for (let k = 0; k <= SEG; k++) {
+              const v = k / SEG;
+              const px = s.x + Math.sin(v * s.wave + now / 300 + s.phase) * 13 * v;
+              const py = s.y - v * s.len;
+              if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        // Balloons: neeche se upar, halka sway, dori saath me
+        if (t >= T_BALLOONS) {
+          for (const b of balloons) {
+            b.y += b.vy * dt;
+            const bx = b.x + Math.sin(now / 620 + b.phase) * b.sway;
+            if (b.y + b.r * 3.4 < -10) continue;
+            ctx.globalAlpha = 0.96 * fadeOut;
+            // dori (halki lehrati)
+            ctx.strokeStyle = 'rgba(255,248,238,0.55)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(bx, b.y + b.r * 1.22);
+            ctx.quadraticCurveTo(
+              bx + Math.sin(now / 500 + b.phase) * 9, b.y + b.r * 2.1,
+              bx + Math.sin(now / 700 + b.phase * 2) * 13, b.y + b.r * 3.1);
+            ctx.stroke();
+            // gubbara (squashed ellipse) + gaanth + chamak
+            ctx.fillStyle = b.col;
+            ctx.beginPath();
+            ctx.ellipse(bx, b.y, b.r * 0.86, b.r * 1.08, 0, 0, 6.283);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(bx - 4, b.y + b.r * 1.14);
+            ctx.lineTo(bx + 4, b.y + b.r * 1.14);
+            ctx.lineTo(bx, b.y + b.r * 1.30);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.5)';
+            ctx.beginPath();
+            ctx.ellipse(bx - b.r * 0.34, b.y - b.r * 0.42,
+                        b.r * 0.20, b.r * 0.34, -0.5, 0, 6.283);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        // Confetti: shabdon se phoota, gravity + flutter ke saath girta hai
+        for (const p of confetti) {
+          p.vy += 540 * dt;                          // gravity
+          const drag = Math.pow(0.32, dt);           // hawa ka rok
+          p.vx *= drag; p.vy *= Math.pow(0.55, dt);
+          p.x += (p.vx + Math.sin(now / 240 * p.flutter + p.phase) * 34) * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vr * dt;
+          if (p.y > H + 16) continue;
+          const flip = Math.abs(Math.cos(now / 260 * p.flutter + p.phase));
+          ctx.globalAlpha = fadeOut;
+          ctx.fillStyle = p.col;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          if (p.round) {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.w * 0.32, 0, 6.283);
+            ctx.fill();
+          } else {
+            ctx.fillRect(-p.w / 2, -p.h / 2 * (0.25 + 0.75 * flip),
+                         p.w, p.h * (0.25 + 0.75 * flip));
+          }
+          ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+        S.raf = requestAnimationFrame(frame);
+      };
+      S.raf = requestAnimationFrame(frame);
+      later(fireMid, T_MID);
+      later(() => { cleanup(); fireDone(); }, T_END);
+    }
+
+    const cancel = function () { finish(); };
+    cancel.finish = finish;
+    cancel.teardown = teardown;
+    return cancel;
+  }
+
+  return birthdayTransition;
+})();
+
+// =====================================================================
+// 3) CANDLE FLAME FLICKER
+// =====================================================================
+//   flickerFlames(flames, t);            // har frame, t = seconds
+//   flickerFlames(flames, t, { amount: 0.7, reduced });
+// flames ke har item ke roop (jo cake builder de, sab chalega):
+//   - THREE Object3D (mesh/sprite) seedha — scale + material.opacity
+//   - { mesh, glow, light } — lau mesh, glow sprite, PointLight (optional)
+//   - { object } / { flame } wrapper bhi chalega
+// Base scale/opacity/intensity pehli call par yaad kar leta hai
+// (userData.__bdayBase), isliye cake builder ko kuch set nahi karna.
+// Phase item.userData.phase / item.phase se, warna index se — har lau
+// alag taal par kaanpti hai, ek saath nahi (wahi asli lagta hai).
+// Noise = 3 sine ka jod (tez kaanp + dheema jhukaav), koi random nahi —
+// frame-rate se azad, scrub-safe.
+
+function flickerFlamesFx(flames, t, opts) {
+  opts = opts || {};
+  if (!flames || !flames.length) return flames;
+  const amount = opts.reduced ? 0
+    : (typeof opts.amount === 'number' ? Math.max(0, Math.min(1.5, opts.amount)) : 1);
+  const time = typeof t === 'number' && isFinite(t) ? t : 0;
+
+  const baseOf = (obj) => {
+    if (!obj || typeof obj !== 'object') return null;
+    const store = obj.userData || (obj.userData = {});
+    if (!store.__bdayBase) {
+      store.__bdayBase = {
+        sx: obj.scale ? obj.scale.x : 1,
+        sy: obj.scale ? obj.scale.y : 1,
+        sz: obj.scale ? obj.scale.z : 1,
+        rz: obj.rotation ? obj.rotation.z : 0,
+        opacity: obj.material && typeof obj.material.opacity === 'number'
+          ? obj.material.opacity : null,
+        intensity: typeof obj.intensity === 'number' ? obj.intensity : null,
+      };
+    }
+    return store.__bdayBase;
+  };
+
+  for (let i = 0; i < flames.length; i++) {
+    const item = flames[i];
+    if (!item) continue;
+    const mesh = item.mesh || item.flame || item.object || item;
+    const glow = item.glow || null;
+    const light = item.light || null;
+    const phase = (item.phase !== undefined ? item.phase
+      : (mesh.userData && mesh.userData.phase !== undefined
+          ? mesh.userData.phase : i * 1.73));
+
+    // Lau ki kaanp: ~11Hz halki, ~23Hz bareek, ~0.9Hz dheema saans-jaisa
+    const n = Math.sin(time * 11.3 + phase * 6.1) * 0.45
+            + Math.sin(time * 23.7 + phase * 11.9) * 0.28
+            + Math.sin(time * 5.9 + phase * 3.7) * 0.27;   // -1..1
+    const lean = Math.sin(time * 3.1 + phase * 5.3) * 0.6
+               + Math.sin(time * 7.7 + phase * 2.9) * 0.4; // -1..1
+    const a = amount;
+
+    if (mesh && mesh.scale) {
+      const b = baseOf(mesh);
+      mesh.scale.set(
+        b.sx * (1 - 0.07 * n * a),          // lambi lau = patli lau
+        b.sy * (1 + 0.15 * n * a),
+        b.sz * (1 - 0.07 * n * a));
+      if (mesh.rotation) mesh.rotation.z = b.rz + 0.07 * lean * a;
+      if (b.opacity !== null && mesh.material) {
+        mesh.material.transparent = true;
+        mesh.material.opacity = Math.max(0.35, Math.min(1,
+          b.opacity * (0.88 + 0.16 * n * a)));
+      }
+    }
+    if (glow && glow.scale) {
+      const b = baseOf(glow);
+      const s = 1 + 0.10 * n * a;           // glow lau ke saath saans leta hai
+      glow.scale.set(b.sx * s, b.sy * s, b.sz);
+      if (b.opacity !== null && glow.material) {
+        glow.material.transparent = true;
+        glow.material.opacity = Math.max(0, Math.min(1,
+          b.opacity * (0.85 + 0.25 * n * a)));
+      }
+    }
+    if (light && typeof light.intensity === 'number') {
+      const b = baseOf(light);
+      if (b.intensity !== null) {
+        light.intensity = b.intensity * (1 + 0.22 * n * a);
+      }
+    }
+  }
+  return flames;
+}
+
+// =====================================================================
+// 4) 3D BALLOON FIELD — cake ke dono kinaro par tairte gubbare
+// =====================================================================
+//   const field = makeBalloonField(THREE, palette, count, { reduced });
+//   scene.add(field.group);              // ya ambient.group me (scale 0.88)
+//   field.update(t, dt);                 // har frame, t = seconds
+//   field.setCount(n);                   // quality tier par ghatao/badhao
+//   field.dispose();
+// palette: ['#hex',...] ya variant jaisa { colors:{main,light,center},
+// accent } ya { main, light, accent, center } — sab chalega.
+// count = zyada se zyada kitne banein (default 12, max 16); setCount sirf
+// visible toggle karta hai, rebuild kabhi nahi (instant switch safe).
+// Tier sujhav: [12, 9, 6, 4] — applyQuality ke saath jodo (notes dekho).
+// Halka: 1 shared sphere geo (20x16), 1 cone, per-rang 1 material,
+// string = Line (9 points). 12 gubbare = ~36 draw call kinaro par;
+// tier 3 par 4 gubbare = 12. Cake beech me hai, gubbare |x|>=1.5 par.
+
+function makeBalloonField(THREE, palette, count, opts) {
+  opts = opts || {};
+  const maxCount = Math.max(0, Math.min(16,
+    Math.round(typeof count === 'number' ? count : 12)));
+  const reduced = !!opts.reduced;
+
+  // Palette normalize: array ya variant-object dono
+  let colors = [];
+  if (Array.isArray(palette)) colors = palette.slice();
+  else if (palette && typeof palette === 'object') {
+    const c = palette.colors || palette;
+    colors = [c.main, c.light, palette.accent, c.center, c.deep]
+      .filter((v) => typeof v === 'string');
+  }
+  if (!colors.length) colors = ['#ff5d8f', '#ffd166', '#6ee7ff', '#9b5de5', '#7bf1a8'];
+
+  const group = new THREE.Group();
+  group.name = 'birthday-balloons';
+
+  const sphereGeo = new THREE.SphereGeometry(0.32, 20, 16);
+  const knotGeo = new THREE.ConeGeometry(0.055, 0.09, 10);
+  const stringMat = new THREE.LineBasicMaterial({
+    color: 0xfff8ee, transparent: true, opacity: 0.45,
+  });
+  const matCache = new Map();
+  const matFor = (hex) => {
+    if (!matCache.has(hex)) {
+      const col = new THREE.Color(hex);
+      matCache.set(hex, new THREE.MeshStandardMaterial({
+        color: col, roughness: 0.32, metalness: 0,
+        emissive: col.clone().multiplyScalar(0.16), // andhere bg me bhi dikhe
+      }));
+    }
+    return matCache.get(hex);
+  };
+  // Deterministic layout (seeded) — har cake par wahi sajawat, switch par
+  // gubbare idhar-udhar nahi koodte; rang hi palette se badalta hai
+  let seed = 20271227;
+  const rand = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+
+  const balloons = [];
+  for (let i = 0; i < maxCount; i++) {
+    const side = i % 2 ? 1 : -1;
+    const rank = Math.floor(i / 2);              // kinare par kram
+    const holder = new THREE.Group();
+    const hex = colors[i % colors.length];
+    const body = new THREE.Mesh(sphereGeo, matFor(hex));
+    body.scale.set(0.92, 1.16, 0.92);            // squashed sphere = gubbara
+    body.renderOrder = 9;                        // particles (10.6+) ke peeche
+    const knot = new THREE.Mesh(knotGeo, matFor(hex));
+    knot.rotation.x = Math.PI;                   // nok neeche
+    knot.position.y = -0.40;
+    knot.renderOrder = 9;
+    // Dori: halki lehrati line, 9 points, neeche latakti hui
+    const pts = [];
+    for (let k = 0; k <= 8; k++) {
+      const v = k / 8;
+      pts.push(new THREE.Vector3(Math.sin(v * 4.2 + i) * 0.07 * v,
+                                 -0.44 - v * 0.85, 0));
+    }
+    const stringGeo = new THREE.BufferGeometry().setFromPoints(pts);
+    const string = new THREE.Line(stringGeo, stringMat);
+    string.renderOrder = 9;
+    holder.add(body, knot, string);
+
+    const base = {
+      x: side * (1.55 + (rank % 3) * 0.34 + rand() * 0.22),
+      y: -1.15 + rank * 0.62 + rand() * 0.4,     // seedhi jaisi unchai
+      z: -1.55 + (rank % 4) * 0.55 + rand() * 0.3,
+      s: 0.78 + rand() * 0.5,
+    };
+    if (base.y > 2.35) base.y = 2.35 - rand() * 0.5;
+    holder.position.set(base.x, base.y, base.z);
+    holder.scale.setScalar(base.s);
+    group.add(holder);
+    balloons.push({
+      holder, base, phase: rand() * Math.PI * 2,
+      bobSpeed: 0.55 + rand() * 0.4, swayAmp: 0.05 + rand() * 0.06,
+    });
+  }
+
+  let visibleCount = maxCount;
+  function setCount(n) {
+    visibleCount = Math.max(0, Math.min(maxCount, Math.round(n) || 0));
+    balloons.forEach((b, i) => { b.holder.visible = i < visibleCount; });
+    return visibleCount;
+  }
+  function update(t) {
+    const time = reduced ? 12.0 : (typeof t === 'number' ? t : 0);
+    for (let i = 0; i < visibleCount; i++) {
+      const b = balloons[i];
+      b.holder.position.set(
+        b.base.x + Math.sin(time * 0.42 + b.phase) * b.swayAmp,
+        b.base.y + Math.sin(time * b.bobSpeed + b.phase * 1.7) * 0.11,
+        b.base.z);
+      b.holder.rotation.z = Math.sin(time * 0.5 + b.phase) * 0.06;
+      b.holder.rotation.y = Math.sin(time * 0.33 + b.phase * 2.1) * 0.18;
+    }
+  }
+  function dispose() {
+    if (group.parent) group.parent.remove(group);
+    sphereGeo.dispose();
+    knotGeo.dispose();
+    stringMat.dispose();
+    matCache.forEach((m) => m.dispose());
+    balloons.forEach((b) => {
+      b.holder.children.forEach((ch) => {
+        if (ch.isLine && ch.geometry) ch.geometry.dispose();
+      });
+    });
+    balloons.length = 0;
+  }
+  update(0);
+  return {
+    group, update, setCount, dispose,
+    get count() { return visibleCount; },
+    get maxCount() { return maxCount; },
+  };
+}
+
+/* ===== v7 gift/photo ===== */
+/* SAM wish v7 — Birthday: cake-cut + gift box + photo system.
+   Plain fragment (no modules). Coordinator: paste into index.html <script>,
+   paste gift.css into <style>. All DOM classes prefixed bd-.
+   Public API:
+     compressPhoto(file, maxDim=900, quality=0.82) -> {blob,dataUrl,width,height}
+     uploadPhotoGift(blob) -> {url, host, expiresNote}   (throws if all fail)
+     makeEmbeddablePhoto(file) -> dataUrl string | null  (link-embed fallback)
+     showGiftBox({photoUrl, caption, fromName, quote, onClose}) -> close()
+     showCakeCut({name, onDone}) -> close()
+     confettiBurst(container, opts) -> cancel()
+     balloonRise(container, opts) -> cancel()
+*/
+(function () {
+  'use strict';
+  if (window.__samGiftV7) return;
+  window.__samGiftV7 = true;
+
+  var REDUCED = function () {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  };
+  var BDAY_COLORS = ['#ffd166', '#ff5d8f', '#7bdff2', '#b2f7ef', '#f7aef8', '#ffffff', '#ffb703'];
+
+  /* ---------------- photo compress ---------------- */
+
+  function loadBitmap(file) {
+    if (window.createImageBitmap) {
+      // imageOrientation:'from-image' applies EXIF rotation (phone photos).
+      return createImageBitmap(file, { imageOrientation: 'from-image' })
+        .catch(function () { return createImageBitmap(file); })
+        .catch(function () { return loadViaImg(file); });
+    }
+    return loadViaImg(file);
+  }
+  function loadViaImg(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Photo padh nahi paye')); };
+      img.src = url;
+    });
+  }
+
+  async function compressPhoto(file, maxDim, quality) {
+    maxDim = maxDim || 900; quality = quality == null ? 0.82 : quality;
+    if (!file || !/^image\//.test(file.type || '')) throw new Error('Ye photo file nahi hai');
+    if (file.size > 25 * 1024 * 1024) throw new Error('Photo bahut badi hai (25 MB se zyada)');
+    var src = await loadBitmap(file);
+    var sw = src.width, sh = src.height;
+    if (!sw || !sh) throw new Error('Photo kharab lag rahi hai');
+    var scale = Math.min(1, maxDim / Math.max(sw, sh));
+    var w = Math.max(1, Math.round(sw * scale)), h = Math.max(1, Math.round(sh * scale));
+    var canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); // flatten transparency for JPEG
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(src, 0, 0, w, h);
+    if (src.close) src.close();
+    var blob = await new Promise(function (res) { canvas.toBlob(res, 'image/jpeg', quality); });
+    if (!blob) throw new Error('Photo compress nahi hui');
+    var dataUrl = canvas.toDataURL('image/jpeg', quality);
+    return { blob: blob, dataUrl: dataUrl, width: w, height: h };
+  }
+
+  /* Aggressive tiny version that can ride inside the share link itself.
+     Only usable if the whole data URL stays under ~1800 chars (WhatsApp /
+     browsers mangle very long links). Usually only very simple images fit;
+     returns null otherwise — caller then sends the wish bina photo. */
+  async function makeEmbeddablePhoto(file, maxChars) {
+    maxChars = maxChars || 1800;
+    var tries = [[360, 0.55], [280, 0.5], [220, 0.45], [170, 0.4], [130, 0.38]];
+    for (var i = 0; i < tries.length; i++) {
+      try {
+        var r = await compressPhoto(file, tries[i][0], tries[i][1]);
+        if (r.dataUrl.length <= maxChars) return r.dataUrl;
+      } catch (e) { return null; }
+    }
+    return null;
+  }
+
+  /* ---------------- anonymous photo upload ----------------
+     Order = best first: permanent-ish + direct image URL + short link.
+     NOTE (27 Dec 2026): live host test from the build machine needed an
+     approval that timed out, so CORS was NOT verified from here. This chain
+     is built to survive that: each host is tried in the visitor's browser;
+     a CORS block surfaces as a fetch TypeError and we move to the next host.
+     Coordinator: verify once from the live site before announcing. */
+  var HOSTS = [
+    {
+      name: 'catbox', expiresNote: 'Photo Catbox par rahegi — aam taur par permanent, jab tak host delete na kare.',
+      build: function (blob) {
+        var fd = new FormData();
+        fd.append('reqtype', 'fileupload');
+        fd.append('fileToUpload', blob, 'wish.jpg');
+        return { url: 'https://catbox.moe/user/api.php', body: fd };
+      },
+      parse: function (text) {
+        var u = (text || '').trim();
+        return /^https:\/\/files\.catbox\.moe\/[\w.\-]+$/.test(u) ? u : null;
+      }
+    },
+    {
+      name: '0x0', expiresNote: 'Photo 0x0.st par rahegi — size ke hisaab se kam se kam ~30 din, zyada se zyada ~1 saal.',
+      build: function (blob) {
+        var fd = new FormData();
+        fd.append('file', blob, 'wish.jpg');
+        return { url: 'https://0x0.st', body: fd };
+      },
+      parse: function (text) {
+        var u = (text || '').trim();
+        return /^https:\/\/0x0\.st\/[\w.\-]+$/.test(u) ? u : null;
+      }
+    },
+    {
+      name: 'litterbox', expiresNote: 'Photo Litterbox par sirf 72 ghante rahegi, phir apne aap delete ho jayegi.',
+      build: function (blob) {
+        var fd = new FormData();
+        fd.append('reqtype', 'fileupload');
+        fd.append('time', '72h');
+        fd.append('fileToUpload', blob, 'wish.jpg');
+        return { url: 'https://litterbox.catbox.moe/resources/internals/api.php', body: fd };
+      },
+      parse: function (text) {
+        var u = (text || '').trim();
+        return /^https:\/\/litter\.catbox\.moe\/[\w.\-]+$/.test(u) ? u : null;
+      }
+    },
+    {
+      name: 'tmpfiles', expiresNote: 'Photo tmpfiles par sirf ~60 minute rahegi — ye aakhri option hai.',
+      build: function (blob) {
+        var fd = new FormData();
+        fd.append('file', blob, 'wish.jpg');
+        return { url: 'https://tmpfiles.org/api/v1/upload', body: fd };
+      },
+      parse: function (text) {
+        try {
+          var j = JSON.parse(text);
+          var u = j && j.data && j.data.url;
+          if (!u) return null;
+          // page URL https://tmpfiles.org/12345/wish.jpg -> direct https://tmpfiles.org/dl/12345/wish.jpg
+          return u.replace('tmpfiles.org/', 'tmpfiles.org/dl/');
+        } catch (e) { return null; }
+      }
+    }
+  ];
+
+  async function uploadPhotoGift(blob, onProgress) {
+    var errors = [];
+    for (var i = 0; i < HOSTS.length; i++) {
+      var host = HOSTS[i];
+      if (onProgress) onProgress(host.name, i, HOSTS.length);
+      try {
+        var req = host.build(blob);
+        var ctrl = window.AbortController ? new AbortController() : null;
+        var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 25000) : null;
+        var resp = await fetch(req.url, {
+          method: 'POST', body: req.body,
+          signal: ctrl ? ctrl.signal : undefined,
+          referrerPolicy: 'no-referrer'
+        });
+        if (timer) clearTimeout(timer);
+        var text = await resp.text();
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        var url = host.parse(text);
+        if (!url) throw new Error('Jawab samajh nahi aaya: ' + text.slice(0, 80));
+        return { url: url, host: host.name, expiresNote: host.expiresNote };
+      } catch (e) {
+        // TypeError here usually = CORS block or network down. Next host.
+        errors.push(host.name + ': ' + (e && e.message ? e.message : e));
+      }
+    }
+    var err = new Error('Photo upload nahi ho payi. Wish bina photo ke bhej sakte ho.');
+    err.details = errors;
+    throw err;
+  }
+
+  /* Full editor flow helper: compress -> upload -> embed fallback.
+     Returns {photoUrl} OR {photoDataUrl} OR {photoUrl:null, warning}. */
+  async function prepareGiftPhoto(file, onProgress) {
+    var small = await compressPhoto(file, 900, 0.82);
+    try {
+      var up = await uploadPhotoGift(small.blob, onProgress);
+      return { photoUrl: up.url, host: up.host, expiresNote: up.expiresNote, preview: small.dataUrl };
+    } catch (e) {
+      var embedded = await makeEmbeddablePhoto(file);
+      if (embedded) {
+        return {
+          photoDataUrl: embedded, host: 'link',
+          expiresNote: 'Photo link ke andar hi hai — kahin upload nahi hui. Link jiske paas hai, wahi dekh sakega.',
+          preview: embedded,
+          warning: 'Upload nahi hua, isliye chhoti si photo link ke andar daal di hai. Quality kam hogi aur link lamba hoga.'
+        };
+      }
+      return {
+        photoUrl: null, host: null, preview: small.dataUrl,
+        warning: 'Photo upload nahi ho payi aur link me bhi fit nahi hui. Wish bina photo ke bhej sakte ho — gift box me birthday card dikhega.'
+      };
+    }
+  }
+
+  /* ---------------- confetti + balloons ---------------- */
+
+  function confettiBurst(container, opts) {
+    opts = opts || {};
+    if (!container || REDUCED()) return function () {};
+    var count = opts.count || 130;
+    var canvas = document.createElement('canvas');
+    canvas.className = 'bd-confetti-canvas';
+    container.appendChild(canvas);
+    var rect = container.getBoundingClientRect();
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var W = Math.max(1, rect.width), H = Math.max(1, rect.height);
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    var ctx = canvas.getContext('2d'); ctx.scale(dpr, dpr);
+    var ox = opts.x != null ? opts.x : W / 2;
+    var oy = opts.y != null ? opts.y : H * 0.42;
+    var parts = [];
+    for (var i = 0; i < count; i++) {
+      var a = Math.random() * Math.PI * 2, sp = 2.2 + Math.random() * 6.5;
+      parts.push({
+        x: ox, y: oy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 4.2,
+        w: 5 + Math.random() * 6, h: 8 + Math.random() * 8,
+        rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3,
+        color: BDAY_COLORS[i % BDAY_COLORS.length],
+        circle: Math.random() < 0.3, life: 0, ttl: 110 + Math.random() * 70
+      });
+    }
+    var raf = 0, dead = false;
+    function frame() {
+      if (dead) return;
+      ctx.clearRect(0, 0, W, H);
+      var alive = false;
+      for (var j = 0; j < parts.length; j++) {
+        var p = parts[j];
+        if (p.life > p.ttl) continue;
+        alive = true; p.life++;
+        p.vy += 0.16; p.vx *= 0.985; p.vy *= 0.992;
+        p.x += p.vx + Math.sin((p.life + j) * 0.18) * 0.7; p.y += p.vy; p.rot += p.vr;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - p.life / p.ttl);
+        ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        if (p.circle) { ctx.beginPath(); ctx.arc(0, 0, p.w / 2, 0, Math.PI * 2); ctx.fill(); }
+        else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+      if (alive) raf = requestAnimationFrame(frame);
+      else cleanup();
+    }
+    function cleanup() { dead = true; cancelAnimationFrame(raf); canvas.remove(); }
+    raf = requestAnimationFrame(frame);
+    return cleanup;
+  }
+
+  function balloonRise(container, opts) {
+    opts = opts || {};
+    if (!container) return function () {};
+    var count = REDUCED() ? 0 : (opts.count || 9);
+    var layer = document.createElement('div');
+    layer.className = 'bd-balloon-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    container.appendChild(layer);
+    var timers = [];
+    for (var i = 0; i < count; i++) {
+      (function (i) {
+        timers.push(setTimeout(function () {
+          var b = document.createElement('div');
+          b.className = 'bd-balloon';
+          var size = 44 + Math.random() * 38;
+          b.style.width = size + 'px'; b.style.height = (size * 1.22) + 'px';
+          b.style.left = (3 + Math.random() * 88) + '%';
+          b.style.background = 'radial-gradient(circle at 32% 28%, rgba(255,255,255,.85), ' +
+            BDAY_COLORS[i % BDAY_COLORS.length] + ' 55%)';
+          b.style.animationDuration = (6.5 + Math.random() * 4) + 's';
+          b.style.setProperty('--bd-sway', (Math.random() * 46 - 23) + 'px');
+          layer.appendChild(b);
+          timers.push(setTimeout(function () { b.remove(); }, 11500));
+        }, i * 380 + Math.random() * 300));
+      })(i);
+    }
+    var endTimer = setTimeout(function () { layer.remove(); }, count * 400 + 12000);
+    return function () {
+      timers.forEach(clearTimeout); clearTimeout(endTimer); layer.remove();
+    };
+  }
+
+  /* ---------------- gift box overlay ---------------- */
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function showGiftBox(opts) {
+    opts = opts || {};
+    var overlay = el('div', 'bd-gift-overlay');
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', 'Birthday gift');
+
+    var closeBtn = el('button', 'bd-gift-close', '✕');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Band karo');
+
+    var stage = el('div', 'bd-gift-stage');
+    var glow = el('div', 'bd-gift-glow');
+    var box = el('button', 'bd-gift-box');
+    box.type = 'button';
+    box.setAttribute('aria-label', 'Gift kholo');
+    box.innerHTML =
+      '<span class="bd-gift-lid"><span class="bd-gift-bow"></span></span>' +
+      '<span class="bd-gift-body"><span class="bd-gift-ribbon-v"></span></span>';
+    var hint = el('div', 'bd-gift-hint', 'Gift par tap karo 🎁');
+
+    var reveal = el('div', 'bd-gift-reveal');
+    reveal.hidden = true;
+
+    function buildCard() {
+      var card = el('div', 'bd-gift-card');
+      card.appendChild(el('div', 'bd-gift-card-emoji', '🎂'));
+      card.appendChild(el('div', 'bd-gift-card-quote',
+        opts.quote || 'Janamdin mubarak ho! Tumhari zindagi me khushiyon ki barsaat ho, har din cake jaisa meetha ho.'));
+      if (opts.fromName) card.appendChild(el('div', 'bd-gift-from', '— ' + opts.fromName + ' ki taraf se'));
+      return card;
+    }
+    function buildPolaroid() {
+      var pol = el('figure', 'bd-polaroid');
+      var img = document.createElement('img');
+      img.className = 'bd-polaroid-img';
+      img.alt = opts.caption || 'Birthday photo';
+      img.referrerPolicy = 'no-referrer';
+      img.onerror = function () { pol.replaceWith(buildCard()); };
+      img.src = opts.photoUrl;
+      pol.appendChild(img);
+      var cap = el('figcaption', 'bd-polaroid-cap', opts.caption || 'Happy Birthday! 🎉');
+      pol.appendChild(cap);
+      if (opts.fromName) pol.appendChild(el('div', 'bd-gift-from', '— ' + opts.fromName + ' ki taraf se'));
+      return pol;
+    }
+    reveal.appendChild(opts.photoUrl ? buildPolaroid() : buildCard());
+
+    stage.appendChild(glow); stage.appendChild(box);
+    overlay.appendChild(closeBtn); overlay.appendChild(stage);
+    overlay.appendChild(hint); overlay.appendChild(reveal);
+    document.body.appendChild(overlay);
+    requestAnimationFrame(function () { overlay.classList.add('bd-open'); });
+
+    var opened = false, stopFx = [];
+    function open() {
+      if (opened) return; opened = true;
+      box.classList.add('bd-gift-opened');
+      hint.classList.add('bd-gift-hint-hide');
+      var r = box.getBoundingClientRect(), o = overlay.getBoundingClientRect();
+      stopFx.push(confettiBurst(overlay, { x: r.left - o.left + r.width / 2, y: r.top - o.top + 10 }));
+      stopFx.push(balloonRise(overlay, { count: 8 }));
+      setTimeout(function () {
+        stage.classList.add('bd-gift-stage-hide');
+        reveal.hidden = false;
+        requestAnimationFrame(function () { reveal.classList.add('bd-gift-reveal-show'); });
+        closeBtn.focus();
+      }, REDUCED() ? 60 : 780);
+    }
+    box.addEventListener('click', open);
+
+    var closed = false;
+    function close() {
+      if (closed) return; closed = true;
+      stopFx.forEach(function (f) { try { f(); } catch (e) {} });
+      document.removeEventListener('keydown', onKey);
+      overlay.classList.remove('bd-open');
+      setTimeout(function () { overlay.remove(); }, REDUCED() ? 0 : 260);
+      if (opts.onClose) opts.onClose();
+    }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', onKey);
+    closeBtn.addEventListener('click', close);
+    overlay.addEventListener('click', function (e) { if (e.target === overlay && opened) close(); });
+    box.focus();
+    return close;
+  }
+
+  /* ---------------- cake cut ----------------
+     Tap the cake: candles go out, a slice slides out, confetti + balloons. */
+  function showCakeCut(opts) {
+    opts = opts || {};
+    var overlay = el('div', 'bd-gift-overlay bd-cake-overlay');
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', 'Birthday cake');
+    var title = el('div', 'bd-cake-title',
+      opts.name ? ('Happy Birthday, ' + opts.name + '!') : 'Happy Birthday!');
+    var cake = el('button', 'bd-cake');
+    cake.type = 'button';
+    cake.setAttribute('aria-label', 'Cake kaato');
+    var candles = '';
+    for (var i = 0; i < 5; i++) {
+      candles += '<span class="bd-candle" style="--bd-i:' + i + '"><span class="bd-flame"></span></span>';
+    }
+    cake.innerHTML =
+      '<span class="bd-candles">' + candles + '</span>' +
+      '<span class="bd-cake-tier bd-cake-top"></span>' +
+      '<span class="bd-cake-tier bd-cake-mid"></span>' +
+      '<span class="bd-cake-tier bd-cake-base"></span>' +
+      '<span class="bd-cake-slice"></span>' +
+      '<span class="bd-cake-plate"></span>';
+    var hint = el('div', 'bd-gift-hint', 'Cake par tap karke kaato 🎂');
+    var doneBtn = el('button', 'bd-cake-done', 'Aage badho →');
+    doneBtn.type = 'button'; doneBtn.hidden = true;
+    overlay.appendChild(title); overlay.appendChild(cake);
+    overlay.appendChild(hint); overlay.appendChild(doneBtn);
+    document.body.appendChild(overlay);
+    requestAnimationFrame(function () { overlay.classList.add('bd-open'); });
+
+    var cut = false, stopFx = [], closed = false;
+    cake.addEventListener('click', function () {
+      if (cut) return; cut = true;
+      cake.classList.add('bd-cake-cut');
+      hint.textContent = 'Cake kat gaya! 🎉';
+      var r = cake.getBoundingClientRect(), o = overlay.getBoundingClientRect();
+      stopFx.push(confettiBurst(overlay, { x: r.left - o.left + r.width / 2, y: r.top - o.top + r.height * 0.3, count: 160 }));
+      stopFx.push(balloonRise(overlay, { count: 10 }));
+      setTimeout(function () { doneBtn.hidden = false; doneBtn.focus(); }, REDUCED() ? 60 : 900);
+    });
+    function close() {
+      if (closed) return; closed = true;
+      stopFx.forEach(function (f) { try { f(); } catch (e) {} });
+      overlay.classList.remove('bd-open');
+      setTimeout(function () { overlay.remove(); }, REDUCED() ? 0 : 260);
+      if (opts.onDone) opts.onDone();
+    }
+    doneBtn.addEventListener('click', close);
+    cake.focus();
+    return close;
+  }
+
+  window.compressPhoto = compressPhoto;
+  window.uploadPhotoGift = uploadPhotoGift;
+  window.makeEmbeddablePhoto = makeEmbeddablePhoto;
+  window.prepareGiftPhoto = prepareGiftPhoto;
+  window.showGiftBox = showGiftBox;
+  window.showCakeCut = showCakeCut;
+  window.confettiBurst = confettiBurst;
+  window.balloonRise = balloonRise;
+})();
+
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 function parseVariantParam(raw){
@@ -781,14 +3237,31 @@ function parseVariantParam(raw){
   if(/^\d+$/.test(raw)){const n=parseInt(raw,10);return (n>=1&&n<=VARIANTS.length)?n-1:0;}
   const i=VARIANTS.findIndex(x=>x.slug===raw);return i<0?0:i;
 }
+const PHOTO_HOST_BASE="https://files.catbox.moe/";
+const _occ=occasionFromParams(params);
+const _photo=_occ==="bd"?parsePhotoParam(params.get("p"),PHOTO_HOST_BASE):{photoId:"",photoUrl:""};
+/* p= validation: sirf jaane-pehchane image hosts ya chhota embedded jpeg */
+if(_photo.photoUrl&&!/^https:\/\/(files\.catbox\.moe|litter\.catbox\.moe|0x0\.st|tmpfiles\.org)\//.test(_photo.photoUrl)
+   &&!/^data:image\/jpeg;base64,/.test(_photo.photoUrl)){_photo.photoUrl="";_photo.photoId="";}
 const state={
-  v:parseVariantParam(params.get("v")),
+  occasion:_occ,
+  v:_occ==="ny"?parseVariantParam(params.get("v")):0,
+  cake:_occ==="bd"?(()=>{const n=parseInt(params.get("v")||"1",10);return(n>=1&&n<=CAKES.length)?n-1:0})():0,
   to:(params.get("t")||params.get("to")||"").slice(0,40),
   from:(params.get("f")||params.get("from")||"Sachin Gautam").slice(0,40),
   msg:(params.get("m")||params.get("msg")||"").slice(0,180),
-  received:params.has("t")||params.has("to")||params.has("m")||params.has("msg"),
+  msgs:{ny:"",bd:""},
+  photoId:_photo.photoId,photoUrl:_photo.photoUrl,
+  caption:(params.get("g")||"").slice(0,60),
+  photoPending:false,cakeCutDone:false,
+  received:params.has("t")||params.has("to")||params.has("m")||params.has("msg")||_occ==="bd",
   song:null
 };
+state.msgs[_occ]=state.msg;
+const isBd=()=>state.occasion==="bd";
+const curList=()=>isBd()?CAKES:VARIANTS;
+const curIdx=()=>isBd()?state.cake:state.v;
+const curVar=()=>curList()[curIdx()];
 (function(){
   const y=(params.get("y")||"").trim();
   if(/^[\w-]{11}$/.test(y)){
@@ -900,7 +3373,7 @@ function fitGhost(gw){
   }
 }
 function renderText(){
-  const v=VARIANTS[state.v];
+  const v=curVar(),tx=occTexts();
   $("toName").textContent=state.to||"Aapke liye";
   $("chipTo").textContent=state.to||"Aapke liye";
   $("chipFrom").textContent=state.from||"Sachin Gautam";
@@ -915,32 +3388,73 @@ function renderText(){
   tn.style.fontSize=nl>22?"clamp(26px,7.5vw,44px)":(nl>14?"clamp(30px,9vw,58px)":"");
   const qt=$("quoteText"),ql=(state.msg||v.quote).length;
   qt.style.fontSize=ql>150?"15px":(ql>110?"16.5px":"");
-  $("idxNow").textContent=String(state.v+1).padStart(2,"0");
-  document.querySelectorAll(".dots i").forEach((d,i)=>d.classList.toggle("on",i===state.v));
-  document.querySelectorAll(".thumb").forEach((t,i)=>t.classList.toggle("on",i===state.v));
-  document.title=(state.to?state.to+" ke liye — ":"")+"Happy New Year 2027 · SAM";
+  $("idxNow").textContent=String(curIdx()+1).padStart(2,"0");
+  $("idxTotal").textContent="/ "+curList().length;
+  document.querySelectorAll(".dots i").forEach((d,i)=>d.classList.toggle("on",i===curIdx()));
+  document.querySelectorAll(".thumb").forEach((t,i)=>t.classList.toggle("on",i===curIdx()));
+  document.title=tx.docTitle.replace("{to}",state.to?state.to+" ke liye — ":"");
+  $("occEyebrow").textContent=tx.eyebrow;
+  $("occHeading").innerHTML=tx.headingHtml;
+  $("dragHintText").textContent=tx.dragHint;
+  $("sheetTitle").innerHTML=tx.sheetTitleHtml||tx.sheetTitle||"Apni wish <em>banao</em>";
+  if(tx.sheetSub)$("sheetSub").textContent=tx.sheetSub;
+  $("variantLabel").textContent=tx.variantLabel;
+  $("tapFor").textContent=tx.tapFor||"Aapke liye ek wish hai";
+  if(tx.msgPlaceholder)$("inMsg").placeholder=tx.msgPlaceholder;
 }
-$("dots").innerHTML=VARIANTS.map(()=>"<i></i>").join("");
-$("variantGrid").innerHTML=VARIANTS.map((v,i)=>{
-  const c=v.colors||{main:v.petal,deep:v.bg};
-  return `<button class="thumb" data-i="${i}" aria-label="${v.name} chuno" style="background:radial-gradient(120% 100% at 50% 28%,${c.light||c.main} 0%,${c.main} 52%,${c.deep} 100%)"><div class="ini">${v.name[0]}</div><span>${v.name}</span></button>`;
-}).join("");
-$("quoteChips").innerHTML=READY_QUOTES.map((q,i)=>`<button class="chip" data-q="${i}">${["Hindi wish","Nayi ummeed","English","Mehnat","Phool","365 din"][i]}</button>`).join("");
-document.querySelectorAll(".thumb").forEach(t=>t.addEventListener("click",()=>showVariant(+t.dataset.i)));
-document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{
-  state.msg=READY_QUOTES[+c.dataset.q];$("inMsg").value=state.msg;renderText();markChips();
-}));
+function currentQuotes(){
+  return isBd()?BIRTHDAY_QUOTES
+    :READY_QUOTES.map((q,i)=>({label:["Hindi wish","Nayi ummeed","English","Mehnat","Phool","365 din"][i],text:q}));
+}
+function renderVariantGrid(){
+  const list=curList();
+  $("dots").innerHTML=list.map(()=>"<i></i>").join("");
+  $("variantGrid").innerHTML=list.map((v,i)=>{
+    const c=v.colors||{main:v.petal,deep:v.bg};
+    return `<button class="thumb" data-i="${i}" aria-label="${v.name} chuno" style="background:radial-gradient(120% 100% at 50% 28%,${c.light||c.main} 0%,${c.main} 52%,${c.deep} 100%)"><div class="ini">${v.name[0]}</div><span>${v.name}</span></button>`;
+  }).join("");
+  document.querySelectorAll(".thumb").forEach(t=>t.addEventListener("click",()=>showVariant(+t.dataset.i)));
+  $("quoteChips").innerHTML=currentQuotes().map((q,i)=>`<button class="chip" data-q="${i}">${q.label}</button>`).join("");
+  document.querySelectorAll("#quoteChips .chip").forEach(c=>c.addEventListener("click",()=>{
+    state.msg=currentQuotes()[+c.dataset.q].text;state.msgs[state.occasion]=state.msg;
+    $("inMsg").value=state.msg;renderText();markChips();
+  }));
+  renderText();
+}
 function markChips(){
-  document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",READY_QUOTES[+c.dataset.q]===state.msg));
+  const qs=currentQuotes();
+  document.querySelectorAll("#quoteChips .chip").forEach(c=>
+    c.classList.toggle("on",qs[+c.dataset.q]&&qs[+c.dataset.q].text===state.msg));
 }
+function syncOccasionUI(){
+  $("occBtnNy").classList.toggle("on",!isBd());
+  $("occBtnBd").classList.toggle("on",isBd());
+  $("occBtnNy").setAttribute("aria-checked",String(!isBd()));
+  $("occBtnBd").setAttribute("aria-checked",String(isBd()));
+  $("bdPhotoBlock").hidden=!isBd();
+  if(!isBd())$("cakeCutBtn").hidden=true;
+}
+function setOccasion(occ){
+  if(occ===state.occasion){syncOccasionUI();return;}
+  state.msgs[state.occasion]=state.msg;
+  state.occasion=occ;state.msg=state.msgs[occ]||"";
+  state.cakeCutDone=false;
+  $("inMsg").value=state.msg;
+  syncOccasionUI();renderVariantGrid();markChips();
+  showVariant(curIdx());
+}
+$("occBtnNy").addEventListener("click",()=>setOccasion("ny"));
+$("occBtnBd").addEventListener("click",()=>setOccasion("bd"));
+renderVariantGrid();
 
 /* editor */
 const sheetWrap=$("sheetWrap");
 let sheetOpen=false;
 function openSheet(chain=false){
-  if(chain){state.from=state.to||state.from;state.to="";state.msg="";}
+  $("cakeCutBtn").hidden=true;
+  if(chain){chainResetState(state);state.cakeCutDone=false;syncPhotoUI();}
   $("inTo").value=state.to;$("inFrom").value=state.from;$("inMsg").value=state.msg;
-  markChips();renderText();if(window.syncSongUI)syncSongUI();
+  syncOccasionUI();renderVariantGrid();markChips();renderText();if(window.syncSongUI)syncSongUI();
   sheetWrap.classList.add("open");sheetOpen=true;document.body.classList.add("sheet-open");
   if(innerWidth>=760)setTimeout(()=>$("inTo").focus({preventScroll:true}),420);
 }
@@ -950,25 +3464,57 @@ $("customBtn").addEventListener("click",()=>openSheet(state.received));
 if(state.received)$("customLabel").textContent="Apna wish banao";
 $("inTo").addEventListener("input",e=>{state.to=e.target.value.slice(0,40);renderText()});
 $("inFrom").addEventListener("input",e=>{state.from=e.target.value.slice(0,40);renderText()});
-$("inMsg").addEventListener("input",e=>{state.msg=e.target.value.slice(0,180);renderText();markChips()});
+$("inMsg").addEventListener("input",e=>{state.msg=e.target.value.slice(0,180);state.msgs[state.occasion]=state.msg;renderText();markChips()});
+
+/* v7 photo gift wiring */
+function syncPhotoUI(){
+  const has=!!(state.photoUrl||state.photoId);
+  $("bdPreviewRow").hidden=!has;
+  if(has&&state.photoUrl)$("bdPhotoPreview").src=state.photoUrl;
+  $("bdCaption").value=state.caption||"";
+  if(!has)$("bdPhotoStatus").textContent="";
+}
+$("bdPhotoInput").addEventListener("change",async e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  const st=$("bdPhotoStatus");st.className="bd-status";
+  st.textContent="Photo taiyaar ho rahi hai…";
+  state.photoPending=true;
+  try{
+    const r=await prepareGiftPhoto(file,(host)=>{st.textContent="Photo upload ho rahi hai ("+host+")…";});
+    if(r.preview)$("bdPhotoPreview").src=r.preview;
+    $("bdPreviewRow").hidden=false;
+    if(r.photoUrl){state.photoUrl=r.photoUrl;state.photoId="";
+      st.className="bd-status ok";
+      st.textContent="Photo lag gayi ✓ "+(r.expiresNote||"Link ke saath jayegi.");}
+    else if(r.photoDataUrl){state.photoUrl=r.photoDataUrl;state.photoId="";
+      st.className="bd-status warn";st.textContent=r.warning||"Photo link ke andar jayegi — link lamba hoga.";}
+    else{state.photoUrl="";state.photoId="";
+      st.className="bd-status warn";
+      st.textContent=(r.warning||"Photo upload nahi ho payi.")+" Wish bina photo ke bhej sakte ho, gift me card khulega.";}
+  }catch(err){
+    state.photoUrl="";state.photoId="";
+    st.className="bd-status warn";
+    st.textContent="Photo nahi lag payi — wish bina photo ke bhej sakte ho, gift me card khulega.";
+  }
+  state.photoPending=false;
+});
+$("bdCaption").addEventListener("input",e=>{state.caption=e.target.value.slice(0,60);});
+$("bdPhotoRemove").addEventListener("click",()=>{
+  state.photoUrl="";state.photoId="";state.caption="";
+  $("bdPhotoInput").value="";syncPhotoUI();toast("Photo hat gayi");
+});
+syncPhotoUI();
 
 /* share */
 function shareURL(){
   const u=new URL(location.href.split("?")[0].split("#")[0]);
-  u.searchParams.set("v",String(state.v+1));
-  if(state.to)u.searchParams.set("t",state.to);
-  if(state.from&&state.from!=="Sachin Gautam")u.searchParams.set("f",state.from);
-  if(state.msg&&state.msg!==VARIANTS[state.v].quote)u.searchParams.set("m",state.msg);
-  if(state.song){
-    u.searchParams.set("y",state.song.id);
-    if(state.song.start>0)u.searchParams.set("s",String(state.song.start));
-    if(state.song.dur!==30)u.searchParams.set("d",String(state.song.dur));
-  }
+  buildShareParams(state,{defaultQuote:curVar().quote})
+    .forEach((val,k)=>u.searchParams.set(k,val));
   return u.toString();
 }
 function shareText(){
   const who=state.to?state.to+", ":"";
-  return who+"aapke liye ek Happy New Year 2027 wish hai — khol kar dekho!\n"+shareURL();
+  return occTexts().shareLine.replace("{to}",who)+"\n"+shareURL();
 }
 let toastTimer;
 function toast(msg){
@@ -976,6 +3522,7 @@ function toast(msg){
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600);
 }
 async function copyLink(){
+  if(state.photoPending){toast("Photo abhi upload ho rahi hai — ek pal ruko");return;}
   try{await navigator.clipboard.writeText(shareURL());toast("Link copy ho gaya ✓ Ab bhej do")}
   catch(e){
     const ta=document.createElement("textarea");ta.value=shareURL();document.body.appendChild(ta);
@@ -983,19 +3530,19 @@ async function copyLink(){
   }
 }
 $("copyBtn").addEventListener("click",copyLink);
-$("waBtn").addEventListener("click",()=>window.open("https://wa.me/?text="+encodeURIComponent(shareText()),"_blank"));
+$("waBtn").addEventListener("click",()=>{if(state.photoPending){toast("Photo abhi upload ho rahi hai — ek pal ruko");return;}window.open("https://wa.me/?text="+encodeURIComponent(shareText()),"_blank");});
 $("shareBtn").addEventListener("click",async()=>{
   if(navigator.share){
-    try{await navigator.share({title:"Happy New Year 2027",text:shareText(),url:shareURL()});return}
+    try{await navigator.share({title:occTexts().shareTitle,text:shareText(),url:shareURL()});return}
     catch(e){if(e.name==="AbortError")return}
   }
   copyLink();
 });
-$("nextBtn").addEventListener("click",()=>showVariant(state.v+1));
-$("prevBtn").addEventListener("click",()=>showVariant(state.v-1));
+$("nextBtn").addEventListener("click",()=>showVariant(curIdx()+1));
+$("prevBtn").addEventListener("click",()=>showVariant(curIdx()-1));
 addEventListener("keydown",e=>{
-  if(e.key==="ArrowRight")showVariant(state.v+1);
-  if(e.key==="ArrowLeft")showVariant(state.v-1);
+  if(e.key==="ArrowRight")showVariant(curIdx()+1);
+  if(e.key==="ArrowLeft")showVariant(curIdx()-1);
   if(e.key==="Escape")closeSheet();
 });
 
@@ -1143,7 +3690,7 @@ addEventListener("keydown",e=>{
 
     var to = clean(opts.to, 60);
     var from = clean(opts.from, 60);
-    var msg = clean(opts.msg, 240) || "Happy New Year 2027!";
+    var msg = clean(opts.msg, 240) || clean(opts.fallbackMsg,240) || "Happy New Year 2027!";
     var reduced = typeof opts.reduced === "boolean"
       ? opts.reduced
       : !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -1156,6 +3703,8 @@ addEventListener("keydown",e=>{
     var eyebrowEl = overlay.querySelector(".intro-eyebrow");
     var ornamentEl = overlay.querySelector(".intro-ornament");
     var barEl = overlay.querySelector(".intro-progress i");
+    if (eyebrowEl && opts.eyebrow) eyebrowEl.textContent = opts.eyebrow;
+    if (hintEl && opts.tapHint) hintEl.textContent = opts.tapHint;
 
     /* ---- content bharo (sab textContent se — XSS safe) ---- */
     forEl.textContent = "";
@@ -1269,6 +3818,24 @@ addEventListener("keydown",e=>{
       run.dissolving = true;
       clearTimers();
       if (hintEl) hintEl.classList.remove("show");
+      if (!fromSkip && !reduced && opts.occasion === "bd" && typeof birthdayTransition === "function") {
+        setProgress(300);
+        var bStarted = false;
+        try {
+          var bCancel = birthdayTransition({
+            overlay: overlay,
+            wordEls: Array.prototype.slice.call(quoteEl.querySelectorAll(".intro-w")),
+            onMid: fireDone,
+            onDone: function () { run.transitioning = false; cleanup(); }
+          });
+          run.bdCancel = bCancel; bStarted = true;
+        } catch (e) { bStarted = false; }
+        if (bStarted) {
+          run.transitioning = true;
+          later(function () { if (current === run) { fireDone(); cleanup(); } }, 2800);
+          return;
+        }
+      }
       if (!fromSkip && !reduced && window.__wishTransition) {
         var flatWords = [];
         wordSpans.forEach(function (spans) { spans.forEach(function (s) { flatWords.push(s); }); });
@@ -1311,6 +3878,10 @@ addEventListener("keydown",e=>{
     }
     function skip() {
       /* transition chal raha ho to skip = transition bhi skip, turant flower */
+      if (run.transitioning && run.bdCancel && run.bdCancel.finish) {
+        run.bdCancel.finish();
+        return;
+      }
       if (run.transitioning && window.__wishTransition) {
         window.__wishTransition.finish();
         return;
@@ -1332,6 +3903,7 @@ addEventListener("keydown",e=>{
     run.cancel = function () {
       if (run.cancelled) return;
       run.cancelled = true;
+      if (run.bdCancel && run.bdCancel.teardown) run.bdCancel.teardown();
       if (window.__wishTransition) window.__wishTransition.teardown();
       run.transitioning = false;
       clearTimers();
@@ -1899,7 +4471,21 @@ $("ytRemove").addEventListener("click",()=>{
   toast("Song hat gaya");
 });
 $("ytSearch").addEventListener("click",()=>{
-  window.open("https://www.youtube.com/results?search_query="+encodeURIComponent("happy new year song"),"_blank");
+  window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(occTexts().ytSearchQuery||"happy new year song"),"_blank");
+});
+
+/* v7 cake cut -> gift */
+$("cakeCutBtn").addEventListener("click",()=>{
+  if(!isBd()||state.cakeCutDone)return;
+  state.cakeCutDone=true;
+  $("cakeCutBtn").hidden=true;
+  if(window.__cutCurrentCake)window.__cutCurrentCake();
+  try{confettiBurst(document.body,{count:160});balloonRise(document.body,{count:10});}catch(e){}
+  setTimeout(()=>{
+    showGiftBox({photoUrl:state.photoUrl||"",caption:state.caption||"",
+      fromName:state.from,quote:state.msg||curVar().quote,
+      onClose:()=>{}});
+  }, reduced?500:1900);
 });
 
 /* intro + tap + preview orchestration */
@@ -1907,11 +4493,16 @@ function runIntroThenFlower(){
   window.__bloomGate.hold();
   introCancel=window.playIntro({
     to:state.to,
-    msg:state.msg||VARIANTS[state.v].quote,
+    msg:state.msg||curVar().quote,
     from:state.from,
+    occasion:state.occasion,
+    eyebrow:occTexts().introEyebrow,
+    tapHint:occTexts().introTapHint,
+    fallbackMsg:occTexts().introFallbackMsg,
     reduced:reduced,
     onDone:()=>{
       window.__bloomGate.start();
+      if(isBd()&&!state.cakeCutDone)setTimeout(()=>{if(isBd()&&!state.cakeCutDone)$("cakeCutBtn").hidden=false;},900);
       if(previewMode){
         setTimeout(()=>$("previewReturn").classList.add("show"),1100);
       }
@@ -1920,7 +4511,7 @@ function runIntroThenFlower(){
 }
 function showTapScreen(){
   $("tapName").textContent=state.to||"Aapke liye";
-  $("tapSub").textContent=(state.from?state.from+" ne ":"")+"aapke liye gaane ke saath ek wish bheji hai.";
+  $("tapSub").textContent=occTexts().tapSub.replace("{from}",state.from||"Kisi");
   $("tapScreen").classList.add("show");
 }
 /* fullscreen: browser ke tabs/options chhupao (jahan browser allow kare) */
@@ -1955,7 +4546,7 @@ $("previewBtn").addEventListener("click",()=>{
   previewMode=true;
   setSongMode("hidden"); /* sheet band hone se pehle hi video gayab — preview = recipient jaisa */
   closeSheet();
-  applyTheme(VARIANTS[state.v]);renderText();
+  applyTheme(curVar());renderText();
   if(state.song)playSongPart("hidden");
   runIntroThenFlower();
 });
@@ -3250,6 +5841,9 @@ const createAmbientSystem = (() => {
   // Mix for a variant: table above, else derive from the v5 single-type
   // spec (unknown/future slugs still get 3 distinct layers).
   function particleMixFor(variant, spec) {
+    if (variant && variant.cakeIndex !== undefined &&
+        typeof birthdayParticleMix === 'function')
+      return birthdayParticleMix(variant.cakeIndex);
     const slug = (variant && variant.slug) || 'flower';
     if (PARTICLE_MIX_BY_SLUG[slug]) return PARTICLE_MIX_BY_SLUG[slug];
     const primary = PARTICLE_TYPES[spec.particles] ? spec.particles : 'sparkles';
@@ -5502,26 +8096,39 @@ const ghostEl=document.getElementById("ghost");
    wo cumulative hai, naam screen ke bahar chala jayega (v4 bug). */
 let ghostX=0,ghostY=0,ghostPrevY=null,ghostPrevX=null;
 const ghostClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-let renderer,scene,camera,kit,drag,bouquets=[],current=null,ambient;
+let renderer,scene,camera,kit,drag,bouquets=[],current=null,ambient,THREE_REF=null;
 let bloomT=1,burstT=1,rafId=0,lastT=performance.now(),glOK=false;
 const clockStart=performance.now();
 
+let cakesBuilt=[],balloonField=null,cutAnim=null;
 function showVariant(i){
   if(window.__wishTransitionActive)return; /* v6 transition ke beech switch nahi */
-  state.v=(i+VARIANTS.length)%VARIANTS.length;
-  const v=VARIANTS[state.v];
+  const list=curList();
+  const idx=((i%list.length)+list.length)%list.length;
+  if(isBd())state.cake=idx;else state.v=idx;
+  const v=list[idx];
   applyTheme(v);renderText();
   const wish=document.getElementById("wish");
   wish.classList.remove("swap");void wish.offsetWidth;wish.classList.add("swap");
   if(!glOK)return;
-  const g=ensureBouquet(state.v);
+  const g=isBd()?ensureCake(state.cake):ensureBouquet(state.v);
   if(current&&current!==g)current.visible=false;
   current=g;
   const started=!window.__bloomGate||window.__bloomGate.started;
   current.visible=started;
   bloomT=started?0:0; /* instant swap, short bloom-in (intro ke baad gate start karega) */
   if(ambient){
-    const theme=ambient.setVariant(v,{entrance:started});
+    const av=isBd()?{...v,slug:"cake-"+v.slug,cakeIndex:state.cake}:v;
+    const theme=ambient.setVariant(av,{entrance:started});
+    /* birthday: butterflies band, balloons on */
+    const bf=scene.getObjectByName("ambient-butterflies");
+    if(bf)bf.visible=!isBd();
+    if(isBd()&&!balloonField&&typeof makeBalloonField==="function"){
+      try{balloonField=makeBalloonField(THREE,[v.colors.main,v.accent,v.colors.light,"#ffd9a0"],
+        [12,9,6,4][qualityTier]||9);
+        balloonField.group.position.z=-0.6;scene.add(balloonField.group);}catch(e){}
+    }
+    if(balloonField)balloonField.group.visible=isBd()&&started;
     const r=document.documentElement.style;
     r.setProperty('--glow',theme.glow);
     r.setProperty('--glow-soft',theme.glowSoft);
@@ -5531,6 +8138,14 @@ function showVariant(i){
 }
 window.showVariant=showVariant;
 
+function ensureCake(i){
+  if(cakesBuilt[i])return cakesBuilt[i];
+  const g=buildCake(THREE_REF,CAKES[i],qualityTier);
+  g.visible=false;g.rotation.y=0.15;
+  scene.add(g);applyDensityToGroup(g);
+  cakesBuilt[i]=g;
+  return g;
+}
 function ensureBouquet(i){
   if(bouquets[i])return bouquets[i];
   const vv=VARIANTS[i];const g=kit.buildBouquet({...vv,shape:{...vv.shape,len:vv.shape.len*0.45,wid:vv.shape.wid*0.45}});
@@ -5541,6 +8156,7 @@ function ensureBouquet(i){
 }
 let prebuildQueue=[],prebuilding=false;
 function prebuildNeighbours(){
+  if(isBd())return; /* cakes halke hain, demand par bante hain */
   [1,-1,2,-2].forEach(d=>{
     const i=(state.v+d+VARIANTS.length)%VARIANTS.length;
     if(!bouquets[i]&&!prebuildQueue.includes(i))prebuildQueue.push(i);
@@ -5597,6 +8213,8 @@ function applyQuality(tier){
   qualityTier=Math.max(0,Math.min(3,tier));
   if(renderer){renderer.setPixelRatio(Math.min(devicePixelRatio||1,QUALITY[qualityTier].dpr));resize();}
   bouquets.forEach(applyDensityToGroup);
+  cakesBuilt.forEach(applyDensityToGroup);
+  if(balloonField&&balloonField.setCount)balloonField.setCount([12,9,6,4][qualityTier]||9);
   if(scene)scene.traverse(o=>{
     if(o.isPoints&&o.name&&o.name.indexOf('ambient-particles')===0){
       const n=o.geometry.attributes.position.count;
@@ -5641,6 +8259,7 @@ async function initGL(){
   const rim=new THREE.DirectionalLight(0xffc2d4,1.5);rim.position.set(-4.5,2.5,-3.5);scene.add(rim);
   window.__rimLight=rim;
 
+  THREE_REF=THREE;
   kit=createFlowerKit(THREE);
   ambient=createAmbientSystem(THREE,kit,{reducedMotion:reduced});
   ambient.group.scale.setScalar(0.88);
@@ -5659,17 +8278,25 @@ async function initGL(){
   resize();
   addEventListener("resize",resize);
   glOK=true;
-  showVariant(state.v);
+  showVariant(curIdx());
   if(ambient&&ambient.prebuildIdle)ambient.prebuildIdle(VARIANTS);
   window.__onFlowerStart=()=>{
     if(current)current.visible=true;
     bloomT=0;burstT=0;
+    if(balloonField)balloonField.group.visible=isBd();
     if(ambient){ambient.group.visible=true;
       /* v6 transition se aaye hain to swarm pehle se ud raha hai —
          playEntrance() use entry point par teleport kar dega, isliye skip.
          Skip/reduced/editor path par flag false hai, purana entrance chalega. */
       if(!window.__bloomFromTransition)ambient.playEntrance();}
     document.body.classList.add("ready");
+  };
+  window.__cutCurrentCake=()=>{
+    if(!current||!isBd())return;
+    try{setCandlesLit(current,false);}catch(e){}
+    cutAnim={group:current,t:0};
+    if(reduced){cutCake(THREE_REF,current,1);cutAnim=null;}
+    burstT=0;
   };
   window.__onFlowerHold=()=>{
     if(current)current.visible=false;
@@ -5679,7 +8306,7 @@ async function initGL(){
   lastT=performance.now();
   rafId=requestAnimationFrame(loop);
   window.__bloom={state,get rotation(){return drag?drag.state.rotY:0},get glOK(){return glOK},
-    get built(){return bouquets.filter(Boolean).length},get ambientBuilt(){return ambient?ambient.builtCount:0},get song(){return state.song},
+    get built(){return bouquets.filter(Boolean).length},get cakesBuilt(){return cakesBuilt.filter(Boolean).length},get ambientBuilt(){return ambient?ambient.builtCount:0},get song(){return state.song},
     get quality(){return qualityTier},get butterflies(){return ambient?ambient.butterflyCount:0},get butterflyMode(){return ambient?ambient.butterflyMode:null},get counts(){return current?current.userData.counts:null},
     get tris(){return current?current.userData.tris:null}};
   window.__setQuality=applyQuality;
@@ -5708,10 +8335,20 @@ function loop(now){
     const bloomEase=1-Math.pow(1-bloomT,3);
     burstT=Math.min(1,burstT+dt/0.7);
     const burst=1+Math.sin(burstT*Math.PI)*0.1;
-    const base=(innerWidth<760?1.14:1.2);
+    const bdNow=isBd();
+    const base=(innerWidth<760?1.14:1.2)*(bdNow?0.94:1);
     const s=base*d.zoom*(0.84+0.16*bloomEase)*burst*(1+d.draggingAmount*0.07);
     current.scale.setScalar(s);
-    current.position.y=-0.16+d.draggingAmount*0.3+(reduced?0:Math.sin(t*0.9)*0.045);
+    current.position.y=(bdNow?-1.42:-0.16)+d.draggingAmount*0.3+(reduced?0:Math.sin(t*0.9)*0.045);
+    if(bdNow&&current.userData&&current.userData.flames&&!reduced)
+      flickerFlames(current,t);
+    if(cutAnim&&current===cutAnim.group){
+      cutAnim.t=Math.min(1,cutAnim.t+dt/1.15);
+      cutCake(THREE_REF,current,cutAnim.t);
+      if(cutAnim.t>=1)cutAnim=null;
+    }
+    if(balloonField&&balloonField.group.visible&&balloonField.update)
+      balloonField.update(t);
   }
   {
     if(ghostPrevY===null){ghostPrevY=d.rotY;ghostPrevX=d.rotX;}
@@ -5732,7 +8369,7 @@ function loop(now){
   }
   if(kit.updateAmbient)kit.updateAmbient(t,dt);
   if(ambient)ambient.update(t,dt);
-  if(window.__rimLight)window.__rimLight.color.set(VARIANTS[state.v].accent);
+  if(window.__rimLight)window.__rimLight.color.set(curVar().accent);
   qualityTick(now,d.draggingAmount>0.05);
   renderer.render(scene,camera);
 }
@@ -5741,7 +8378,7 @@ document.addEventListener("visibilitychange",()=>{lastT=performance.now();});
 
 /* poster: WebGL canvas + text, 1080x1920 */
 document.getElementById("posterBtn").addEventListener("click",()=>{
-  const v=VARIANTS[state.v],W=1080,H=1920;
+  const v=curVar(),tx=occTexts(),W=1080,H=1920;
   const c=document.createElement("canvas");c.width=W;c.height=H;
   const x=c.getContext("2d");
   const g=x.createRadialGradient(W/2,H*0.4,80,W/2,H*0.45,H*0.75);
@@ -5763,10 +8400,10 @@ document.getElementById("posterBtn").addEventListener("click",()=>{
   vg.addColorStop(.72,"rgba(8,3,6,0)");vg.addColorStop(1,"rgba(8,3,6,.72)");
   x.fillStyle=vg;x.fillRect(0,0,W,H);
   x.textAlign="center";x.fillStyle="#fff8ee";
-  x.font="600 32px Poppins";x.fillText("W I S H I N G   Y O U   A",W/2,170);
+  x.font="600 32px Poppins";x.fillText(tx.posterEyebrow,W/2,170);
   x.font="italic 500 100px 'Playfair Display'";
   x.fillText(state.to||"Aapke liye",W/2,300,W-120);
-  x.font="500 58px 'Playfair Display'";x.fillText("Happy New Year 2027",W/2,390,W-120);
+  x.font="500 58px 'Playfair Display'";x.fillText(tx.posterTitle,W/2,390,W-120);
   x.font="italic 500 46px 'Playfair Display'";
   const words=(state.msg||v.quote).split(" ");let line="",ly=1620;const lines=[];
   for(const w of words){if(x.measureText(line+" "+w).width>W-200){lines.push(line);line=w}else line=line?line+" "+w:w}
@@ -5775,12 +8412,12 @@ document.getElementById("posterBtn").addEventListener("click",()=>{
   x.font="600 31px Poppins";x.fillStyle=v.accent;
   x.fillText("— "+(state.from||"Sachin Gautam").toUpperCase()+" KI TARAF SE",W/2,ly+34,W-140);
   const a=document.createElement("a");
-  a.download="happy-new-year-2027-"+v.slug+".jpg";
+  a.download=tx.posterFilePrefix+v.slug+".jpg";
   a.href=c.toDataURL("image/jpeg",.92);a.click();
   toast("Poster download ho gaya ✓");
 });
 
-applyTheme(VARIANTS[state.v]);renderText();
+applyTheme(curVar());renderText();syncOccasionUI();
 initGL().catch(err=>{
   console.warn("3D fallback:",err);
   document.getElementById("glFallback").classList.add("show");
