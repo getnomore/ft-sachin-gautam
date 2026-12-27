@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="80%">
+      <stop offset="0" stop-color="#2a0710"/>
+      <stop offset="1" stop-color="#16060c"/>
+    </radialGradient>
+    <linearGradient id="heart" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff8fa3"/>
+      <stop offset=".55" stop-color="#e5384f"/>
+      <stop offset="1" stop-color="#f4c95d"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <path d="M256 412C150 328 104 268 104 204c0-52 40-88 88-88 28 0 54 15 64 42 10-27 36-42 64-42 48 0 88 36 88 88 0 64-46 124-152 208z" fill="url(#heart)"/>
+  <ellipse cx="188" cy="188" rx="36" ry="23" fill="rgba(255,255,255,.5)" transform="rotate(-24 188 188)"/>
+  <text x="256" y="478" text-anchor="middle" font-family="Georgia, 'Playfair Display', serif" font-size="44" font-weight="600" letter-spacing="18" fill="#fff8ee">SAM</text>
+</svg>

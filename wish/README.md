@@ -1,7 +1,15 @@
-# bloom.2027 — Happy New Year Wish Website (v3)
+# SAM — Happy New Year Wish Website (v4)
 
 Phone-first wish website: **24 code-made glowing 3D flower variants** (Three.js,
-koi stock photo nahi). Animated heart logo brand hai.
+koi stock photo nahi). Animated heart + chhota stylish **SAM** wordmark brand hai.
+Phool ke background me bada ghost text paane wale ka naam hota hai.
+
+## Full screen
+"Wish kholo" tap / Preview / corner wale full-screen button se webpage full
+screen ho jati hai (browser ke tabs/options chhup jate hain, jahan browser
+allow kare). Home screen par add karne se bhi bina browser UI ke khulti hai
+(manifest.json). iPhone Safari me Fullscreen API limited hai — wahan
+Share → Add to Home Screen se full screen milega.
 
 ## Recipient experience
 1. Song laga ho to pehle **"Wish kholo"** tap screen (naam + animated heart) —

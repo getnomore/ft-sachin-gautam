@@ -1,12 +1,19 @@
 <!DOCTYPE html>
-<!-- bloom.2027 v3 — intro quote animation + per-variant butterflies/visuals + heart logo + YouTube song + short share link -->
+<!-- SAM v4 — SAM wordmark + fullscreen + background me recipient naam (v3: intro quote animation + per-variant butterflies/visuals + heart logo + YouTube song + short share link) -->
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>bloom 2027 — Happy New Year Wish</title>
+<title>SAM — Happy New Year 2027 Wish</title>
+<meta name="theme-color" content="#16060c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SAM">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
 <meta name="description" content="24 3D flower variants ke saath Happy New Year 2027 wish bhejo — phool ko drag karke ghumao, naam aur apne words likho, WhatsApp par share karo.">
-<meta property="og:title" content="Happy New Year 2027 — aapke liye ek phoolon bhari wish">
+<meta property="og:title" content="SAM · Happy New Year 2027 — aapke liye ek phoolon bhari wish">
 <meta property="og:description" content="3D phool ko drag karke dekho, naam likho, apne words jodo aur wish aage bhejo.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='38' r='24' fill='%23e5384f'/%3E%3Ccircle cx='30' cy='62' r='20' fill='%23ff8fa3'/%3E%3Ccircle cx='70' cy='62' r='20' fill='%23ffb3c1'/%3E%3Ccircle cx='50' cy='55' r='13' fill='%23f4c95d'/%3E%3C/svg%3E">
@@ -324,8 +331,8 @@ html.intro-armed .intro:not(.out){opacity:1;visibility:visible;pointer-events:au
 .heart-orbit i:nth-child(2){bottom:2px;left:4px;width:4px;height:4px;opacity:.65}
 .heart-orbit i:nth-child(3){bottom:2px;right:4px;width:4px;height:4px;opacity:.65}
 @keyframes heartOrbit{to{transform:rotate(360deg)}}
-.heart-year{font-family:"Playfair Display",serif;font-size:19px;font-weight:600;letter-spacing:.02em;color:var(--ink)}
-.heart-year em{font-style:italic;color:var(--accent)}
+.brand-sam{font-family:"Playfair Display",serif;font-size:16px;font-weight:600;letter-spacing:.42em;color:var(--ink);text-shadow:0 2px 14px rgba(0,0,0,.5);padding-left:2px}
+.brand-sam em{font-style:italic;color:var(--accent);letter-spacing:.42em}
 .tap-screen{position:fixed;inset:0;z-index:45;display:none;flex-direction:column;align-items:center;justify-content:center;
   text-align:center;padding:32px 28px calc(32px + env(safe-area-inset-bottom));
   background:radial-gradient(120% 90% at 50% 36%,var(--bg) 0%,var(--bg2) 80%)}
@@ -385,6 +392,13 @@ html.intro-armed .intro:not(.out){opacity:1;visibility:visible;pointer-events:au
 .mute-btn svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .share-row{position:static}
 .song-preview img{background:linear-gradient(120deg,var(--accent),#7a0a1e)}
+.fs-btn{position:fixed;right:16px;top:calc(62px + env(safe-area-inset-top));z-index:25;
+  width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--glass);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:grid;place-items:center;
+  transition:opacity .4s var(--ease),transform .4s var(--ease)}
+.fs-btn svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body.is-fs .fs-btn{opacity:0;pointer-events:none;transform:scale(.85)}
+body.dragging .fs-btn{opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){
   .heart-beat,.heart-orbit,.tap-open{animation:none!important}
 }
@@ -414,7 +428,7 @@ if((p.has('to')||p.has('t')||p.has('msg')||p.has('m'))&&!p.has('y'))document.doc
   </div>
 
   <header class="topbar hideable up">
-    <div class="heart-logo" id="heartLogo" aria-label="bloom 2027">
+    <div class="heart-logo" id="heartLogo" aria-label="SAM">
       <span class="heart-wrap">
         <svg class="heart-svg" viewBox="0 0 100 100" aria-hidden="true">
           <defs><linearGradient id="heartGrad" x1="0" y1="0" x2="1" y2="1">
@@ -425,7 +439,7 @@ if((p.has('to')||p.has('t')||p.has('msg')||p.has('m'))&&!p.has('y'))document.doc
         </svg>
         <span class="heart-orbit" aria-hidden="true"><i></i><i></i><i></i></span>
       </span>
-      <span class="heart-year">bloom<em>.</em>2027</span>
+      <span class="brand-sam">S<em>A</em>M</span>
     </div>
     <div class="index"><b id="idxNow">01</b> / 24</div>
   </header>
@@ -509,9 +523,12 @@ if((p.has('to')||p.has('t')||p.has('msg')||p.has('m'))&&!p.has('y'))document.doc
   <div class="tap-name" id="tapName">Aapke liye</div>
   <p class="tap-sub" id="tapSub">Gaane ke saath aapke words aur phool khilenge.</p>
   <button class="tap-open" id="tapOpen">Wish kholo</button>
-  <div class="tap-note">Sound on rakho</div>
+  <div class="tap-note" id="tapNote">Sound on rakho</div>
 </div>
 <button class="preview-return" id="previewReturn">← Wapas editor</button>
+<button class="fs-btn" id="fsBtn" type="button" aria-label="Full screen karo" title="Full screen">
+  <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+</button>
 <div class="mini-player" id="miniPlayer">
   <div class="mini-frame" id="miniFrame"></div>
   <button class="mute-btn" id="muteBtn" aria-label="Song band / chalu karo">
@@ -685,9 +702,9 @@ function renderText(){
   $("variantName").textContent=v.name;
   $("variantUse").textContent=v.use;
   $("flowerTag").textContent="✦ "+v.name+" ✦";
-  const gw=v.ghost||v.name.split(" ")[0].toUpperCase();
+  const gw=state.to?state.to.toUpperCase():(v.ghost||v.name.split(" ")[0].toUpperCase());
   $("ghost").textContent=gw;
-  $("ghost").style.fontSize="min("+(132/Math.max(4,gw.length)).toFixed(1)+"vw,240px)";
+  $("ghost").style.fontSize="min("+(108/Math.max(4,gw.length)).toFixed(1)+"vw,240px)";
   const tn=$("toName"),nl=(state.to||"Aapke liye").length;
   tn.style.fontSize=nl>22?"clamp(26px,7.5vw,44px)":(nl>14?"clamp(30px,9vw,58px)":"");
   const qt=$("quoteText"),ql=(state.msg||v.quote).length;
@@ -695,7 +712,7 @@ function renderText(){
   $("idxNow").textContent=String(state.v+1).padStart(2,"0");
   document.querySelectorAll(".dots i").forEach((d,i)=>d.classList.toggle("on",i===state.v));
   document.querySelectorAll(".thumb").forEach((t,i)=>t.classList.toggle("on",i===state.v));
-  document.title=(state.to?state.to+" ke liye — ":"")+"Happy New Year 2027 · bloom.2027";
+  document.title=(state.to?state.to+" ke liye — ":"")+"Happy New Year 2027 · SAM";
 }
 $("dots").innerHTML=VARIANTS.map(()=>"<i></i>").join("");
 $("variantGrid").innerHTML=VARIANTS.map((v,i)=>{
@@ -1319,12 +1336,35 @@ function showTapScreen(){
   $("tapSub").textContent=(state.from?state.from+" ne ":"")+"aapke liye gaane ke saath ek wish bheji hai.";
   $("tapScreen").classList.add("show");
 }
+/* fullscreen: browser ke tabs/options chhupao (jahan browser allow kare) */
+function enterFullscreen(){
+  try{
+    if(document.fullscreenElement)return;
+    const el=document.documentElement;
+    const req=el.requestFullscreen||el.webkitRequestFullscreen;
+    if(!req)return;
+    const p=req.call(el,{navigationUI:"hide"});
+    if(p&&p.catch)p.catch(()=>{try{req.call(el)}catch(e){}});
+    if(screen.orientation&&screen.orientation.lock)
+      screen.orientation.lock("portrait").catch(()=>{});
+  }catch(e){/* fullscreen na mile to wish bina ruke chalegi */}
+}
+document.addEventListener("fullscreenchange",()=>{
+  document.body.classList.toggle("is-fs",!!document.fullscreenElement);
+});
+$("fsBtn").addEventListener("click",enterFullscreen);
+if(/iP(hone|ad|od)/.test(navigator.userAgent)&&!navigator.standalone&&
+   !matchMedia("(display-mode: standalone)").matches){
+  $("tapNote").textContent="Sound on rakho · Full screen ke liye Share → Add to Home Screen";
+}
 $("tapOpen").addEventListener("click",()=>{
+  enterFullscreen();
   $("tapScreen").classList.remove("show");
   playSongPart();
   runIntroThenFlower();
 });
 $("previewBtn").addEventListener("click",()=>{
+  enterFullscreen();
   previewMode=true;
   closeSheet();
   applyTheme(VARIANTS[state.v]);renderText();
@@ -1339,6 +1379,11 @@ $("previewReturn").addEventListener("click",()=>{
 });
 syncSongUI();
 if(state.received){
+  /* bina song wale link par pehla tap hi fullscreen le lega (browser ka rule hai) */
+  addEventListener("pointerdown",function fsOnce(){
+    enterFullscreen();
+    removeEventListener("pointerdown",fsOnce);
+  },{once:true});
   if(state.song){
     showTapScreen();
     loadYTApi().catch(()=>{});
