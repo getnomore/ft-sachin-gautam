@@ -1,8 +1,20 @@
-# SAM — Happy New Year Wish Website (v4)
+# SAM — Happy New Year Wish Website (v5)
 
 Phone-first wish website: **24 code-made glowing 3D flower variants** (Three.js,
 koi stock photo nahi). Animated heart + chhota stylish **SAM** wordmark brand hai.
-Phool ke background me bada ghost text paane wale ka naam hota hai.
+Phool ke background me bada ghost text paane wale ka naam hota hai — v5 me
+naam upar rehta hai aur drag kitna bhi ghumao, screen se bahar nahi jata.
+
+## v5 me naya (27 Dec 2026)
+- **Song video sirf editor me:** banate waqt video dikhta hai ("Sirf editor me
+  dikhega"), jisko bhejte ho usko sirf gaana sunai deta hai — video bilkul nahi.
+  Preview me bhi recipient jaisa hi dikhta hai.
+- **Detailed phool:** har species ka apna centre (rose spiral, sunflower seed
+  disc, lotus pod, lily stamens, orchid labellum…), petal veins, curl/twist.
+  Kamzor phone par quality khud halki ho jati hai taaki drag smooth rahe.
+- **Moving background:** har flower ke rang ka slow aurora/mesh gradient jo
+  dheere-dheere behta hai; variant badalne par rang crossfade hota hai.
+  Kamzor phone / reduced-motion par background static ho jata hai.
 
 ## Full screen
 "Wish kholo" tap / Preview / corner wale full-screen button se webpage full

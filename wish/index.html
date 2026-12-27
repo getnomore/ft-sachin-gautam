@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SAM v4 — SAM wordmark + fullscreen + background me recipient naam (v3: intro quote animation + per-variant butterflies/visuals + heart logo + YouTube song + short share link) -->
+<!-- SAM-WISH-V5 — naam upar+clamped, song video sirf editor me, detailed flowers+adaptive quality, moving aurora background (v4: SAM wordmark + fullscreen + ghost naam; v3: intro quote + butterflies + song + short link) -->
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
@@ -29,6 +29,9 @@ html,body{background:#16060c}
   --bg:#2a0710; --bg2:#16060c; --accent:#f4c95d;
   --ink:#fff8ee; --ink80:rgba(255,248,238,.84); --ink60:rgba(255,248,238,.62); --ink40:rgba(255,248,238,.42);
   --glass:rgba(18,10,14,.42); --line:rgba(255,248,238,.22);
+  --aur-a-core:rgba(140,13,35,.8);--aur-a:rgba(113,11,30,.8);--aur-a0:rgba(113,11,30,0);
+  --aur-b:rgba(86,9,24,.72);--aur-b0:rgba(86,9,24,0);
+  --aur-c:rgba(78,42,30,.55);--aur-c0:rgba(78,42,30,0);
   --ease:cubic-bezier(.22,1,.36,1);
 }
 body{font-family:Poppins,system-ui,sans-serif;color:var(--ink);overflow:hidden;height:100vh;height:100dvh;
@@ -37,19 +40,62 @@ body{font-family:Poppins,system-ui,sans-serif;color:var(--ink);overflow:hidden;h
 button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-.stage{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;
-  background:radial-gradient(120% 90% at 50% 38%,var(--bg) 0%,var(--bg2) 78%);
-  transition:background .7s var(--ease)}
+.stage{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;background:transparent}
 .stage:active{cursor:grabbing}
+
+/* ===== v5: moving aurora / mesh background (transform+opacity only, no blur filter) ===== */
+.aurora{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#16060c;
+  --aur-base:#2a0710;--aur-base2:#130307;
+  --aur-a-core:rgba(140,13,35,1);--aur-a:rgba(113,11,30,1);--aur-a0:rgba(113,11,30,0);
+  --aur-b:rgba(86,9,24,1);--aur-b0:rgba(86,9,24,0);
+  --aur-c:rgba(78,42,30,1);--aur-c0:rgba(78,42,30,0)}
+.aurora-layer{position:absolute;inset:0;opacity:0;visibility:hidden;
+  background:radial-gradient(125% 92% at 50% 38%,var(--aur-base) 0%,var(--aur-base2) 78%);
+  transition:opacity .95s var(--ease),visibility 0s linear .95s}
+.aurora-layer.on{opacity:1;visibility:visible;transition:opacity .95s var(--ease)}
+.aurora-layer span{position:absolute;border-radius:50%;pointer-events:none;will-change:transform}
+.aurora .b1{width:82vmax;height:82vmax;left:42%;top:34%;opacity:.74;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,var(--aur-a-core) 0%,var(--aur-a) 32%,var(--aur-a0) 68%);
+  animation:aurDrift1 30s ease-in-out -11s infinite alternate}
+.aurora .b2{width:72vmax;height:72vmax;left:88%;top:78%;opacity:.72;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,var(--aur-b) 0%,var(--aur-b0) 68%);
+  animation:aurDrift2 38s ease-in-out -19s infinite alternate}
+.aurora .b3{width:50vmax;height:50vmax;left:6%;top:66%;opacity:.55;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,var(--aur-c) 0%,var(--aur-c0) 66%);
+  animation:aurDrift3 24s ease-in-out -7s infinite alternate}
+@keyframes aurDrift1{
+  from{transform:translate(-50%,-50%) rotate(-8deg) scale(1,.92)}
+  to{transform:translate(calc(-50% + 9vw),calc(-50% + 6vh)) rotate(10deg) scale(1.16,1.03)}}
+@keyframes aurDrift2{
+  from{transform:translate(-50%,-50%) rotate(12deg) scale(1.05,.9)}
+  to{transform:translate(calc(-50% - 11vw),calc(-50% - 7vh)) rotate(-10deg) scale(.93,1.09)}}
+@keyframes aurDrift3{
+  0%{transform:translate(-50%,-50%) rotate(0deg) scale(.94,1.06);opacity:.46}
+  100%{transform:translate(calc(-50% + 7vw),calc(-50% - 8vh)) rotate(14deg) scale(1.12,.93);opacity:.62}}
+.aurora::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,rgba(5,2,4,.42) 0%,transparent 24%,transparent 58%,rgba(5,2,4,.58) 100%)}
+body.bg-paused .aurora-layer span,body.sheet-open .aurora-layer span{animation-play-state:paused}
+body.bg-lite .aurora .b3{display:none}
+body.bg-lite .aurora .b2{animation-play-state:paused}
+body.bg-static .aurora-layer span{animation:none}
+@media(prefers-reduced-motion:reduce){
+  .aurora-layer span{animation:none!important}
+  .aurora-layer{transition:none!important}
+}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block}
-.ghost{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:1;
+.ghost{position:absolute;left:50%;top:27.5%;z-index:1;
+  transform:translate(calc(-50% + var(--gx,0px)),calc(-50% + var(--gy,0px)));
   font-family:"Playfair Display",serif;font-weight:600;font-size:min(21vw,240px);line-height:.9;
-  letter-spacing:-.02em;color:transparent;-webkit-text-stroke:1px rgba(255,248,238,.16);
-  white-space:nowrap;pointer-events:none;text-transform:uppercase;will-change:transform}
-.grain{position:absolute;inset:0;pointer-events:none;opacity:.06;mix-blend-mode:overlay;z-index:3;
+  letter-spacing:-.02em;color:rgba(255,248,238,.025);-webkit-text-stroke:1px rgba(255,248,238,.2);
+  white-space:nowrap;pointer-events:none;text-transform:uppercase;will-change:transform;
+  animation:ghostShine 5.5s ease-in-out infinite alternate}
+@keyframes ghostShine{
+  from{opacity:.8;-webkit-text-stroke-color:rgba(255,248,238,.15)}
+  to{opacity:1;-webkit-text-stroke-color:rgba(255,248,238,.27)}}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:overlay;z-index:3;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 .vignette{position:absolute;inset:0;pointer-events:none;z-index:2;
-  background:radial-gradient(90% 75% at 50% 45%,transparent 55%,rgba(5,2,4,.5) 100%)}
+  background:radial-gradient(90% 75% at 50% 45%,transparent 50%,rgba(5,2,4,.55) 100%)}
 #gl{z-index:2}
 .gl-fallback{position:absolute;inset:0;z-index:2;display:none;place-items:center;text-align:center;padding:32px}
 .gl-fallback.show{display:grid}
@@ -187,12 +233,17 @@ label.fl{display:block;font-size:10.5px;font-weight:600;letter-spacing:.26em;tex
 @media(prefers-reduced-motion:reduce){
   .rise{opacity:1;transform:none;animation:none!important}
   .sheet,.sheet-bg,.hideable,.names-chip{transition:none}
+  .ghost{animation:none}
 }
 .intro{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;
   text-align:center;overflow:hidden;touch-action:none;cursor:pointer;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
   padding:calc(28px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom));
-  background:radial-gradient(120% 90% at 50% 38%,var(--bg,#2a0710) 0%,var(--bg2,#16060c) 78%);
+  background:
+    radial-gradient(72vmax 72vmax at 88% 78%,var(--aur-b) 0%,var(--aur-b0) 68%),
+    radial-gradient(50vmax 50vmax at 6% 66%,var(--aur-c) 0%,var(--aur-c0) 66%),
+    radial-gradient(82vmax 82vmax at 42% 34%,var(--aur-a-core) 0%,var(--aur-a) 32%,var(--aur-a0) 68%),
+    radial-gradient(125% 92% at 50% 38%,var(--bg,#2a0710) 0%,var(--bg2,#16060c) 78%);
   opacity:0;visibility:hidden;pointer-events:none;
   transition:opacity .5s var(--ease,cubic-bezier(.22,1,.36,1)),visibility 0s linear .5s}
 .intro::after{content:"";position:absolute;inset:0;pointer-events:none;
@@ -335,7 +386,11 @@ html.intro-armed .intro:not(.out){opacity:1;visibility:visible;pointer-events:au
 .brand-sam em{font-style:italic;color:var(--accent);letter-spacing:.42em}
 .tap-screen{position:fixed;inset:0;z-index:45;display:none;flex-direction:column;align-items:center;justify-content:center;
   text-align:center;padding:32px 28px calc(32px + env(safe-area-inset-bottom));
-  background:radial-gradient(120% 90% at 50% 36%,var(--bg) 0%,var(--bg2) 80%)}
+  background:
+    radial-gradient(72vmax 72vmax at 88% 78%,var(--aur-b) 0%,var(--aur-b0) 68%),
+    radial-gradient(50vmax 50vmax at 6% 66%,var(--aur-c) 0%,var(--aur-c0) 66%),
+    radial-gradient(82vmax 82vmax at 42% 34%,var(--aur-a-core) 0%,var(--aur-a) 32%,var(--aur-a0) 68%),
+    radial-gradient(125% 92% at 50% 38%,var(--bg,#2a0710) 0%,var(--bg2,#16060c) 78%)}
 .tap-screen.show{display:flex}
 .tap-heart{width:92px;height:92px;display:grid;place-items:center;position:relative;margin-bottom:22px}
 .tap-heart .heart-svg{width:82px;height:82px}
@@ -381,14 +436,30 @@ html.intro-armed .intro:not(.out){opacity:1;visibility:visible;pointer-events:au
 #ytRemove{background:transparent;border:1px solid rgba(255,248,238,.25);color:var(--ink80);flex:.62}
 .song-note{font-size:12px;color:var(--ink60);line-height:1.55;margin-top:10px}
 .song-note.warn{color:#ffb25c}
-.mini-player{position:fixed;left:14px;bottom:calc(206px + env(safe-area-inset-bottom));z-index:24;display:none;
-  align-items:flex-end;gap:8px}
-.mini-player.show{display:flex}
-.mini-frame{width:112px;height:63px;border-radius:14px;overflow:hidden;border:1px solid var(--line);
-  box-shadow:0 14px 34px rgba(0,0,0,.45);background:#000}
+/* v5: song dock — video sirf editor me dikhta hai; recipient/preview me frame
+   opacity:0 (display/visibility NAHI, warna audio ruk sakta hai), sirf mute dikhta hai.
+   Wrapper par z-index/transform/opacity mat lagana (stacking-context trap, upar notes dekho). */
+.mini-player{pointer-events:none}
+.mini-frame{position:fixed;left:14px;top:calc(64px + env(safe-area-inset-top));z-index:24;
+  width:224px;height:126px;border-radius:14px;overflow:hidden;background:#000;
+  border:1px solid transparent;box-shadow:none;
+  opacity:0;pointer-events:none;transition:none}
+.mini-player.editor .mini-frame{opacity:1;pointer-events:auto;
+  border-color:var(--line);box-shadow:0 14px 34px rgba(0,0,0,.45);
+  transition:opacity .35s var(--ease)}
+.mini-player.editor::after{content:"Sirf editor me dikhega";position:fixed;left:26px;
+  top:calc(178px + env(safe-area-inset-top));z-index:25;pointer-events:none;
+  font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ink80);background:var(--glass);border:1px solid var(--line);
+  border-radius:999px;padding:6px 11px}
 .mini-frame iframe{width:100%;height:100%;border:0;display:block}
-.mute-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--glass);
-  display:grid;place-items:center;flex:none}
+.mute-btn{position:fixed;left:14px;bottom:calc(206px + env(safe-area-inset-bottom));z-index:46;
+  width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--glass);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  display:grid;place-items:center;opacity:0;pointer-events:none;
+  transition:opacity .35s var(--ease)}
+.mini-player.show .mute-btn{opacity:1;pointer-events:auto}
+body.dragging .mute-btn{opacity:0!important;pointer-events:none!important}
 .mute-btn svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .share-row{position:static}
 .song-preview img{background:linear-gradient(120deg,var(--accent),#7a0a1e)}
@@ -411,6 +482,10 @@ if((p.has('to')||p.has('t')||p.has('msg')||p.has('m'))&&!p.has('y'))document.doc
 </head>
 <body>
 <main class="stage" id="stage" aria-label="Happy New Year 2027 3D flower wish — phool ko drag karke ghumao">
+  <div class="aurora" id="aurora" aria-hidden="true">
+    <div class="aurora-layer on" data-aurora-layer><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
+    <div class="aurora-layer" data-aurora-layer><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
+  </div>
   <div class="ghost" id="ghost" aria-hidden="true">ROSE</div>
   <canvas id="gl" aria-hidden="true"></canvas>
   <div class="gl-fallback" id="glFallback">
@@ -582,7 +657,7 @@ if((p.has('to')||p.has('t')||p.has('msg')||p.has('m'))&&!p.has('y'))document.doc
           <button id="ytRemove" type="button">Song hatao</button>
         </div>
       </div>
-      <p class="song-note" id="ytNote">WhatsApp story jaisa system hai — song ka best hissa chuno, wish khulte hi wahi bajega. Link paste karo; YouTube par dhundhne ke liye "Song dhundho" dabao.</p>
+      <p class="song-note" id="ytNote">WhatsApp story jaisa system hai — song ka best hissa chuno, wish khulte hi wahi bajega. Video sirf yahan, banate waqt dikhega — jisko bhejoge usko sirf gaana sunai dega, video bilkul nahi dikhega. Link paste karo; YouTube par dhundhne ke liye "Song dhundho" dabao.</p>
     </div>
 
     <button class="preview-btn" id="previewBtn" type="button">
@@ -685,12 +760,100 @@ function applyTheme(v){
   r.setProperty("--bg",v.bg);
   r.setProperty("--bg2",shade(v.bg,-0.55));
   r.setProperty("--accent",v.accent);
+  setAurora(v);
 }
 function shade(hex,f){
   const n=parseInt(hex.slice(1),16);
   let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
   if(f<0){r*=1+f;g*=1+f;b*=1+f}else{r+=(255-r)*f;g+=(255-g)*f;b+=(255-b)*f}
   return "#"+[r,g,b].map(x=>Math.round(x).toString(16).padStart(2,"0")).join("");
+}
+/* ===== v5 aurora background: palette derive + double-buffer crossfade ===== */
+function hexRgb(hex){const n=parseInt(hex.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255]}
+function mixHex(a,b,t){const A=hexRgb(a),B=hexRgb(b);
+  return "#"+A.map((c,i)=>Math.round(c+(B[i]-c)*t).toString(16).padStart(2,"0")).join("")}
+function lumHex(hex){const c=hexRgb(hex).map(v=>{v/=255;
+  return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)});
+  return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2]}
+function deepField(candidate,bg,startT,cap){let t=startT,out=mixHex(candidate,bg,t);
+  while(lumHex(out)>cap&&t<0.92){t=Math.min(0.92,t+0.14);out=mixHex(candidate,bg,t)}return out}
+function rgbaHex(hex,a){const c=hexRgb(hex);return "rgba("+c[0]+","+c[1]+","+c[2]+","+a+")"}
+function auroraPalette(v){
+  const c=v.colors||{},main=c.main||v.petal||v.accent,deep=c.deep||v.bg;
+  return{base:v.bg,base2:shade(v.bg,-0.55),
+    aCore:deepField(main,v.bg,0.38,0.16),
+    a:deepField(main,v.bg,0.55,0.085),
+    b:deepField(deep,v.bg,0.45,0.06),
+    c:deepField(v.accent,v.bg,0.68,0.075)};
+}
+const auroraLayers=[...document.querySelectorAll("[data-aurora-layer]")];
+let auroraSlug="",auroraFront=0,auroraTimer=0;
+function paintAuroraLayer(layer,p){const st=layer.style;
+  st.setProperty("--aur-base",p.base);st.setProperty("--aur-base2",p.base2);
+  st.setProperty("--aur-a-core",rgbaHex(p.aCore,1));
+  st.setProperty("--aur-a",rgbaHex(p.a,1));st.setProperty("--aur-a0",rgbaHex(p.a,0));
+  st.setProperty("--aur-b",rgbaHex(p.b,1));st.setProperty("--aur-b0",rgbaHex(p.b,0));
+  st.setProperty("--aur-c",rgbaHex(p.c,1));st.setProperty("--aur-c0",rgbaHex(p.c,0));
+}
+function setAurora(v){
+  if(!v||!auroraLayers.length||v.slug===auroraSlug)return;
+  const first=!auroraSlug;auroraSlug=v.slug;
+  const p=auroraPalette(v);
+  const root=document.documentElement.style; /* intro/tap ke static fields */
+  root.setProperty("--aur-a-core",rgbaHex(p.aCore,.8));
+  root.setProperty("--aur-a",rgbaHex(p.a,.8));root.setProperty("--aur-a0",rgbaHex(p.a,0));
+  root.setProperty("--aur-b",rgbaHex(p.b,.72));root.setProperty("--aur-b0",rgbaHex(p.b,0));
+  root.setProperty("--aur-c",rgbaHex(p.c,.55));root.setProperty("--aur-c0",rgbaHex(p.c,0));
+  if(first||reduced){clearTimeout(auroraTimer);
+    paintAuroraLayer(auroraLayers[auroraFront],p);
+    auroraLayers.forEach((l,i)=>l.classList.toggle("on",i===auroraFront));return;}
+  const back=1-auroraFront;
+  paintAuroraLayer(auroraLayers[back],p);
+  void auroraLayers[back].offsetWidth; /* Safari: transition 0 se shuru ho */
+  auroraLayers[back].classList.add("on");
+  auroraLayers[auroraFront].classList.remove("on");
+  auroraFront=back;
+  clearTimeout(auroraTimer);
+  auroraTimer=setTimeout(()=>auroraLayers.forEach((l,i)=>{
+    if(i!==auroraFront)l.classList.remove("on")}),1000);
+}
+window.__aurora={palette:auroraPalette,set:setAurora,get slug(){return auroraSlug}};
+(function adaptAurora(){
+  const mode=params.get("bg"); /* ?bg=full|lite|static — testing/troubleshoot override, share link me kabhi nahi jata */
+  if(mode==="static"||reduced){document.body.classList.add("bg-static");return;}
+  if(mode==="lite")document.body.classList.add("bg-lite");
+  const nav=navigator,conn=nav.connection||{};
+  if(mode!=="full"&&(conn.saveData||(nav.deviceMemory&&nav.deviceMemory<=2)||
+     (nav.hardwareConcurrency&&nav.hardwareConcurrency<=2)))
+    document.body.classList.add("bg-lite");
+  document.addEventListener("visibilitychange",()=>{
+    document.body.classList.toggle("bg-paused",document.hidden)});
+  if(mode==="full"||mode==="lite")return;
+  let retries=0;
+  function sample(){
+    if(document.hidden||document.body.classList.contains("sheet-open")){
+      if(retries++<2)setTimeout(sample,4000);return;}
+    let frames=0,start=0;
+    (function tick(now){
+      if(!start)start=now;frames++;
+      if(now-start<3000){requestAnimationFrame(tick);return;}
+      const fps=frames*1000/(now-start);
+      if(fps<28)document.body.classList.add("bg-static");
+      else if(fps<42)document.body.classList.add("bg-lite");
+    })(performance.now());
+  }
+  setTimeout(sample,6500);
+})();
+let ghostFontRefit=false;
+function fitGhost(gw){
+  const g=$("ghost");g.textContent=gw;
+  let fs=Math.min(104/Math.max(4,gw.length),24000/innerWidth); /* vw, 240px cap */
+  g.style.fontSize=fs+"vw";
+  const maxW=innerWidth*0.92,w=g.offsetWidth;
+  if(w>maxW&&w>0){fs*=maxW/w;g.style.fontSize=fs+"vw";}
+  if(!ghostFontRefit&&document.fonts&&document.fonts.ready){
+    ghostFontRefit=true;document.fonts.ready.then(()=>renderText());
+  }
 }
 function renderText(){
   const v=VARIANTS[state.v];
@@ -703,8 +866,7 @@ function renderText(){
   $("variantUse").textContent=v.use;
   $("flowerTag").textContent="✦ "+v.name+" ✦";
   const gw=state.to?state.to.toUpperCase():(v.ghost||v.name.split(" ")[0].toUpperCase());
-  $("ghost").textContent=gw;
-  $("ghost").style.fontSize="min("+(108/Math.max(4,gw.length)).toFixed(1)+"vw,240px)";
+  fitGhost(gw);
   const tn=$("toName"),nl=(state.to||"Aapke liye").length;
   tn.style.fontSize=nl>22?"clamp(26px,7.5vw,44px)":(nl>14?"clamp(30px,9vw,58px)":"");
   const qt=$("quoteText"),ql=(state.msg||v.quote).length;
@@ -735,10 +897,10 @@ function openSheet(chain=false){
   if(chain){state.from=state.to||state.from;state.to="";state.msg="";}
   $("inTo").value=state.to;$("inFrom").value=state.from;$("inMsg").value=state.msg;
   markChips();renderText();if(window.syncSongUI)syncSongUI();
-  sheetWrap.classList.add("open");sheetOpen=true;
+  sheetWrap.classList.add("open");sheetOpen=true;document.body.classList.add("sheet-open");
   if(innerWidth>=760)setTimeout(()=>$("inTo").focus({preventScroll:true}),420);
 }
-function closeSheet(){sheetWrap.classList.remove("open");sheetOpen=false;resumeLoop();}
+function closeSheet(){sheetWrap.classList.remove("open");sheetOpen=false;document.body.classList.remove("sheet-open");resumeLoop();}
 $("sheetBg").addEventListener("click",closeSheet);
 $("customBtn").addEventListener("click",()=>openSheet(state.received));
 if(state.received)$("customLabel").textContent="Apna wish banao";
@@ -1150,6 +1312,16 @@ function parseYouTubeId(text){
 function fmtTime(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");}
 
 let ytPlayer=null,ytReady=false,ytApiPromise=null,ytLoopTimer=null,ytMuted=false,ytPlaying=false;
+/* v5: song visibility mode — "editor" = video dikhega (banate waqt),
+   "hidden" = recipient/preview, sirf awaaz. Default hidden (privacy-by-default).
+   Sirf class toggle hota hai; iframe kabhi DOM me move/resize nahi hota,
+   isliye transition par song bina ruke chalta rehta hai. */
+let songMode="hidden";
+function setSongMode(mode){
+  songMode=(mode==="editor")?"editor":"hidden";
+  $("miniPlayer").classList.toggle("editor",songMode==="editor");
+  $("miniFrame").setAttribute("aria-hidden",songMode==="editor"?"false":"true");
+}
 function loadYTApi(){
   if(window.YT&&window.YT.Player)return Promise.resolve();
   if(ytApiPromise)return ytApiPromise;
@@ -1171,8 +1343,8 @@ async function ensurePlayer(){
     const host=document.createElement("div");host.id="ytHost";
     $("miniFrame").appendChild(host);
     ytPlayer=new YT.Player("ytHost",{
-      width:"112",height:"63",
-      playerVars:{playsinline:1,rel:0,modestbranding:1,controls:0,disablekb:1,fs:0},
+      width:"224",height:"126",
+      playerVars:{playsinline:1,rel:0,modestbranding:1,controls:0,disablekb:1,fs:0,iv_load_policy:3},
       events:{
         onReady:()=>{ytReady=true;},
         onStateChange:e=>{
@@ -1183,6 +1355,10 @@ async function ensurePlayer(){
         },
         onError:e=>{
           ytPlaying=false;
+          clearInterval(ytLoopTimer);
+          /* recipient/preview me mute hata do (song baj hi nahi raha);
+             editor me frame dikhta rahe taaki user error dekh kar doosra link try kare */
+          if(songMode!=="editor")$("miniPlayer").classList.remove("show");
           const note=$("ytNote");
           if(note){note.textContent="Yeh video yahan bajne ki permission nahi de raha (embed band hai). Doosra link try karo — wish bina song ke bhi chalegi.";
             note.classList.add("warn");}
@@ -1194,8 +1370,12 @@ async function ensurePlayer(){
   for(let i=0;i<50&&!ytReady;i++)await new Promise(r=>setTimeout(r,120));
   return ytPlayer;
 }
-async function playSongPart(){
+async function playSongPart(mode){
   if(!state.song)return false;
+  /* mode load se PEHLE set karo — recipient/preview me pehle frame se hi
+     video invisible rahe, ek pal ka flash bhi na aaye. Default hidden hai:
+     sirf editor test wala call-site "editor" bhejta hai. */
+  setSongMode(mode);
   try{
     const p=await ensurePlayer();
     $("miniPlayer").classList.add("show");
@@ -1214,6 +1394,8 @@ async function playSongPart(){
     },500);
     return true;
   }catch(e){
+    $("miniPlayer").classList.remove("show");
+    setSongMode("hidden");
     toast("Song load nahi hua, wish bina song chalegi");
     return false;
   }
@@ -1223,6 +1405,7 @@ function stopSong(){
   try{if(ytPlayer&&ytReady)ytPlayer.stopVideo();}catch(e){}
   ytPlaying=false;
   $("miniPlayer").classList.remove("show");
+  setSongMode("hidden");
 }
 function updateMuteIcon(){
   const waves=document.querySelector(".mute-waves");
@@ -1271,7 +1454,7 @@ $("ytLink").addEventListener("input",e=>{
   const note=$("ytNote");
   if(id){
     if(!state.song||state.song.id!==id)state.song={id,start:0,dur:30};
-    note.textContent="Song jud gaya. Slider se best part ka start chuno, phir 'Yeh part suno' se test karo.";
+    note.textContent="Song jud gaya. Slider se best part ka start chuno, phir 'Yeh part suno' se test karo. Video sirf yahan dikhega — jisko bhejoge usko sirf gaana sunai dega.";
     note.classList.remove("warn");
     syncSongUI();
     ensurePlayer().then(async()=>{
@@ -1291,6 +1474,10 @@ $("ytStart").addEventListener("input",e=>{
   if(!state.song)return;
   state.song.start=parseInt(e.target.value,10)||0;
   $("ytStartLabel").textContent=fmtTime(state.song.start);
+  /* editor me test baj raha ho to live seek — best part turant sunai/dikhai de */
+  if(songMode==="editor"&&ytPlaying&&ytPlayer&&ytReady){
+    try{ytPlayer.seekTo(state.song.start,true);ytPlayer.playVideo();}catch(err){}
+  }
 });
 document.querySelectorAll("#ytDurChips .chip").forEach(c=>c.addEventListener("click",()=>{
   if(!state.song)return;
@@ -1300,7 +1487,7 @@ document.querySelectorAll("#ytDurChips .chip").forEach(c=>c.addEventListener("cl
 $("ytTest").addEventListener("click",async()=>{
   if(!state.song){toast("Pehle song ka link paste karo");return;}
   $("ytTest").textContent="Baj raha hai...";
-  const ok=await playSongPart();
+  const ok=await playSongPart("editor");
   $("ytTest").textContent=ok?"▶ Yeh part suno":"▶ Phir try karo";
 });
 $("ytRemove").addEventListener("click",()=>{
@@ -1360,23 +1547,40 @@ if(/iP(hone|ad|od)/.test(navigator.userAgent)&&!navigator.standalone&&
 $("tapOpen").addEventListener("click",()=>{
   enterFullscreen();
   $("tapScreen").classList.remove("show");
-  playSongPart();
+  playSongPart("hidden"); /* recipient: sirf awaaz, video kabhi nahi */
   runIntroThenFlower();
 });
 $("previewBtn").addEventListener("click",()=>{
   enterFullscreen();
   previewMode=true;
+  setSongMode("hidden"); /* sheet band hone se pehle hi video gayab — preview = recipient jaisa */
   closeSheet();
   applyTheme(VARIANTS[state.v]);renderText();
-  if(state.song)playSongPart();
+  if(state.song)playSongPart("hidden");
   runIntroThenFlower();
 });
 $("previewReturn").addEventListener("click",()=>{
   previewMode=false;
   $("previewReturn").classList.remove("show");
-  stopSong();
+  /* song bina ruke chalta rahe, bas video editor me wapas dikhne lage.
+     Player na ho/error ho gaya ho to saaf stop. */
+  if(state.song&&ytPlayer&&ytReady&&$("miniPlayer").classList.contains("show")){
+    setSongMode("editor");
+  }else{
+    stopSong();
+  }
   openSheet(false);
 });
+/* sheet band (bg tap / Escape) = editor khatm: video chhupao, awaaz chalti rahe.
+   "Apna wish banao" se sheet khule aur song baj raha ho to ab user editor hai: video dikhao. */
+$("sheetBg").addEventListener("click",()=>{if(songMode==="editor")setSongMode("hidden");});
+addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&songMode==="editor")setSongMode("hidden");
+});
+$("customBtn").addEventListener("click",()=>{
+  if(state.song&&$("miniPlayer").classList.contains("show"))setSongMode("editor");
+});
+setSongMode("hidden");
 syncSongUI();
 if(state.received){
   /* bina song wale link par pehla tap hi fullscreen le lega (browser ka rule hai) */
@@ -1425,7 +1629,36 @@ if(state.received){
 // A bouquet is 6 draw calls: petals / centres / stems / leaves (all InstancedMesh),
 // merged ribbon mesh, halo Points. Deterministic per slug (seeded RNG).
 
-const ARCHES = ['round', 'pointed', 'long', 'ruffled', 'cupped', 'narrow'];
+const ARCHES = ['round', 'pointed', 'long', 'ruffled', 'cupped', 'narrow', 'notched', 'leaf'];
+
+// v5 species detailing. layers/per override variant shape (counts budget §1 me hain);
+// centre = placeBloom centre kind; baaki fields centre/layout-specific hain.
+const DETAIL = {
+  'rose':           { layers: 6, per: 8,  centre: 'spiral' },
+  'peony':          { layers: 6, per: 9,  centre: 'stamenRing', stamens: 14 },
+  'sunflower':      { layers: 2, per: 17, centre: 'seedDisc', seeds: 28 },
+  'lavender':       { buds: 14, openPetals: 4 },
+  'tulip':          { layers: 2, per: 6,  centre: 'stamenRing', stamens: 6 },
+  'lotus':          { layers: 4, per: 8,  centre: 'pod', stamens: 12 },
+  'marigold':       { layers: 6, per: 11, centre: 'seedDisc', seeds: 18 },
+  'orchid':         { layers: 2, per: 5,  centre: 'labellum', asym: [1, 1.28, 0.92, 1.28, 1] },
+  'lily':           { layers: 2, per: 3,  centre: 'lilyStamens', stamens: 6 },
+  'cherry-blossom': { layers: 2, per: 5,  centre: 'stamenRing', stamens: 15, arch: 'notched' },
+  'hibiscus':       { layers: 1, per: 5,  centre: 'column' },
+  'daisy':          { layers: 2, per: 15, centre: 'seedDisc', seeds: 18 },
+  'dahlia':         { layers: 6, per: 10, centre: 'seedDisc', seeds: 16 },
+  'hydrangea':      { florets: 16, floretPer: 4 },
+  'iris':           { layers: 2, per: 3,  centre: 'lilyStamens', stamens: 3 },
+  'jasmine':        { florets: 14, floretPer: 5 },
+  'bougainvillea':  { florets: 18, floretPer: 3 },
+  'poppy':          { layers: 2, per: 4,  centre: 'poppy', stamens: 16 },
+  'carnation':      { layers: 6, per: 8,  centre: 'spiral' },
+  'magnolia':       { layers: 3, per: 6,  centre: 'pod', stamens: 10 },
+  'camellia':       { layers: 6, per: 8,  centre: 'stamenRing', stamens: 12 },
+  'zinnia':         { layers: 6, per: 10, centre: 'seedDisc', seeds: 16 },
+  'aster':          { layers: 3, per: 16, centre: 'seedDisc', seeds: 16 },
+  'delphinium':     { buds: 13, openPetals: 5 },
+};
 
 // Shape presets for the 24 site variants, used when variant.shape is absent/partial.
 const PRESETS = {
@@ -1488,38 +1721,57 @@ function createFlowerKit(THREE) {
   // Parametric petal: base at origin, length +Y (unit), width X (unit), cup/bend in Z.
   // Vertex colours are a grayscale gradient (deep base -> bright tip) multiplied by the
   // per-instance colour, so one geometry serves every colourway.
-  function petalGeometry(arch, cup) {
-    const key = arch + ':' + Math.round(cup * 4);
+  function petalGeometry(arch, cup, detail = 'hi') {
+    const key = arch + ':' + Math.round(cup * 4) + ':' + detail;
     if (geoCache.has(key)) return geoCache.get(key);
-    const SEG_U = 6, SEG_V = 7;               // 7x8 grid, 84 tris per petal
+    const [SEG_U, SEG_V] = detail === 'lo' ? [4, 5] : detail === 'mid' ? [5, 6] : [6, 7];
     const pos = [], col = [], uv = [], idx = [];
     const widthAt = (v) => {
       switch (arch) {
         case 'pointed': return Math.pow(Math.sin(Math.PI * Math.pow(v, 0.75)), 0.9);
         case 'long':    return Math.sin(Math.PI * (0.08 + 0.72 * v)) * (1 - 0.35 * v);
         case 'narrow':  return Math.pow(Math.sin(Math.PI * (0.10 + 0.85 * v)), 1.4) * 0.85;
-        case 'ruffled': return Math.pow(Math.sin(Math.PI * (0.12 + 0.80 * v)), 0.7) * (1 + 0.10 * Math.sin(v * 22));
+        case 'ruffled': return Math.pow(Math.sin(Math.PI * (0.12 + 0.80 * v)), 0.7)
+                               * (1 + 0.07 * Math.sin(v * 26));            // scalloped edge
         case 'cupped':  return Math.pow(Math.sin(Math.PI * (0.10 + 0.78 * v)), 0.65);
+        case 'notched': return Math.pow(Math.sin(Math.PI * (0.10 + 0.82 * v)), 0.75);
+        case 'leaf':    return Math.pow(Math.sin(Math.PI * Math.pow(v, 0.8)), 0.95)
+                               * (1 + 0.05 * Math.sin(v * 42));            // serration hint
         default:        return Math.pow(Math.sin(Math.PI * (0.12 + 0.80 * v)), 0.7); // round
       }
     };
-    const bendBack = { round: 0.34, pointed: 0.42, long: 0.55, ruffled: 0.30, cupped: 0.10, narrow: 0.30 }[arch] ?? 0.34;
-    const lift     = { round: 0.16, pointed: 0.14, long: 0.10, ruffled: 0.14, cupped: 0.30, narrow: 0.08 }[arch] ?? 0.16;
+    const bendBack = { round: 0.34, pointed: 0.42, long: 0.68, ruffled: 0.30, cupped: 0.10,
+                       narrow: 0.30, notched: 0.26, leaf: 0.30 }[arch] ?? 0.34;
+    const lift     = { round: 0.16, pointed: 0.14, long: 0.10, ruffled: 0.14, cupped: 0.30,
+                       narrow: 0.08, notched: 0.14, leaf: 0.10 }[arch] ?? 0.16;
+    const twist    = { long: 0.20, ruffled: 0.12, pointed: 0.08, leaf: 0.05 }[arch] ?? 0.06;
     for (let j = 0; j <= SEG_V; j++) {
       const v = j / SEG_V;
       const w = Math.max(0.02, widthAt(v)) * 0.5;
-      // Local -Z is the petal's face side (after the outward tilt it faces up/inward),
-      // so cup/lift displace toward -Z and the bend-back tip curls toward +Z (down/out).
-      const spineZ = bendBack * Math.pow(v, 3) - lift * Math.sin(v * Math.PI * 0.62);
+      // Local -Z is the petal's face side; cup/lift -> -Z, bend-back tip -> +Z.
+      // Edges reflex more than the spine (real petals curl at the rim first).
+      const spineZ = -lift * Math.sin(v * Math.PI * 0.62);
       for (let i = 0; i <= SEG_U; i++) {
         const u = (i / SEG_U) * 2 - 1;                       // -1..1 across
-        const x = u * w;
-        let z = spineZ - cup * 0.42 * u * u * (0.25 + 0.75 * v);   // cup across width, edges up
-        if (arch === 'ruffled') z += 0.10 * Math.sin(u * 9.4 + v * 5.0) * v * Math.abs(u);
-        if (arch === 'long') z -= 0.06 * Math.abs(u) * v;          // gentle V-fold, edges up
-        pos.push(x, v, z);
-        const g = fclamp(0.48 + 0.64 * Math.pow(v, 1.25) + 0.07 * Math.abs(u) - 0.05 * (1 - Math.abs(u)), 0, 1.14);
-        col.push(g, g, g);
+        const au = Math.abs(u);
+        let x = u * w + twist * 0.10 * v * v;                // gentle propeller twist
+        let y = v;
+        if (arch === 'notched')                              // sakura tip notch
+          y -= 0.13 * Math.exp(-Math.pow(u / 0.30, 2)) * Math.max(0, (v - 0.78) / 0.22);
+        let z = spineZ + bendBack * Math.pow(v, 3) * (0.55 + 0.75 * au * au)
+              - cup * 0.42 * u * u * (0.25 + 0.75 * v)      // cup across width
+              + 0.05 * (1 - au) * Math.sin(Math.PI * Math.min(1, v * 1.15)) // centre keel (back)
+              + twist * u * v * v * 0.16;                    // one edge lifts, other drops
+        if (arch === 'ruffled') z += 0.09 * Math.sin(u * 12.57 + v * 4.0)
+                                   * Math.pow(v, 2.5) * Math.pow(au, 1.5); // rim frill
+        if (arch === 'long') z -= 0.06 * au * v;             // V-fold
+        pos.push(x, y, z);
+        // RGB vertex gradient (multiplies instance colour): deep cool base ->
+        // warm bright tip, darker centre vein, lighter rim. Values >1 = glow headroom.
+        const vein = 1 - 0.17 * Math.exp(-Math.pow(u / 0.15, 2)) * (1 - 0.5 * v);
+        const edge = 1 + 0.11 * Math.pow(au, 3) * v;
+        const g = fclamp((0.50 + 0.64 * Math.pow(v, 1.3)) * vein * edge, 0, 1.18);
+        col.push(g * (0.90 + 0.18 * v), g * (0.85 + 0.15 * v), g * (0.92 + 0.08 * (1 - v)));
         uv.push(i / SEG_U, v);
       }
     }
@@ -1537,24 +1789,27 @@ function createFlowerKit(THREE) {
     geoCache.set(key, geo);
     return geo;
   }
-
   function leafGeometry() {
     if (geoCache.has('leaf')) return geoCache.get('leaf');
-    const geo = petalGeometry('pointed', 0.15).clone(); // pointed petal + stronger fold baked below
-    const p = geo.attributes.position;
+    const geo = petalGeometry('leaf', 0.15, 'mid').clone();  // 60 tris, serrated silhouette
+    const p = geo.attributes.position, uvA = geo.attributes.uv, cA = geo.attributes.color;
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i);
-      p.setZ(i, p.getZ(i) - Math.abs(x) * 0.55 + 0.22 * y * y); // V-fold edges up + tip droop down
+      const u = uvA.getX(i) * 2 - 1, v = uvA.getY(i);
+      p.setZ(i, p.getZ(i) - Math.abs(x) * 0.55 + 0.22 * y * y); // V-fold + tip droop
+      // Leaf vertex colours: dark base -> fresh tip, pale midrib (multiplies instance green).
+      const midrib = 0.28 * Math.exp(-Math.pow(u / 0.13, 2)) * (1 - v * 0.4);
+      const g = 0.42 + 0.58 * Math.pow(v, 1.2);
+      cA.setXYZ(i, g * 0.72 + midrib, g * 1.02 + midrib, g * 0.66 + midrib * 0.8);
     }
     geo.computeVertexNormals();
     geo.userData.shared = true;
     geoCache.set('leaf', geo);
     return geo;
   }
-
   function stemGeometry() {  // unit cylinder, base at origin, extends +Y, radius 0.5
     if (geoCache.has('stem')) return geoCache.get('stem');
-    const geo = new THREE.CylinderGeometry(0.42, 0.58, 1, 6, 1);
+    const geo = new THREE.CylinderGeometry(0.34, 0.58, 1, 6, 1, true);
     geo.translate(0, 0.5, 0);
     geo.userData.shared = true;
     geoCache.set('stem', geo);
@@ -1563,12 +1818,19 @@ function createFlowerKit(THREE) {
 
   function centreGeometry() { // unit sphere diameter 1: discs, buds, seeds, stamen tips, floret dots
     if (geoCache.has('centre')) return geoCache.get('centre');
-    const geo = new THREE.SphereGeometry(0.5, 10, 7);
+    const geo = new THREE.SphereGeometry(0.5, 8, 6);   // 120 -> 80 tris
     geo.userData.shared = true;
     geoCache.set('centre', geo);
     return geo;
   }
 
+  function seedGeometry() { // 20-tri icosahedron: seed dots, anthers, pollen — faceted = sparkly
+    if (geoCache.has('seed')) return geoCache.get('seed');
+    const geo = new THREE.IcosahedronGeometry(0.5, 0);
+    geo.userData.shared = true;
+    geoCache.set('seed', geo);
+    return geo;
+  }
   // ---------- glow / sparkle textures ----------
   function makeCanvasTexture(draw, size = 128) {
     if (typeof document !== 'undefined' && document.createElement) {
@@ -1626,6 +1888,50 @@ function createFlowerKit(THREE) {
     return sparkleTex;
   }
 
+  let petalVeinTex = null, leafVeinTex = null;
+  function petalVeinTexture() {
+    if (petalVeinTex) return petalVeinTex;
+    petalVeinTex = makeCanvasTexture((ctx, s) => {
+      const g = ctx.createLinearGradient(0, s, 0, 0);       // v=0 base (canvas bottom)
+      g.addColorStop(0, '#a89a94'); g.addColorStop(0.35, '#e8e2de');
+      g.addColorStop(1, '#ffffff');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, s, s);
+      ctx.lineCap = 'round';
+      for (let i = -4; i <= 4; i++) {                        // fan veins base -> rim
+        ctx.strokeStyle = i === 0 ? 'rgba(96,64,64,0.34)' : 'rgba(96,64,64,0.16)';
+        ctx.lineWidth = i === 0 ? 2.2 : 1.1;
+        ctx.beginPath(); ctx.moveTo(s / 2, s);
+        ctx.quadraticCurveTo(s / 2 + i * s * 0.10, s * 0.55, s / 2 + i * s * 0.16, s * 0.06);
+        ctx.stroke();
+      }
+      const rim = ctx.createLinearGradient(0, 0, s, 0);      // pale rim lightening
+      rim.addColorStop(0, 'rgba(255,255,255,0.35)'); rim.addColorStop(0.18, 'rgba(255,255,255,0)');
+      rim.addColorStop(0.82, 'rgba(255,255,255,0)'); rim.addColorStop(1, 'rgba(255,255,255,0.35)');
+      ctx.fillStyle = rim; ctx.fillRect(0, 0, s, s);
+    });
+    petalVeinTex.wrapS = petalVeinTex.wrapT = THREE.ClampToEdgeWrapping;
+    return petalVeinTex;
+  }
+  function leafVeinTexture() {
+    if (leafVeinTex) return leafVeinTex;
+    leafVeinTex = makeCanvasTexture((ctx, s) => {
+      const g = ctx.createLinearGradient(0, s, 0, 0);
+      g.addColorStop(0, '#9db894'); g.addColorStop(1, '#ffffff');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, s, s);
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(240,255,230,0.85)'; ctx.lineWidth = 3;   // midrib
+      ctx.beginPath(); ctx.moveTo(s / 2, s); ctx.lineTo(s / 2, 0); ctx.stroke();
+      ctx.strokeStyle = 'rgba(28,70,38,0.30)'; ctx.lineWidth = 1.2;    // side veins
+      for (let i = 1; i <= 7; i++) for (const dir of [-1, 1]) {
+        ctx.beginPath(); ctx.moveTo(s / 2, s - i * s / 8);
+        ctx.quadraticCurveTo(s / 2 + dir * s * 0.28, s - i * s / 8 - s * 0.05,
+                             s / 2 + dir * s * 0.48, s - i * s / 8 - s * 0.13);
+        ctx.stroke();
+      }
+    });
+    leafVeinTex.wrapS = leafVeinTex.wrapT = THREE.ClampToEdgeWrapping;
+    return leafVeinTex;
+  }
   // One additive Points draw for halos or sparkles, per-point size/colour/phase.
   function glowPoints({ positions, colors, sizes, phases, map, opacity, twinkle, drift, renderOrder }) {
     const geo = new THREE.BufferGeometry();
@@ -1679,6 +1985,10 @@ function createFlowerKit(THREE) {
     const v = variant || {};
     const slug = v.slug || 'flower';
     const shape = Object.assign({}, DEFAULT_SHAPE, PRESETS[slug] || {}, v.shape || {});
+    const detail = DETAIL[slug] || {};
+    if (detail.layers) shape.layers = detail.layers;
+    if (detail.per) shape.per = detail.per;
+    if (detail.arch) shape.arch = detail.arch;
     if (!ARCHES.includes(shape.arch)) shape.arch = 'round';
     shape.cup = fclamp(shape.cup ?? 0.55, 0, 1);
     if (shape.tilt > 3) shape.tilt = shape.tilt * Math.PI / 180;   // accept degrees too
@@ -1699,21 +2009,24 @@ function createFlowerKit(THREE) {
       center: new THREE.Color((v.colors && v.colors.center) || PRESET_CENTER[slug] || v.accent || '#ffd9a0'),
       accent,
     };
-    return { slug, shape, colors };
+    return { slug, shape, colors, detail };
   }
 
   // ---------- bouquet building ----------
   function buildBouquet(variant) {
-    const { slug, shape, colors } = resolveVariant(variant);
+    const { slug, shape, colors, detail } = resolveVariant(variant);
     const rand = mulberry32(hashSeed(slug));
     const group = new THREE.Group();
     group.name = 'bouquet-' + slug;
 
     // Instance collectors: {m: Matrix4, c: Color}
-    const petals = [], centres = [], stems = [], leaves = [], halos = [];
+    const petals = [], centres = [], seeds = [], stems = [], leaves = [], halos = [];
+    // Har instance par p = priority (0 = sabse zaroori). Adaptive quality sirf
+    // InstancedMesh.count ghataata hai, isliye sort order hi density order hai (§10).
     const UP = new THREE.Vector3(0, 1, 0);
     const tmpM = new THREE.Matrix4(), tmpM2 = new THREE.Matrix4();
-    const tmpQ = new THREE.Quaternion(), tmpV = new THREE.Vector3(), tmpV2 = new THREE.Vector3();
+    const tmpQ = new THREE.Quaternion(), tmpQ2 = new THREE.Quaternion();
+    const tmpV = new THREE.Vector3(), tmpV2 = new THREE.Vector3();
     const gather = new THREE.Vector3(0, -0.48, 0);   // stems converge inside the ribbon wrap
 
     const jitterColor = (base, amt = 0.05) => {
@@ -1726,22 +2039,23 @@ function createFlowerKit(THREE) {
       ? colors.deep.clone().lerp(colors.main, t * 2)
       : colors.main.clone().lerp(colors.light, (t - 0.5) * 2);
 
-    function addPetal(list, pos, frameQ, az, tilt, wid, len, color) {
+    function addPetal(list, pos, frameQ, az, tilt, wid, len, color, prio = 0) {
       tmpM.compose(pos, frameQ, tmpV.set(1, 1, 1));
       tmpM.multiply(tmpM2.makeRotationY(az));
       tmpM.multiply(tmpM2.makeTranslation(0, -0.015, 0.02));
       tmpM.multiply(tmpM2.makeRotationX(tilt));
-      tmpM.multiply(tmpM2.makeScale(wid, len, len));
-      list.push({ m: tmpM.clone(), c: color });
+      tmpM.multiply(tmpM2.makeRotationZ((rand() - 0.5) * 0.14));   // roll variation
+      // z-scale = cup depth variation: har petal alag kitna khula/band hai (free, matrix me)
+      tmpM.multiply(tmpM2.makeScale(wid, len, len * (0.80 + rand() * 0.45)));
+      list.push({ m: tmpM.clone(), c: color, p: prio });
     }
-
-    function addSegment(a, b, thick, color) {
+    function addSegment(a, b, thick, color, prio = 0) {
       tmpV.subVectors(b, a);
       const len = tmpV.length();
       if (len < 1e-4) return;
       tmpQ.setFromUnitVectors(UP, tmpV.normalize());
       tmpM.compose(a, tmpQ, tmpV2.set(thick * 2, len, thick * 2));
-      stems.push({ m: tmpM.clone(), c: color });
+      stems.push({ m: tmpM.clone(), c: color, p: prio });
     }
 
     const stemGreen = () => jitterColor(new THREE.Color('#256b3a').lerp(colors.deep, 0.12), 0.06);
@@ -1757,102 +2071,183 @@ function createFlowerKit(THREE) {
       addSegment(mid, to, thick * 0.82, c);
     }
 
-    function addLeaf(pos, az, tilt, len, wid) {
+    function addLeaf(pos, az, tilt, len, wid, prio = 0) {
       tmpM.compose(pos, tmpQ.identity(), tmpV.set(1, 1, 1));
       tmpM.multiply(tmpM2.makeRotationY(az));
       tmpM.multiply(tmpM2.makeRotationX(tilt));
+      tmpM.multiply(tmpM2.makeRotationZ((rand() - 0.5) * 0.3));   // roll variation
       tmpM.multiply(tmpM2.makeScale(wid, len, len));
-      leaves.push({ m: tmpM.clone(), c: leafGreen() });
+      leaves.push({ m: tmpM.clone(), c: leafGreen(), p: prio });
     }
 
     // One bloom in a frame (pos + quaternion whose local +Y is the bloom axis).
     function placeBloom(pos, frameQ, scale, opts = {}) {
-      const layers = fclamp(Math.round(opts.layers ?? shape.layers), 1, 5);
+      const layers = fclamp(Math.round(opts.layers ?? shape.layers), 1, 6);
       const per = fclamp(Math.round(opts.per ?? shape.per), 3, 18);
       const len = (opts.len ?? shape.len) * scale;
       const wid = (opts.wid ?? shape.wid) * scale;
       let tilt0 = opts.tilt ?? shape.tilt;
       if (shape.centerType === 'bud' && !opts.tilt) tilt0 *= 0.70;
       const axis = tmpV.set(0, 1, 0).applyQuaternion(frameQ).clone();
+      const right = new THREE.Vector3(1, 0, 0).applyQuaternion(frameQ);
+      const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(frameQ);
+      const tone = opts.tone ?? 1;                 // radial depth: centre 1.08, outer 0.88
+      let firstAz = 0;
 
       for (let L = 0; L < layers; L++) {
         const t = layers === 1 ? 0 : L / (layers - 1);          // 0 outer -> 1 inner
-        const count = Math.max(3, Math.round(per * (1 - 0.20 * L)));
-        const pLen = len * (1 - 0.17 * t) * (0.94 + rand() * 0.12);
-        const pWid = wid * (1 - 0.10 * t);
-        const pTilt = tilt0 * (1 - 0.58 * t) + (rand() - 0.5) * 0.06;
-        // outer layers lighter, inner layers deeper: reads as depth + glow gradient
-        const layerColor = opts.color ? opts.color.clone() : palette(0.85 - t * 0.70);
+        const count = Math.max(3, Math.round(per * (1 - 0.16 * L)));
+        const pLen = len * (1 - 0.20 * t) * (0.94 + rand() * 0.12);
+        const pWid = wid * (1 - 0.12 * t);
+        // Inner petals zyada khade, outer reflex: tilt curve tez andar ki taraf.
+        const pTilt = tilt0 * (1 - 0.62 * Math.pow(t, 1.25)) + (rand() - 0.5) * 0.06;
+        const layerColor = (opts.color ? opts.color.clone() : palette(0.88 - t * 0.72))
+          .multiplyScalar(tone);
         const azOff = L * 2.39996 + rand() * 0.3;               // golden-angle layer offset
-        const basePos = pos.clone().addScaledVector(axis, -0.03 * scale + 0.035 * t * scale);
+        if (L === 0) firstAz = azOff;
+        const basePos = pos.clone().addScaledVector(axis, -0.03 * scale + 0.04 * t * scale);
         for (let i = 0; i < count; i++) {
           const az = azOff + (i / count) * Math.PI * 2 + (rand() - 0.5) * 0.07;
+          const asym = (L === 0 && detail.asym) ? detail.asym[i % detail.asym.length] : 1;
           addPetal(petals, basePos, frameQ, az, pTilt + (rand() - 0.5) * 0.09,
-                   pWid * (0.92 + rand() * 0.16), pLen * (0.92 + rand() * 0.16),
-                   jitterColor(layerColor));
+                   pWid * asym * (0.92 + rand() * 0.16), pLen * asym * (0.92 + rand() * 0.16),
+                   jitterColor(layerColor), L);                 // prio = layer (inner pehle drop)
         }
       }
 
       // sepals tucked under the bloom
       if (opts.sepals !== false) {
         const sepalPos = pos.clone().addScaledVector(axis, -0.05 * scale);
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < 5; i++) {
           tmpM.compose(sepalPos, frameQ, tmpV2.set(1, 1, 1));
-          tmpM.multiply(tmpM2.makeRotationY(i * Math.PI / 2 + rand() * 0.4));
+          tmpM.multiply(tmpM2.makeRotationY(i * 1.2566 + rand() * 0.4));
           tmpM.multiply(tmpM2.makeRotationX(2.05 + rand() * 0.25));
-          tmpM.multiply(tmpM2.makeScale(wid * 0.42, len * 0.55, len * 0.55));
-          leaves.push({ m: tmpM.clone(), c: leafGreen() });
+          tmpM.multiply(tmpM2.makeScale(wid * 0.40, len * 0.55, len * 0.55));
+          leaves.push({ m: tmpM.clone(), c: leafGreen(), p: 3 });
         }
       }
 
-      const centreType = opts.center ?? shape.centerType;
+      const centreKind = opts.center ?? detail.centre ?? shape.centerType;
       const cPos = pos.clone().addScaledVector(axis, 0.02 * scale);
-      if (centreType === 'disc') {
+      const seedAt = (p, s, color, prio = 2, sy = 0.75) => {
+        tmpM.compose(p, frameQ, tmpV2.set(s, s * sy, s));
+        seeds.push({ m: tmpM.clone(), c: color, p: prio });
+      };
+
+      if (centreKind === 'seedDisc' || centreKind === 'disc' || centreKind === 'poppy') {
         const r = len * 0.34;
         tmpM.compose(cPos, frameQ, tmpV2.set(r * 2, r * 0.85, r * 2));
-        centres.push({ m: tmpM.clone(), c: jitterColor(colors.center) });
-        // seed dots on the disc face (same instanced draw)
-        const right = new THREE.Vector3(1, 0, 0).applyQuaternion(frameQ);
-        const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(frameQ);
-        for (let i = 0; i < 14; i++) {
-          const a = i * 2.39996, rr = r * 0.88 * Math.sqrt((i + 0.5) / 14);
+        centres.push({ m: tmpM.clone(), c: jitterColor(colors.center), p: 0 });
+        const n = detail.seeds || 18;                            // phyllotaxis seed spiral
+        for (let i = 0; i < n; i++) {
+          const a = i * 2.39996, rr = r * 0.90 * Math.sqrt((i + 0.5) / n);
           const p = cPos.clone().addScaledVector(right, Math.cos(a) * rr)
             .addScaledVector(fwd, Math.sin(a) * rr)
-            .addScaledVector(axis, r * 0.34 * (1 - (rr / r) * (rr / r)));
-          const s = r * 0.20;
-          tmpM.compose(p, frameQ, tmpV2.set(s, s * 0.7, s));
-          centres.push({ m: tmpM.clone(), c: jitterColor(colors.deep.clone().lerp(colors.center, rand() * 0.6), 0.03) });
+            .addScaledVector(axis, r * 0.36 * (1 - (rr / r) * (rr / r)));
+          // beech gahra, kinara halka/pollen — sunflower par sabse saaf dikhta hai
+          const c = colors.deep.clone().lerp(colors.center, 0.25 + 0.75 * (rr / r));
+          seedAt(p, r * 0.30, jitterColor(c, 0.03), 1 + rr / r);
         }
-      } else if (centreType === 'stamens') {
-        const n = 7 + Math.floor(rand() * 5);
-        const right = new THREE.Vector3(1, 0, 0).applyQuaternion(frameQ);
-        const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(frameQ);
+        if (centreKind === 'poppy') {                            // dark stamen ring
+          for (let i = 0; i < (detail.stamens || 16); i++) {
+            const a = (i / (detail.stamens || 16)) * Math.PI * 2 + rand() * 0.3;
+            const p = cPos.clone().addScaledVector(right, Math.cos(a) * r * 1.12)
+              .addScaledVector(fwd, Math.sin(a) * r * 1.12)
+              .addScaledVector(axis, len * 0.16);
+            seedAt(p, len * 0.10, jitterColor(new THREE.Color('#37474f').lerp(colors.light, 0.25), 0.03), 3);
+          }
+        }
+      } else if (centreKind === 'spiral') {                      // rose / carnation heart
+        for (let k = 0; k < 6; k++) {
+          addPetal(petals, cPos.clone().addScaledVector(axis, len * 0.05), frameQ,
+                   k * 2.39996 + rand() * 0.3, 0.16 + k * 0.10,
+                   len * (0.36 - k * 0.02), len * (0.52 - k * 0.04),
+                   jitterColor(palette(0.22 + k * 0.09).multiplyScalar(tone)), 6);
+        }
+        tmpM.compose(cPos.clone().addScaledVector(axis, len * 0.16), frameQ,
+                     tmpV2.set(len * 0.30, len * 0.42, len * 0.30));
+        centres.push({ m: tmpM.clone(), c: jitterColor(palette(0.18)), p: 0 });
+      } else if (centreKind === 'pod') {                         // lotus / magnolia pod
+        const podC = new THREE.Color('#9aa83c').lerp(colors.center, 0.35);
+        tmpM.compose(cPos.clone().addScaledVector(axis, len * 0.18), frameQ,
+                     tmpV2.set(len * 0.46, len * 0.62, len * 0.46));
+        centres.push({ m: tmpM.clone(), c: jitterColor(podC), p: 0 });
+        for (let i = 0; i < 8; i++) {                            // pod ke upar seed dots
+          const a = i * 2.39996, rr = len * 0.15 * Math.sqrt((i + 0.5) / 8);
+          const p = cPos.clone().addScaledVector(right, Math.cos(a) * rr)
+            .addScaledVector(fwd, Math.sin(a) * rr)
+            .addScaledVector(axis, len * 0.47);
+          seedAt(p, len * 0.11, jitterColor(new THREE.Color('#5d6b2a'), 0.03), 2, 0.6);
+        }
+        const n = detail.stamens || 12;                          // pod ke chaaron or pollen ring
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2 + rand() * 0.3;
+          const p = cPos.clone().addScaledVector(right, Math.cos(a) * len * 0.36)
+            .addScaledVector(fwd, Math.sin(a) * len * 0.36)
+            .addScaledVector(axis, len * 0.14);
+          seedAt(p, len * 0.13, jitterColor(colors.center, 0.04), 3, 1.3);
+        }
+      } else if (centreKind === 'lilyStamens') {                 // lily / iris: curved filaments
+        const n = detail.stamens || 6;
+        const filament = colors.light.clone().lerp(colors.center, 0.35);
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2 + 0.5 + rand() * 0.3;
+          const ca = Math.cos(a), sa = Math.sin(a);
+          const mid = cPos.clone().addScaledVector(axis, len * 0.34)
+            .addScaledVector(right, ca * len * 0.10).addScaledVector(fwd, sa * len * 0.10);
+          const tip = cPos.clone().addScaledVector(axis, len * 0.58)
+            .addScaledVector(right, ca * len * 0.36).addScaledVector(fwd, sa * len * 0.36);
+          addSegment(cPos, mid, 0.010 * scale + 0.003, jitterColor(filament, 0.03), 4);
+          addSegment(mid, tip, 0.008 * scale + 0.003, jitterColor(filament, 0.03), 4);
+          tmpQ2.copy(frameQ).multiply(new THREE.Quaternion()
+            .setFromAxisAngle(new THREE.Vector3(1, 0, 0), 1.1)); // anther latka hua
+          const s = 0.05 * scale + 0.014;
+          tmpM.compose(tip, tmpQ2, tmpV2.set(s, s * 2.3, s));
+          seeds.push({ m: tmpM.clone(), c: jitterColor(colors.center, 0.04), p: 2 });
+        }
+        const s = len * 0.20;
+        tmpM.compose(cPos, frameQ, tmpV2.set(s, s * 0.8, s));
+        centres.push({ m: tmpM.clone(), c: jitterColor(new THREE.Color('#7a9a3d').lerp(colors.center, 0.35)), p: 0 });
+      } else if (centreKind === 'column') {                      // hibiscus central column
+        const tip = cPos.clone().addScaledVector(axis, len * 0.78);
+        addSegment(cPos, tip, 0.020 * scale + 0.006,
+                   jitterColor(colors.light.clone().lerp(colors.center, 0.4), 0.03), 1);
+        for (let i = 0; i < 9; i++) {
+          const a = i * 2.39996, rr = len * (0.05 + 0.05 * (i % 3));
+          const p = tip.clone().addScaledVector(right, Math.cos(a) * rr)
+            .addScaledVector(fwd, Math.sin(a) * rr)
+            .addScaledVector(axis, len * (0.02 + 0.03 * (i % 2)));
+          seedAt(p, len * 0.12, jitterColor(colors.center, 0.04), 2, 1.2);
+        }
+      } else if (centreKind === 'labellum') {                    // orchid lip + column dot
+        addPetal(petals, cPos, frameQ, firstAz + Math.PI, 1.85,
+                 len * 0.52, len * 0.58,
+                 jitterColor(colors.deep.clone().lerp(colors.center, 0.30)), 1);
+        seedAt(cPos.clone().addScaledVector(axis, len * 0.16), len * 0.20,
+               jitterColor(colors.center, 0.03), 1, 1.1);
+      } else if (centreKind === 'stamens' || centreKind === 'stamenRing') {
+        const n = detail.stamens || (7 + Math.floor(rand() * 5));
         const filament = colors.light.clone().lerp(colors.center, 0.45);
         for (let i = 0; i < n; i++) {
           const a = (i / n) * Math.PI * 2 + rand() * 0.5;
           const spread = len * (0.16 + rand() * 0.16);
-          const tip = cPos.clone().addScaledVector(axis, len * (0.38 + rand() * 0.18))
+          const tip = cPos.clone().addScaledVector(axis, len * (0.36 + rand() * 0.18))
             .addScaledVector(right, Math.cos(a) * spread)
             .addScaledVector(fwd, Math.sin(a) * spread);
-          addSegment(cPos, tip, 0.011 * scale + 0.004, jitterColor(filament, 0.03));
-          const s = 0.045 * scale + 0.012;
-          tmpM.compose(tip, frameQ, tmpV2.set(s, s * 1.25, s));
-          centres.push({ m: tmpM.clone(), c: jitterColor(colors.center, 0.04) });
+          addSegment(cPos, tip, 0.010 * scale + 0.004, jitterColor(filament, 0.03), 4);
+          seedAt(tip, 0.05 * scale + 0.014, jitterColor(colors.center, 0.04), 2, 1.3);
         }
-        const s = len * 0.20;   // greenish heart the filaments spring from
+        const s = len * 0.20;
         tmpM.compose(cPos, frameQ, tmpV2.set(s, s * 0.8, s));
-        centres.push({ m: tmpM.clone(), c: jitterColor(new THREE.Color('#7a9a3d').lerp(colors.center, 0.35)) });
-      } else if (centreType === 'bud') {
+        centres.push({ m: tmpM.clone(), c: jitterColor(new THREE.Color('#7a9a3d').lerp(colors.center, 0.35)), p: 0 });
+      } else if (centreKind === 'bud') {
         const p = pos.clone().addScaledVector(axis, len * 0.30);
         tmpM.compose(p, frameQ, tmpV2.set(len * 0.58, len * 1.0, len * 0.58));
-        centres.push({ m: tmpM.clone(), c: jitterColor(palette(0.30)) });
-      } else if (centreType === 'dot') {   // cluster floret / spike floret heart
-        const s = len * 0.34;
-        tmpM.compose(cPos, frameQ, tmpV2.set(s, s * 0.8, s));
-        centres.push({ m: tmpM.clone(), c: jitterColor(colors.center, 0.04) });
+        centres.push({ m: tmpM.clone(), c: jitterColor(palette(0.30)), p: 0 });
+      } else if (centreKind === 'dot') {                         // cluster floret heart
+        seedAt(cPos, len * 0.40, jitterColor(colors.center, 0.04), 1, 0.85);
       }
     }
-
     function addHalo(pos, size, strength = 1) {
       const lum = 0.2126 * colors.main.r + 0.7152 * colors.main.g + 0.0722 * colors.main.b;
       if (lum > 0.72) strength *= 0.5;   // white blooms blow out easily
@@ -1862,7 +2257,7 @@ function createFlowerKit(THREE) {
 
     // Dome of bloom frames shared by normal + cluster layouts.
     function domeFrames(count, ringR, topY) {
-      const frames = [{ pos: new THREE.Vector3(0, topY, 0), tilt: 0.06, az: rand() * 6.28, scale: 1.26 }];
+      const frames = [{ pos: new THREE.Vector3(0, topY, 0), tilt: 0.06, az: rand() * 6.28, scale: 1.30, tone: 1.10 }];
       const ring1 = Math.min(5, Math.ceil((count - 1) / 2));
       for (let i = 0; i < count - 1; i++) {
         const inner = i < ring1;
@@ -1871,7 +2266,8 @@ function createFlowerKit(THREE) {
         const r = ringR * (inner ? 0.58 : 1.0) * (0.94 + rand() * 0.12);
         frames.push({
           pos: new THREE.Vector3(Math.cos(az) * r, topY - (inner ? 0.30 : 0.66) + (rand() - 0.5) * 0.08, Math.sin(az) * r),
-          tilt: inner ? 0.40 : 0.74, az, scale: (inner ? 1.12 : 1.0) * (0.93 + rand() * 0.14),
+          tilt: inner ? 0.40 : 0.76, az, scale: (inner ? 1.14 : 0.98) * (0.93 + rand() * 0.14),
+          tone: inner ? 1.0 : 0.86,
         });
       }
       return frames.map((f) => {
@@ -1879,7 +2275,7 @@ function createFlowerKit(THREE) {
           Math.cos(f.az) * Math.sin(f.tilt), Math.cos(f.tilt), Math.sin(f.az) * Math.sin(f.tilt)).normalize();
         const q = new THREE.Quaternion().setFromUnitVectors(UP, axis);
         q.multiply(new THREE.Quaternion().setFromAxisAngle(UP, rand() * Math.PI * 2));
-        return { pos: f.pos, quat: q, axis, scale: f.scale };
+        return { pos: f.pos, quat: q, axis, scale: f.scale, tone: f.tone ?? 1 };
       });
     }
 
@@ -1887,20 +2283,21 @@ function createFlowerKit(THREE) {
       for (let i = 0; i < big; i++) {
         const az = (i / big) * Math.PI * 2 + rand() * 0.5;
         const base = new THREE.Vector3(Math.cos(az) * 0.16, -0.18 + rand() * 0.42, Math.sin(az) * 0.16);
+        addSegment(new THREE.Vector3(0, -0.30, 0), base, 0.012, stemGreen(), 2);   // petiole
         addLeaf(base, -az + Math.PI / 2 + (rand() - 0.5) * 0.4, 0.80 + rand() * 0.55,
-                0.48 + rand() * 0.20, 0.18 + rand() * 0.09);
+                0.48 + rand() * 0.20, 0.18 + rand() * 0.09, 0);
       }
       for (let i = 0; i < 5; i++) {  // filler leaves peeking between blooms
         const az = rand() * Math.PI * 2;
         const base = new THREE.Vector3(Math.cos(az) * 0.42, 0.18 + rand() * 0.3, Math.sin(az) * 0.42);
-        addLeaf(base, -az + Math.PI / 2, 0.75 + rand() * 0.4, 0.42 + rand() * 0.18, 0.16 + rand() * 0.07);
+        addLeaf(base, -az + Math.PI / 2, 0.75 + rand() * 0.4, 0.42 + rand() * 0.18, 0.16 + rand() * 0.07, 2);
       }
     }
 
     // ---- layout by centre type ----
     if (shape.centerType === 'spike') {
       const spikes = shape.layers > 5 ? fclamp(Math.round(shape.layers), 7, 10) : 8;
-      const budsPer = shape.per >= 10 ? fclamp(Math.round(shape.per), 10, 16) : 13;
+      const budsPer = detail.buds || 13;
       for (let s = 0; s < spikes; s++) {
         const centreSpike = s === 0;
         const az = (s / spikes) * Math.PI * 2 + rand() * 0.4;
@@ -1929,11 +2326,12 @@ function createFlowerKit(THREE) {
           const budPos = p.clone().addScaledVector(out, 0.045);
           tmpM.compose(budPos.clone().addScaledVector(budAxis, size * 0.3), budQ,
                        tmpV2.set(size * 0.72, size * 1.25, size * 0.72));
-          centres.push({ m: tmpM.clone(), c: jitterColor(palette(0.25 + t * 0.55)) });
+          centres.push({ m: tmpM.clone(), c: jitterColor(palette(0.25 + t * 0.55)), p: 1 });
           if (t < 0.55) {  // lower buds open into little florets
-            for (let k = 0; k < 3; k++) {
-              addPetal(petals, budPos, budQ, k * 2.09 + rand() * 0.4, 1.05 + rand() * 0.3,
-                       size * 0.85, size * 1.05, jitterColor(palette(0.55 + rand() * 0.35)));
+            const openN = detail.openPetals || 3;
+            for (let k = 0; k < openN; k++) {
+              addPetal(petals, budPos, budQ, k * (6.2832 / openN) + rand() * 0.4, 1.05 + rand() * 0.3,
+                       size * 0.85, size * 1.05, jitterColor(palette(0.55 + rand() * 0.35)), 2);
             }
           }
         }
@@ -1942,17 +2340,17 @@ function createFlowerKit(THREE) {
       for (let i = 0; i < 9; i++) {  // long strap leaves from the base
         const az = (i / 9) * Math.PI * 2 + rand() * 0.4;
         addLeaf(new THREE.Vector3(Math.cos(az) * 0.12, -0.32 + rand() * 0.2, Math.sin(az) * 0.12),
-                -az + Math.PI / 2, 0.55 + rand() * 0.55, 0.70 + rand() * 0.28, 0.10 + rand() * 0.04);
+                -az + Math.PI / 2, 0.55 + rand() * 0.55, 0.70 + rand() * 0.28, 0.10 + rand() * 0.04, 1);
       }
       addFoliage(5);
     } else if (shape.centerType === 'cluster') {
-      const heads = shape.layers > 5 ? fclamp(Math.round(shape.layers), 7, 9) : 8;
-      const floretsPer = shape.per >= 12 ? fclamp(Math.round(shape.per), 14, 24) : 20;
+      const heads = 8;
+      const floretsPer = detail.florets || 16;
       for (const f of domeFrames(heads, 0.78, 1.02)) {
         const headR = 0.40 * f.scale;
         addStem(f.pos.clone().addScaledVector(f.axis, -headR * 0.8), 0.022, 0.08);
         tmpM.compose(f.pos, f.quat, tmpV2.set(headR * 1.84, headR * 1.55, headR * 1.84));
-        centres.push({ m: tmpM.clone(), c: jitterColor(colors.deep) });   // core fills gaps
+        centres.push({ m: tmpM.clone(), c: jitterColor(colors.deep), p: 0 });   // core fills gaps
         for (let i = 0; i < floretsPer; i++) {
           const y = 1 - (i / Math.max(1, floretsPer - 1)) * 1.25;        // hemisphere + a bit
           const rr = Math.sqrt(Math.max(0, 1 - y * y));
@@ -1962,8 +2360,8 @@ function createFlowerKit(THREE) {
           const p = f.pos.clone().addScaledVector(dir, headR * 0.92);
           const q = new THREE.Quaternion().setFromUnitVectors(UP, dir);
           placeBloom(p, q, f.scale * (0.85 + rand() * 0.3), {
-            layers: 1, per: 4, tilt: 1.18, center: 'dot', sepals: false,
-            color: palette(rand() * 0.55),
+            layers: 1, per: detail.floretPer || 4, tilt: 1.18, center: 'dot', sepals: false,
+            color: palette(rand() * 0.55), tone: f.tone,
           });
         }
         addHalo(f.pos, headR * 3.4, 0.9);
@@ -1971,66 +2369,95 @@ function createFlowerKit(THREE) {
       addFoliage(10);
     } else {
       const small = shape.len < 0.34;
-      const count = (small ? 11 : 9) + Math.floor(rand() * 2);            // 9–12 blooms
+      const count = (small ? 10 : 9) + Math.floor(rand() * 2);            // 9–11 blooms
       for (const f of domeFrames(count, 0.88, 1.16)) {
-        const scale = f.scale * (small ? 0.88 : 1);
+        const scale = f.scale * (small ? 0.90 : 1);
         addStem(f.pos.clone().addScaledVector(f.axis, -0.10), 0.020, 0.10);
-        placeBloom(f.pos, f.quat, scale);
-        addHalo(f.pos.clone().addScaledVector(f.axis, 0.10), shape.len * scale * 2.6, 0.85);
+        placeBloom(f.pos, f.quat, scale, { tone: f.tone });
+        addHalo(f.pos.clone().addScaledVector(f.axis, 0.10),
+                shape.len * scale * 2.6, 0.85 * f.tone);
       }
       addFoliage(10);
     }
     addHalo(new THREE.Vector3(0, 0.60, 0), 2.9, 0.22);   // one big soft dome glow
 
     // ---- materials (fresh per bouquet so variants never share colour state) ----
+    // Fresnel rim injected into MeshStandardMaterial: MeshPhysicalMaterial sheen se
+    // kahin sasta (ek pow/fragment), aur kinare par wahi soft chamak deta hai.
+    function addRim(mat, color, strength) {
+      mat.onBeforeCompile = (sh) => {
+        sh.uniforms.uRimColor = { value: new THREE.Color(color) };
+        sh.uniforms.uRimStrength = { value: strength };
+        sh.fragmentShader = 'uniform vec3 uRimColor; uniform float uRimStrength;\n' +
+          sh.fragmentShader.replace('#include <emissivemap_fragment>',
+            `#include <emissivemap_fragment>
+             float rimF = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 3.0);
+             totalEmissiveRadiance += uRimColor * rimF * uRimStrength;`);
+      };
+      mat.customProgramCacheKey = () => 'v5rim' + strength;
+      return mat;
+    }
     const isWhite = colors.main.r > 0.92 && colors.main.g > 0.92 && colors.main.b > 0.92;
-    const petalMat = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff, vertexColors: true, side: THREE.DoubleSide,
-      roughness: 0.55, metalness: 0.0,
-      sheen: 1.0, sheenRoughness: 0.5, sheenColor: colors.light.clone(),
-      specularIntensity: 0.35,
+    const petalMat = addRim(new THREE.MeshStandardMaterial({
+      color: 0xffffff, vertexColors: true, map: petalVeinTexture(),
+      side: THREE.DoubleSide, roughness: 0.58, metalness: 0.0,
       emissive: (isWhite ? colors.accent.clone().lerp(colors.light, 0.5) : colors.main.clone()),
-      emissiveIntensity: isWhite ? 0.05 : 0.12,          // the chamak, no bloom pass needed
-    });
+      emissiveIntensity: isWhite ? 0.04 : 0.07,
+    }), colors.light, 0.38);
     const centreMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff, roughness: 0.5, metalness: 0.0,
-      emissive: colors.center.clone(), emissiveIntensity: 0.16,
+      color: 0xffffff, roughness: 0.45, metalness: 0.0,
+      emissive: colors.center.clone(), emissiveIntensity: 0.10,
     });
-    const stemMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75, metalness: 0.0 });
-    const leafMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff, vertexColors: true, side: THREE.DoubleSide,
-      roughness: 0.62, metalness: 0.0,
-      emissive: new THREE.Color('#123d22'), emissiveIntensity: 0.18,
+    const seedMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff, roughness: 0.55, metalness: 0.0, flatShading: true,
+      emissive: colors.center.clone(), emissiveIntensity: 0.08,
     });
-
+    const stemMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0.0 });
+    const leafMat = addRim(new THREE.MeshStandardMaterial({
+      color: 0xffffff, vertexColors: true, map: leafVeinTexture(),
+      side: THREE.DoubleSide, roughness: 0.62, metalness: 0.0,
+      emissive: new THREE.Color('#0d3319'), emissiveIntensity: 0.14,
+    }), new THREE.Color('#7fd08a'), 0.16);
     function instanced(geo, mat, list, name) {
-      const mesh = new THREE.InstancedMesh(geo, mat, Math.max(1, list.length));
-      list.forEach((it, i) => { mesh.setMatrixAt(i, it.m); mesh.setColorAt(i, it.c); });
-      mesh.count = list.length;
+      const sorted = list.slice().sort((a, b) => (a.p || 0) - (b.p || 0));
+      const mesh = new THREE.InstancedMesh(geo, mat, Math.max(1, sorted.length));
+      sorted.forEach((it, i) => { mesh.setMatrixAt(i, it.m); mesh.setColorAt(i, it.c); });
+      mesh.count = sorted.length;
+      mesh.userData.fullCount = sorted.length;   // adaptive density yahin se ghategi
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-      mesh.frustumCulled = false;   // instances spread beyond geometry bounds; bouquet is hero, always on screen
+      mesh.frustumCulled = false;
       mesh.name = name;
       return mesh;
     }
-
-    group.add(instanced(petalGeometry(shape.arch, shape.cup), petalMat, petals, 'petals'));
+    const petalDetail = (shape.centerType === 'cluster' || shape.centerType === 'spike') ? 'lo'
+      : (shape.arch === 'narrow' || shape.len < 0.30) ? 'mid' : 'hi';
+    const petalGeo = petalGeometry(shape.arch, shape.cup, petalDetail);
+    group.add(instanced(petalGeo, petalMat, petals, 'petals'));
     group.add(instanced(centreGeometry(), centreMat, centres, 'centres'));
+    group.add(instanced(seedGeometry(), seedMat, seeds, 'seeds'));
     group.add(instanced(stemGeometry(), stemMat, stems, 'stems'));
     group.add(instanced(leafGeometry(), leafMat, leaves, 'leaves'));
     group.add(buildRibbon(colors, rand));
-    group.add(glowPoints({
+    const haloPoints = glowPoints({
       positions: halos.flatMap((h) => [h.p.x, h.p.y, h.p.z]),
       colors: halos.flatMap((h) => [h.c.r, h.c.g, h.c.b]),
       sizes: halos.map((h) => h.size),
       phases: halos.map((h) => h.phase),
       map: makeGlowTexture(), opacity: 0.20, twinkle: 0, drift: 0, renderOrder: 10,
-    }));
+    });
+    haloPoints.name = 'halos';
+    group.add(haloPoints);
 
     group.scale.setScalar(1.10);   // measured height ~3.25–3.65 units across variants, typical ~3.45
+    const triOf = (geo) => (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
     group.userData = {
-      slug, drawCalls: 6,
-      counts: { petals: petals.length, centres: centres.length, stems: stems.length, leaves: leaves.length, halos: halos.length },
+      slug, drawCalls: 7,
+      counts: { petals: petals.length, centres: centres.length, seeds: seeds.length,
+                stems: stems.length, leaves: leaves.length, halos: halos.length },
+      tris: Math.round(triOf(petalGeo) * petals.length + triOf(centreGeometry()) * centres.length
+        + triOf(seedGeometry()) * seeds.length + triOf(stemGeometry()) * stems.length
+        + triOf(leafGeometry()) * leaves.length + 1150),   // +ribbon approx
     };
     return group;
   }
@@ -2053,9 +2480,9 @@ function createFlowerKit(THREE) {
       new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)),
       new THREE.Vector3(sx, sy, sz));
 
-    push(new THREE.CylinderGeometry(0.285, 0.175, 0.52, 24, 1, false), compose(0, -0.74, 0, 0, 0, 0, 1, 1, 1));
-    push(new THREE.TorusGeometry(0.285, 0.030, 8, 28), compose(0, -0.48, 0, Math.PI / 2, 0, 0, 1, 1, 1));
-    push(new THREE.TorusGeometry(0.178, 0.026, 8, 28), compose(0, -1.0, 0, Math.PI / 2, 0, 0, 1, 1, 1));
+    push(new THREE.CylinderGeometry(0.285, 0.175, 0.52, 18, 1, false), compose(0, -0.74, 0, 0, 0, 0, 1, 1, 1));
+    push(new THREE.TorusGeometry(0.285, 0.030, 7, 22), compose(0, -0.48, 0, Math.PI / 2, 0, 0, 1, 1, 1));
+    push(new THREE.TorusGeometry(0.178, 0.026, 7, 22), compose(0, -1.0, 0, Math.PI / 2, 0, 0, 1, 1, 1));
     // bow at the front (+Z): knot, two loops, two tails — loops/tails reuse petal geometry
     const loopGeo = petalGeometry('round', 0.75);
     const tailGeo = petalGeometry('long', 0.35);
@@ -3895,6 +4322,11 @@ function createRenderGate(opts = {}) {
 
 const stageEl=document.getElementById("stage");
 const ghostEl=document.getElementById("ghost");
+/* Ghost naam anchored hai: offset sirf rotation-velocity se, hard-clamped,
+   velocity rukte hi lerp se (0,0) wapas. Absolute rotY kabhi mat use karo —
+   wo cumulative hai, naam screen ke bahar chala jayega (v4 bug). */
+let ghostX=0,ghostY=0,ghostPrevY=null,ghostPrevX=null;
+const ghostClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let renderer,scene,camera,kit,drag,bouquets=[],current=null,ambient;
 let bloomT=1,burstT=1,rafId=0,lastT=performance.now(),glOK=false;
 const clockStart=performance.now();
@@ -3919,7 +4351,7 @@ function showVariant(i){
     r.setProperty('--glow-soft',theme.glowSoft);
     ambient.group.visible=started;
   }
-  prebuildNeighbours();
+  applyQuality(qualityTier);prebuildNeighbours();
 }
 window.showVariant=showVariant;
 
@@ -3927,7 +4359,7 @@ function ensureBouquet(i){
   if(bouquets[i])return bouquets[i];
   const vv=VARIANTS[i];const g=kit.buildBouquet({...vv,shape:{...vv.shape,len:vv.shape.len*0.45,wid:vv.shape.wid*0.45}});
   g.visible=false;
-  scene.add(g);
+  scene.add(g);applyDensityToGroup(g);
   bouquets[i]=g;
   return g;
 }
@@ -3944,24 +4376,85 @@ function pumpPrebuild(){
   if(prebuilding||!prebuildQueue.length)return;
   prebuilding=true;
   const step=deadline=>{
-    while(prebuildQueue.length&&(deadline.timeRemaining()>4||deadline.didTimeout)){
-      ensureBouquet(prebuildQueue.shift());
+    if(document.hidden||(qualityTier>=2&&bouquets.filter(Boolean).length>=5)){
+      prebuilding=false;setTimeout(pumpPrebuild,2500);return;
     }
-    if(prebuildQueue.length){requestIdleCallback(step,{timeout:600});}
+    if(prebuildQueue.length)ensureBouquet(prebuildQueue.shift());
+    if(prebuildQueue.length){requestIdleCallback(step,{timeout:900});}
     else prebuilding=false;
   };
-  if(window.requestIdleCallback)requestIdleCallback(step,{timeout:600});
+  if(window.requestIdleCallback)requestIdleCallback(step,{timeout:900});
   else setTimeout(()=>step({timeRemaining:()=>8,didTimeout:true}),60);
 }
-
+/* v5 adaptive quality: tier 0 best -> 3 sabse halka. Smoothness > detailing.
+   Step-down frame-time EMA par, step-up sirf lambe achhe stretch + drag na ho tab.
+   Density ghataana = InstancedMesh.count / Points drawRange — rebuild kabhi nahi,
+   isliye 24 prebuilt variants + instant switch dono safe hain. */
+const QUALITY=[
+  {dpr:1.75,density:1.00,particles:1.00,flies:1.00},
+  {dpr:1.50,density:0.90,particles:0.70,flies:0.75},
+  {dpr:1.25,density:0.78,particles:0.45,flies:0.50},
+  {dpr:1.00,density:0.64,particles:0.25,flies:0.34},
+];
+let qualityTier=(()=>{                       // shuruaati tier device se andaza
+  const cores=navigator.hardwareConcurrency||4;
+  const mem=navigator.deviceMemory;          // iOS Safari: undefined
+  if((mem&&mem<=2)||cores<=4)return 2;
+  if(!mem||mem<=4||cores<=6)return 1;
+  return 0;
+})();
+let frameEMA=16.7,qualityCooldown=0,goodFrames=0,lastFrameRaw=0;
+function applyDensityToGroup(g){
+  if(!g)return;
+  const d=QUALITY[qualityTier].density;
+  g.traverse(o=>{
+    if(o.isInstancedMesh&&o.userData.fullCount){
+      const f=(o.name==='centres')?1:(o.name==='stems'&&qualityTier<3)?1:d;
+      o.count=Math.max(1,Math.round(o.userData.fullCount*f));
+    }else if(o.isPoints&&o.name==='halos'){
+      const n=o.geometry.attributes.position.count;
+      o.geometry.setDrawRange(0,Math.max(2,Math.round(n*QUALITY[qualityTier].particles)));
+    }
+  });
+}
+function applyQuality(tier){
+  qualityTier=Math.max(0,Math.min(3,tier));
+  if(renderer){renderer.setPixelRatio(Math.min(devicePixelRatio||1,QUALITY[qualityTier].dpr));resize();}
+  bouquets.forEach(applyDensityToGroup);
+  if(scene)scene.traverse(o=>{
+    if(o.isPoints&&o.name&&o.name.indexOf('ambient-particles')===0){
+      const n=o.geometry.attributes.position.count;
+      o.geometry.setDrawRange(0,Math.round(n*QUALITY[qualityTier].particles));
+    }
+    if(o.name==='ambient-butterflies'){
+      const keep=Math.max(1,Math.round(o.children.length*QUALITY[qualityTier].flies));
+      o.children.forEach((c,i)=>{c.visible=i<keep;});
+    }
+  });
+  window.__bloomQuality=qualityTier;
+  document.dispatchEvent(new CustomEvent('v5-quality',{detail:{tier:qualityTier,...QUALITY[qualityTier]}}));
+}
+function qualityTick(now,dragging){
+  if(lastFrameRaw){
+    const ms=now-lastFrameRaw;
+    if(ms>0&&ms<100)frameEMA=frameEMA*0.95+ms*0.05;   // tab-switch/sheet spikes ignore
+  }
+  lastFrameRaw=now;
+  if(qualityCooldown>0){qualityCooldown--;return;}
+  if(frameEMA>19&&qualityTier<3){                      // ~<52fps sustained: halka karo
+    applyQuality(qualityTier+1);qualityCooldown=120;goodFrames=0;
+  }else if(frameEMA<11.5&&qualityTier>0&&!dragging){   // headroom hai: dheere upar
+    if(++goodFrames>300){applyQuality(qualityTier-1);qualityCooldown=240;goodFrames=0;}
+  }else goodFrames=0;
+}
 async function initGL(){
   let THREE;
   try{
     THREE=await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js");
   }catch(e){throw new Error("three load failed");}
   const canvas=document.getElementById("gl");
-  renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:"high-performance"});
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:false,powerPreference:"high-performance"});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,QUALITY[qualityTier].dpr));
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure=0.98;
@@ -3970,10 +4463,9 @@ async function initGL(){
   camera.position.set(0,0.35,8.2);
   camera.lookAt(0,-0.1,0);
 
-  scene.add(new THREE.HemisphereLight(0xfff2e0,0x2a1420,0.95));
+  scene.add(new THREE.HemisphereLight(0xfff2e0,0x2a1420,1.05));
   const key=new THREE.DirectionalLight(0xffffff,1.9);key.position.set(3.5,5,4.5);scene.add(key);
   const rim=new THREE.DirectionalLight(0xffc2d4,1.5);rim.position.set(-4.5,2.5,-3.5);scene.add(rim);
-  const glowPt=new THREE.PointLight(0xffd9a0,9,16,1.8);glowPt.position.set(0,1.2,2.6);scene.add(glowPt);
   window.__rimLight=rim;
 
   kit=createFlowerKit(THREE);
@@ -4006,7 +4498,10 @@ async function initGL(){
   lastT=performance.now();
   rafId=requestAnimationFrame(loop);
   window.__bloom={state,get rotation(){return drag?drag.state.rotY:0},get glOK(){return glOK},
-    get built(){return bouquets.filter(Boolean).length},get ambientBuilt(){return ambient?ambient.builtCount:0},get song(){return state.song}};
+    get built(){return bouquets.filter(Boolean).length},get ambientBuilt(){return ambient?ambient.builtCount:0},get song(){return state.song},
+    get quality(){return qualityTier},get counts(){return current?current.userData.counts:null},
+    get tris(){return current?current.userData.tris:null}};
+  window.__setQuality=applyQuality;
 }
 function resize(){
   if(!renderer)return;
@@ -4037,10 +4532,27 @@ function loop(now){
     current.scale.setScalar(s);
     current.position.y=-0.16+d.draggingAmount*0.3+(reduced?0:Math.sin(t*0.9)*0.045);
   }
-  ghostEl.style.transform=`translate(calc(-50% + ${(-d.rotY*26).toFixed(1)}px),-50%)`;
+  {
+    if(ghostPrevY===null){ghostPrevY=d.rotY;ghostPrevX=d.rotX;}
+    const velY=dt>0?(d.rotY-ghostPrevY)/dt:0;   /* rad/sec, is frame ki */
+    const velX=dt>0?(d.rotX-ghostPrevX)/dt:0;
+    ghostPrevY=d.rotY;ghostPrevX=d.rotX;
+    /* Lean rotation ke opposite, max 10px — drag kitna bhi lamba/tez ho,
+       isse zyada kabhi nahi. Velocity 0 = target 0 = naam ghar wapas. */
+    const targetX=reduced?0:ghostClamp(-velY*2.2,-10,10);
+    const idleY=reduced?0:Math.sin(t*0.8)*3;    /* gentle float, ±3px */
+    const targetY=reduced?0:ghostClamp(
+      idleY-ghostClamp(velX*1.4,-4,4)-d.draggingAmount*5,-11,7);
+    const k=1-Math.exp(-Math.max(dt,0)*6);      /* frame-rate independent lerp */
+    ghostX=ghostClamp(ghostX+(targetX-ghostX)*k,-10,10);
+    ghostY=ghostClamp(ghostY+(targetY-ghostY)*k,-11,7);
+    ghostEl.style.setProperty("--gx",ghostX.toFixed(2)+"px");
+    ghostEl.style.setProperty("--gy",ghostY.toFixed(2)+"px");
+  }
   if(kit.updateAmbient)kit.updateAmbient(t,dt);
   if(ambient)ambient.update(t,dt);
   if(window.__rimLight)window.__rimLight.color.set(VARIANTS[state.v].accent);
+  qualityTick(now,d.draggingAmount>0.05);
   renderer.render(scene,camera);
 }
 window.resumeLoop=()=>{lastT=performance.now();};
@@ -4054,6 +4566,11 @@ document.getElementById("posterBtn").addEventListener("click",()=>{
   const g=x.createRadialGradient(W/2,H*0.4,80,W/2,H*0.45,H*0.75);
   g.addColorStop(0,v.bg);g.addColorStop(1,shade(v.bg,-0.55));
   x.fillStyle=g;x.fillRect(0,0,W,H);
+  const ap=auroraPalette(v);
+  [[W*0.42,H*0.34,W*0.95,ap.a,0.62],[W*0.88,H*0.78,W*0.85,ap.b,0.55],[W*0.06,H*0.66,W*0.6,ap.c,0.4]]
+  .forEach(([cx,cy,r,col,al])=>{const rg=x.createRadialGradient(cx,cy,0,cx,cy,r);
+    rg.addColorStop(0,rgbaHex(col,al));rg.addColorStop(1,rgbaHex(col,0));
+    x.fillStyle=rg;x.fillRect(0,0,W,H);});
   if(glOK&&renderer){
     renderer.render(scene,camera);
     const gl=renderer.domElement;
