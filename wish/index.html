@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SAM-WISH-V8 — Photo gift fix (link-embed primary, CORS host hataaya) + v7 Birthday mode (10 detailed cakes, cake cut -> gift box photo, confetti/balloon transition, occasion selector, o=b short link) + v6:  — 3-layer mixed particles, 30 alag butterflies poori screen, quote->particles+swarm+light->flower transition (v5: naam upar+clamped, song video sirf editor me, detailed flowers+adaptive, aurora bg; v4: SAM+fullscreen+ghost naam; v3: intro+song+short link) — v5 marker tha:  naam upar+clamped, song video sirf editor me, detailed flowers+adaptive quality, moving aurora background (v4: SAM wordmark + fullscreen + ghost naam; v3: intro quote + butterflies + song + short link) -->
+<!-- SAM-WISH-V9 — 4 text hataye (WISHING YOU A eyebrow, drag hint, 01/24 counter, variant naam/category+flower tag; arrows+dots rakhe) + v8:  Photo gift fix (link-embed primary, CORS host hataaya) + v7 Birthday mode (10 detailed cakes, cake cut -> gift box photo, confetti/balloon transition, occasion selector, o=b short link) + v6:  — 3-layer mixed particles, 30 alag butterflies poori screen, quote->particles+swarm+light->flower transition (v5: naam upar+clamped, song video sirf editor me, detailed flowers+adaptive, aurora bg; v4: SAM+fullscreen+ghost naam; v3: intro+song+short link) — v5 marker tha:  naam upar+clamped, song video sirf editor me, detailed flowers+adaptive quality, moving aurora background (v4: SAM wordmark + fullscreen + ghost naam; v3: intro quote + butterflies + song + short link) -->
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
@@ -783,18 +783,12 @@ if((p.has('to')||p.has('t')||p.has('msg')||p.has('m')||p.get('o')==='b')&&!p.has
       </span>
       <span class="brand-sam">S<em>A</em>M</span>
     </div>
-    <div class="index"><b id="idxNow">01</b> <span id="idxTotal">/ 24</span></div>
   </header>
 
   <section class="wish" id="wish">
     <div class="hideable up">
-      <div class="eyebrow rise" id="occEyebrow" style="--d:.05s">WISHING YOU A</div>
       <h1 class="to-name rise" id="toName" style="--d:.14s">Aapke liye</h1>
       <div class="hny rise" id="occHeading" style="--d:.24s">Happy <em>New Year</em> <span class="yr">2027</span></div>
-      <div class="drag-hint rise" style="--d:.34s">
-        <svg viewBox="0 0 24 24"><path d="M8 12H3m0 0l3-3M3 12l3 3M16 12h5m0 0l-3-3m3 3l-3 3"/></svg>
-        <span id="dragHintText">Phool ko drag karke ghumao</span>
-      </div>
     </div>
     <div class="spacer"></div>
     <div class="hideable">
@@ -802,7 +796,6 @@ if((p.has('to')||p.has('t')||p.has('msg')||p.has('m')||p.get('o')==='b')&&!p.has
         <p class="quote" id="quoteText"></p>
         <div class="from">— <b id="fromName">Sachin Gautam</b> ki taraf se</div>
       </div>
-      <div class="flower-tag rise" id="flowerTag" style="--d:.55s"></div>
     </div>
   </section>
 
@@ -811,10 +804,6 @@ if((p.has('to')||p.has('t')||p.has('msg')||p.has('m')||p.get('o')==='b')&&!p.has
       <button class="arrow" id="prevBtn" aria-label="Pichhla flower">
         <svg viewBox="0 0 24 24"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>
       </button>
-      <div class="variant-name">
-        <div class="vn" id="variantName">Red Rose</div>
-        <div class="vu" id="variantUse">Family · Elders</div>
-      </div>
       <button class="arrow" id="nextBtn" aria-label="Agla flower">
         <svg viewBox="0 0 24 24"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
       </button>
@@ -3403,23 +3392,16 @@ function renderText(){
   $("chipFrom").textContent=state.from||"Sachin Gautam";
   $("quoteText").textContent=state.msg||v.quote;
   $("fromName").textContent=state.from||"Sachin Gautam";
-  $("variantName").textContent=v.name;
-  $("variantUse").textContent=v.use;
-  $("flowerTag").textContent="✦ "+v.name+" ✦";
   const gw=state.to?state.to.toUpperCase():(v.ghost||v.name.split(" ")[0].toUpperCase());
   fitGhost(gw);
   const tn=$("toName"),nl=(state.to||"Aapke liye").length;
   tn.style.fontSize=nl>22?"clamp(26px,7.5vw,44px)":(nl>14?"clamp(30px,9vw,58px)":"");
   const qt=$("quoteText"),ql=(state.msg||v.quote).length;
   qt.style.fontSize=ql>150?"15px":(ql>110?"16.5px":"");
-  $("idxNow").textContent=String(curIdx()+1).padStart(2,"0");
-  $("idxTotal").textContent="/ "+curList().length;
   document.querySelectorAll(".dots i").forEach((d,i)=>d.classList.toggle("on",i===curIdx()));
   document.querySelectorAll(".thumb").forEach((t,i)=>t.classList.toggle("on",i===curIdx()));
   document.title=tx.docTitle.replace("{to}",state.to?state.to+" ke liye — ":"");
-  $("occEyebrow").textContent=tx.eyebrow;
   $("occHeading").innerHTML=tx.headingHtml;
-  $("dragHintText").textContent=tx.dragHint;
   $("sheetTitle").innerHTML=tx.sheetTitleHtml||tx.sheetTitle||"Apni wish <em>banao</em>";
   if(tx.sheetSub)$("sheetSub").textContent=tx.sheetSub;
   $("variantLabel").textContent=tx.variantLabel;
