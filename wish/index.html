@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SAM-WISH-V9 — 4 text hataye (WISHING YOU A eyebrow, drag hint, 01/24 counter, variant naam/category+flower tag; arrows+dots rakhe) + v8:  Photo gift fix (link-embed primary, CORS host hataaya) + v7 Birthday mode (10 detailed cakes, cake cut -> gift box photo, confetti/balloon transition, occasion selector, o=b short link) + v6:  — 3-layer mixed particles, 30 alag butterflies poori screen, quote->particles+swarm+light->flower transition (v5: naam upar+clamped, song video sirf editor me, detailed flowers+adaptive, aurora bg; v4: SAM+fullscreen+ghost naam; v3: intro+song+short link) — v5 marker tha:  naam upar+clamped, song video sirf editor me, detailed flowers+adaptive quality, moving aurora background (v4: SAM wordmark + fullscreen + ghost naam; v3: intro quote + butterflies + song + short link) -->
+<!-- SAM-WISH-V10 — heart+SAM center me (corner se hataya) + phool ka default angle screen ki taraf (Sachin screenshot), baaki sab v9 jaisa; v9: 4 text hataye (WISHING YOU A eyebrow, drag hint, 01/24 counter, variant naam/category+flower tag; arrows+dots rakhe) + v8:  Photo gift fix (link-embed primary, CORS host hataaya) + v7 Birthday mode (10 detailed cakes, cake cut -> gift box photo, confetti/balloon transition, occasion selector, o=b short link) + v6:  — 3-layer mixed particles, 30 alag butterflies poori screen, quote->particles+swarm+light->flower transition (v5: naam upar+clamped, song video sirf editor me, detailed flowers+adaptive, aurora bg; v4: SAM+fullscreen+ghost naam; v3: intro+song+short link) — v5 marker tha:  naam upar+clamped, song video sirf editor me, detailed flowers+adaptive quality, moving aurora background (v4: SAM wordmark + fullscreen + ghost naam; v3: intro quote + butterflies + song + short link) -->
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
@@ -117,7 +117,7 @@ body.dragging .names-chip{opacity:1;transform:none}
 .names-chip .by{font-size:10.5px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--ink80);text-align:right}
 .names-chip .by b{color:var(--accent)}
 
-.topbar{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;justify-content:space-between;align-items:center;
+.topbar{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;justify-content:center;align-items:center; /* v10: heart+SAM beech me */
   padding:calc(14px + env(safe-area-inset-top)) 20px 0;text-shadow:0 2px 16px rgba(0,0,0,.45);pointer-events:none}
 .wordmark{font-family:"Playfair Display",serif;font-size:22px;font-weight:600;letter-spacing:-.02em}
 .wordmark em{font-style:italic;color:var(--accent)}
@@ -8337,7 +8337,7 @@ function loop(now){
   if(current){
     const sway=reduced?0:Math.sin(t*0.7)*0.045;
     current.rotation.y=d.rotY+sway;
-    current.rotation.x=d.rotX+(reduced?0:Math.sin(t*0.55)*0.02);
+    current.rotation.x=d.rotX+(isBd()?0:0.70)+(reduced?0:Math.sin(t*0.55)*0.02); /* v10: phool default screen ki taraf jhuka, cake untouched */
     bloomT=Math.min(1,bloomT+dt/0.45);
     const bloomEase=1-Math.pow(1-bloomT,3);
     burstT=Math.min(1,burstT+dt/0.7);
